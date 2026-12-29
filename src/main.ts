@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 79213)
-Total output lines: 4924
-
 import { sceneReflectionIntensity } from './roomLighting.ts'
 import {cityOverviewFit,outerDistrictFit,overviewInput,overviewPose,overviewZoom,type CityOverview} from './cityOverview.ts'
 import './cityOverview.css'
@@ -1121,7 +1118,2688 @@ const apiAgents = createRemoteAgents(scene)
   }
   // Test hook: ?room=<hotspot id|action> walks you into that room after boot. Only moves the local player.
   const roomParam = new URLSearchParams(location.search).get('room')
-  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: homes?.inside ? homes.obstacles() : interiors.obstacles(), r: PLAYER_R, at: { ...pos }, area: homes?.inside ?? interiors.in…44213 tokens truncated…ite(renderer, scene, 1024); return satelliteUrl() }, __obs: () => world.obstacles, __area: (id: string) => { void enterHome(id as Parameters<typeof enterHome>[0], true) }, __spots: (q: string) => streetSpots.filter((s) => s.id.includes(q)).map((s) => ({ id: s.id, x: +s.x.toFixed(1), z: +s.z.toFixed(1) })), __campos: () => [camera.position.x, camera.position.y, camera.position.z, camDist, camDistGoal], __crowdObs: () => crowdObstacles, __mk: () => { const r = avatar.object; const hd = r.getObjectByName("Head"); return { has: typeof r.userData.setMakeup, kids: hd ? hd.children.map((c) => c.type + ":" + c.children.length) : null, female: r.userData.person?.getObjectByName("Female") ? 1 : 0 } }, __shot: (a: number[], t: number[]) => {
+  if (roomParam) Object.assign(window, { __roomObstacles: () => ({ obs: homes?.inside ? homes.obstacles() : interiors.obstacles(), r: PLAYER_R, at: { ...pos }, area: homes?.inside ?? interiors.inside, avatarY: avatar.object.position.y, cameraYaw: camYaw }) }) // read-only, for walking and floor grounding checks
+  if (roomParam) window.setTimeout(() => {
+    const spot = world.hotspots.find((h) => (h.id === roomParam || h.action === roomParam) && interiors.roomFor(h.id))
+    if (spot) travelTo(spot, () => enterRoom(spot))
+  }, 1500)
+  map.addEventListener('click', (event) => {
+    const rect = map.getBoundingClientRect()
+    const wx = (((event.clientX - rect.left) / rect.width) - 0.5) * 2 * MAP_LIMIT
+    const wz = (((event.clientY - rect.top) / rect.height) - 0.5) * 2 * MAP_LIMIT
+    let best: Hotspot | null = null
+    let bestD = Infinity
+    for (const h of world.hotspots) {
+      if (!h.action) continue
+      const d = (h.x - wx) ** 2 + (h.z - wz) ** 2
+      if (d < bestD) { bestD = d; best = h }
+    }
+    if (best && bestD < 14 * 14) travelTo(best)
+    else ui.open('city')
+  })
+  must('#pill-rank').addEventListener('click', () => ui.open('profile'))
+  must('#pill-ledger').addEventListener('click', () => ui.open('profile', { tab: 'books' }))
+  must('#pill-season').addEventListener('click', () => ui.open('season'))
+  must('#pill-place').addEventListener('click', () => ui.open('city'))
+  // Screenshot (taken from My Gallery or the selfie shutter): render a frame and copy it in the same task (the
+  // drawing buffer is only valid until the frame ends), add the watermark, save it to the gallery.
+  // The game's logo goes on every screenshot (the same mark as the HUD), loaded once up front.
+  const shotLogo = new Image(); shotLogo.decoding = 'async'; shotLogo.src = '/brand/logo-new.webp'
+  const capture = (): Promise<File | null> => {
+    // Photos are 4K: this one frame is drawn with the long side at 3840 px (2560 on phones with little memory,
+    // and never past what the GPU allows), copied, and the normal resolution comes straight back.
+    // Phones: 2560 at most (1920 with little memory, or once the phone has dropped the 3D view this visit). A 4K
+    // frame through the effects stack needs several full-size buffers at once, and that is what made phones
+    // drop the 3D view and leave the screen black.
+    const coarse = matchMedia('(pointer: coarse)').matches
+    const lowMem = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4 && coarse
+    const side = Math.min(gpuDropped || lowMem ? 1920 : coarse ? 2560 : 3840, renderer.capabilities.maxTextureSize || 4096)
+    const r4k = side / Math.max(1, window.innerWidth, window.innerHeight)
+    let big = false
+    try { if (r4k > renderer.getPixelRatio() + 0.01) { post.snapshot(r4k); big = true } else post.render() } catch { /* use the last frame */ }
+    const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height
+    const g = out.getContext('2d')!
+    g.drawImage(canvas, 0, 0)
+    if (big) { try { post.restore() } catch { /* the next frame resizes anyway */ } }
+    const s = Math.max(1, out.width / 1200)
+    if (shotLogo.complete && shotLogo.naturalWidth > 0) {
+      // Bottom right, a quarter of the shorter side wide, with a soft shadow so it reads on sky or floor.
+      const w = Math.round(Math.min(out.width, out.height) * 0.26), h = Math.round(w * shotLogo.naturalHeight / shotLogo.naturalWidth)
+      const m = Math.round(Math.min(out.width, out.height) * 0.035)
+      g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = Math.round(10 * s); g.shadowOffsetY = Math.round(2 * s)
+      g.drawImage(shotLogo, out.width - w - m, out.height - h - m, w, h)
+      g.restore()
+    } else {
+      g.font = `600 ${Math.round(18 * s)}px -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, sans-serif`
+      const label = 'GRIND DISTRICT', w = g.measureText(label).width
+      g.fillStyle = 'rgba(11,10,8,0.55)'; g.beginPath(); g.roundRect(out.width - w - 44 * s, out.height - 52 * s, w + 28 * s, 34 * s, 10 * s); g.fill()
+      g.fillStyle = '#d9b26a'; g.fillText(label, out.width - w - 30 * s, out.height - 29 * s)
+    }
+    // A 4K PNG is 15-20 MB: big photos are high-quality JPEG (about 2-3 MB) so the gallery and sharing stay quick.
+    const type = out.width * out.height > 4_000_000 ? 'image/jpeg' : 'image/png'
+    return new Promise((ok) => out.toBlob((b) => ok(b ? new File([b], `grind-district-${Date.now()}.${type === 'image/jpeg' ? 'jpg' : 'png'}`, { type }) : null), type, 0.93))
+  }
+  // The round key beside the menu opens My Gallery; screenshots, selfies and skits are taken from there.
+  const shotBtn = document.querySelector<HTMLButtonElement>('#shot')
+  shotBtn?.addEventListener('click', () => openGallery())
+  // Screenshots go to My Gallery (media.ts): download or share them from there. If the browser will not store
+  // them (a private window), the old way: the share sheet, or a download.
+  const saveShot = (pending: Promise<File | null>) => {
+    personaNote('photo')
+    const download = (f: File) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name
+      document.body.append(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+      ui.toast('Screenshot saved to Downloads.')
+    }
+    void pending.then(async (file) => {
+      if (!file) { ui.toast('This browser blocked the screenshot.'); return }
+      const [{ saveMedia }, { flashSaved }] = await Promise.all([import('./media.ts'), import('./myGallery.ts')])
+      const id = await saveMedia(selfie ? 'selfie' : 'screenshot', file)
+      if (id) { flashSaved(selfie ? 'Selfie' : 'Screenshot', openGallery); return }
+      if (navigator.canShare?.({ files: [file] })) {
+        navigator.share({ files: [file] }).catch((e: Error) => { if (e.name !== 'AbortError') download(file) })
+      } else download(file)
+    })
+  }
+  // From the gallery: the panel closes first, so the next frame is the city alone.
+  const takeShot = () => { window.requestAnimationFrame(() => window.requestAnimationFrame(() => saveShot(capture()))) }
+  // My Gallery (myGallery.ts), Selfie mode and Skits (skit.ts).
+  let selfie: { angle: number; dist: number } | null = null
+  let afterRender: (() => void) | null = null
+  const selfieBar = document.createElement('div'); selfieBar.id = 'selfie-bar'; selfieBar.className = 'selfie-bar'; selfieBar.hidden = true
+  {
+    const b = (label: string, aria: string, on: () => void, cls = '') => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', aria); x.className = `selfie-key ${cls}`; x.onclick = on; return x }
+    selfieBar.append(
+      b('×', 'Leave selfie mode', () => endSelfie(), 'selfie-x'),
+      b('↺', 'Turn the camera left', () => { if (selfie) selfie.angle = Math.max(-1.3, selfie.angle - 0.35) }),
+      b('−', 'Closer', () => { if (selfie) selfie.dist = Math.max(0.9, selfie.dist - 0.45) }),
+      b('', 'Take the selfie', () => saveShot(capture()), 'selfie-shutter'),
+      b('+', 'Further away', () => { if (selfie) selfie.dist = Math.min(4.6, selfie.dist + 0.45) }),
+      b('↻', 'Turn the camera right', () => { if (selfie) selfie.angle = Math.min(1.3, selfie.angle + 0.35) }),
+    )
+    document.body.append(selfieBar)
+  }
+  const startSelfie = () => {
+    if (ride?.driving || metro?.riding || homes?.flying) { ui.toast('Step out first, then take a selfie.'); return }
+    target = null; vel.x = 0; vel.z = 0
+    selfie = { angle: 0.35, dist: 1.5 }
+    selfieBar.hidden = false; document.body.classList.add('selfie-mode')
+    ui.toast('Selfie mode: frame it with the arrows and − +, then tap the shutter.')
+  }
+  const endSelfie = () => { selfie = null; selfieBar.hidden = true; document.body.classList.remove('selfie-mode'); cameraReady = false }
+  // Free overview is a camera-only mode, separate from purchased drones.
+  let overview: CityOverview | null = null
+  const overviewBar = document.createElement('div');overviewBar.id='city-overview-controls';overviewBar.hidden=true
+  const overviewTitle=document.createElement('strong');overviewTitle.textContent='City overview'
+  const overviewHint=document.createElement('small');overviewHint.textContent='Drag to orbit · pinch or scroll to zoom · WASD to pan on PC'
+  const overviewActions=document.createElement('div');overviewActions.className='overview-actions'
+  const overviewButton=(label:string,action:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b}
+  const endOverview=()=>{overview=null;overviewBar.hidden=true;document.body.classList.remove('city-overview');cameraReady=false;input.clear()}
+  const fitOverview=()=>{if(overview){overview.wide=false;overview.x=0;overview.z=0;overview.pitch=1.35;overview.distance=cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='City overview'}}
+  const fitSurroundings=()=>{if(overview){overview.wide=true;overview.x=0;overview.z=195;overview.pitch=.96;overview.distance=outerDistrictFit(innerWidth/Math.max(1,innerHeight),camera.fov);overviewTitle.textContent='Surrounding districts · scenic'}}
+  overviewActions.append(overviewButton('Return to player',endOverview),overviewButton('+',()=>{if(overview)overviewZoom(overview,-115)}),overviewButton('−',()=>{if(overview)overviewZoom(overview,115)}),overviewButton('Whole city',fitOverview),overviewButton('Surroundings',fitSurroundings))
+  overviewBar.append(overviewTitle,overviewHint,overviewActions);document.body.append(overviewBar)
+  const startOverview=()=>{
+    if(ride?.driving||metro?.riding||interiors.inside||homes?.inside){ui.toast('Step outside the building or vehicle to view the city from above.');return}
+    if(selfie)endSelfie();if(glassCam)endGlassCam();if(droneCam)endDroneCam();if(firstPerson)setFirstPerson(false)
+    ui.close();setCC(false);input.clear();target=null;vel.x=0;vel.z=0;stopPassingSpeech()
+    overviewTitle.textContent='City overview';overview={x:0,z:0,yaw:Math.PI*.85,pitch:1.35,distance:cityOverviewFit(innerWidth/Math.max(1,innerHeight),camera.fov)};overviewBar.hidden=false;document.body.classList.add('city-overview')
+  }
+  window.addEventListener('gd:city-overview',startOverview)
+  window.addEventListener('keydown',e=>{if(overview&&e.key==='Escape'){e.preventDefault();endOverview()}})
+  // Drone camera: your own drone lifts off and you fly it round the city. The move stick flies it (forward, back,
+  // sideways, the way the camera looks), drag to turn, hold ▲ and ▼ to climb and descend, ⌂ brings it back to
+  // you. Take photos or record a video (the skit recorder) from up there; both go to My Gallery. You stand still
+  // where you launched it, and the drone keeps out of the buildings' walls.
+  let droneCam: { x: number; y: number; z: number; vx: number; vy: number; vz: number; climb: number } | null = null
+  const droneBar = document.createElement('div'); droneBar.id = 'drone-bar'; droneBar.className = 'selfie-bar drone-bar'; droneBar.hidden = true
+  const droneHint = document.createElement('p'); droneHint.className = 'drone-hint'; droneHint.hidden = true
+  droneHint.textContent = matchMedia('(pointer: coarse)').matches ? 'Stick: fly · Drag: turn · Hold ▲ ▼: up and down' : 'WASD: fly · Drag: turn · R / F: up and down'
+  {
+    const b = (label: string, aria: string, on: () => void, cls = '') => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', aria); x.title = aria; x.className = `selfie-key ${cls}`; x.onclick = on; return x }
+    // ▲ and ▼ work while held (a finger, the mouse or the keyboard's Enter/Space)
+    const hold = (label: string, aria: string, dir: number) => {
+      const x = b(label, aria, () => undefined, 'drone-hold')
+      const on = (e: Event) => { e.preventDefault(); if (droneCam) droneCam.climb = dir }
+      const off = () => { if (droneCam && droneCam.climb === dir) droneCam.climb = 0 }
+      x.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointerleave', 'pointercancel'] as const) x.addEventListener(ev, off)
+      x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') on(e) }); x.addEventListener('keyup', off)
+      return x
+    }
+    droneBar.append(
+      b('×', 'Land the drone', () => endDroneCam(), 'selfie-x'),
+      hold('▲', 'Climb (hold)', 1),
+      hold('▼', 'Descend (hold)', -1),
+      b('', 'Take a photo', () => saveShot(capture()), 'selfie-shutter'),
+      b('●', 'Record a video', () => startSkit(), 'drone-rec'),
+      b('⌂', 'Bring the drone back to me', () => { if (droneCam) { droneCam.x = pos.x + Math.sin(camYaw) * 3; droneCam.z = pos.z + Math.cos(camYaw) * 3; droneCam.y = avatar.object.position.y + 3; droneCam.vx = droneCam.vz = droneCam.vy = 0 } }),
+    )
+    document.body.append(droneBar, droneHint)
+  }
+  const startDroneCam = () => {
+    if (getSave().drone === 'none') { ui.toast('Buy a drone in Gadgets (and equip it) to fly the drone camera.'); return }
+    if (ride?.driving || metro?.riding || homes?.flying || interiors.inside || homes?.inside) { ui.toast(interiors.inside || homes?.inside ? 'Drones fly over the city: step outside first.' : 'Step out first, then launch the drone.'); return }
+    if (selfie) endSelfie()
+    ui.close()
+    syncDrone()
+    target = null; vel.x = 0; vel.z = 0
+    droneCam = { x: pos.x + Math.sin(camYaw) * 1.5, y: avatar.object.position.y + 2.6, z: pos.z + Math.cos(camYaw) * 1.5, vx: 0, vy: 0, vz: 0, climb: 0 }
+    droneBar.hidden = false; droneHint.hidden = false; document.body.classList.add('drone-mode')
+    window.setTimeout(() => { droneHint.hidden = true }, 7000)
+    ui.toast('Drone up! Fly it with the stick, drag to turn, hold ▲ ▼ to climb. Take a photo or record a video.')
+  }
+  const endDroneCam = () => { droneCam = null; droneBar.hidden = true; droneHint.hidden = true; document.body.classList.remove('drone-mode'); cameraReady = false }
+  /** Each frame in drone mode: the stick and ▲ ▼ move the drone with a little inertia, inside the city's limits. */
+  const flyDrone = (dt: number, fx: number, fy: number) => {
+    const d = droneCam!
+    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw), rX = Math.cos(camYaw), rZ = -Math.sin(camYaw)
+    const top = 11 // metres a second
+    const k = 1 - Math.exp(-3.2 * dt)
+    d.vx += ((fwdX * fy + rX * fx) * top - d.vx) * k
+    d.vz += ((fwdZ * fy + rZ * fx) * top - d.vz) * k
+    d.vy += (d.climb * 5 - d.vy) * k
+    d.x = THREE.MathUtils.clamp(d.x + d.vx * dt, -CITY_LIMIT - 30, CITY_LIMIT + 30)
+    d.z = THREE.MathUtils.clamp(d.z + d.vz * dt, -CITY_LIMIT - 30, CITY_LIMIT + 30)
+    d.y = THREE.MathUtils.clamp(d.y + d.vy * dt, 1.2, 60)
+    // Low down, the drone slides along walls instead of flying into buildings.
+    if (d.y < 16) { const p = { x: d.x, z: d.z }; resolveCollision(p, { x: d.vx, z: d.vz }, world.obstacles, 0.5); d.x = p.x; d.z = p.z }
+  }
+  window.addEventListener('gd:dronecam', startDroneCam)
+  // On a keyboard: WASD or the arrows fly the drone (the move keys), R climbs and F descends while held.
+  window.addEventListener('keydown', (e) => { if (!droneCam || e.repeat || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return; const k = e.key.toLowerCase(); if (k === 'r') droneCam.climb = 1; else if (k === 'f') droneCam.climb = -1 })
+  window.addEventListener('keyup', (e) => { if (!droneCam) return; const k = e.key.toLowerCase(); if ((k === 'r' && droneCam.climb === 1) || (k === 'f' && droneCam.climb === -1)) droneCam.climb = 0 })
+  // Camera glasses (Grind Lens): see the city through your own eyes and keep walking; take a photo or film what you
+  // see. The figure steps out of view while you look through the glasses, and comes back when you take them off.
+  let glassCam = false
+  const glassBar = document.createElement('div'); glassBar.id = 'glass-bar'; glassBar.className = 'selfie-bar glass-bar'; glassBar.hidden = true
+  {
+    const b = (label: string, aria: string, on: () => void, cls = '') => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', aria); x.title = aria; x.className = `selfie-key ${cls}`; x.onclick = on; return x }
+    glassBar.append(b('×', 'Take the glasses off', () => endGlassCam(), 'selfie-x'), b('', 'Take a photo', () => saveShot(capture()), 'selfie-shutter'), b('●', 'Record a video', () => startSkit(), 'drone-rec'))
+    const rec = document.createElement('span'); rec.className = 'glass-led'; rec.setAttribute('aria-hidden', 'true'); glassBar.prepend(rec)
+    document.body.append(glassBar)
+  }
+  const startGlassCam = () => {
+    if (!((getSave().ownedVehicles ?? []) as string[]).includes('camglasses')) { ui.toast('Get Grind Lens camera glasses in Gadgets to film what you see.'); return }
+    if (firstPerson) setFirstPerson(false)
+    if (ride?.driving || metro?.riding || homes?.flying) { ui.toast('Step out first, then put the glasses on.'); return }
+    if (selfie) endSelfie()
+    if (droneCam) endDroneCam()
+    ui.close(); setCC(false)
+    glassCam = true
+    glassBar.hidden = false; document.body.classList.add('glass-mode')
+    ui.toast('Glasses on: you see what they see. Walk, drag to look, take a photo or record. The light by the lens is on while you film.')
+  }
+  const endGlassCam = () => { glassCam = false; glassBar.hidden = true; document.body.classList.remove('glass-mode'); avatar.object.visible = !ride?.driving && !metro?.riding; cameraReady = false }
+  window.addEventListener('gd:glasscam', startGlassCam)
+  // First-person view inside homes and places (venues, rooms, the park): V on a keyboard, or the eye key. Your own
+  // eyes, no gadget needed: walk as usual, drag to look round. It steps back out on its own when you leave or ride.
+  let firstPerson = false
+  // The eye key is a round key in the top-right group, right under the camera key, so it never sits over a menu
+  // or a panel: it hides with that group whenever the menu is open.
+  // The eye key lives inside the camera key's panel (the owner's call, 2 Dec), with zoom, look round and body turn.
+  const viewKey = document.createElement('button'); viewKey.type = 'button'; viewKey.id = 'view-key'; viewKey.className = 'cam-btn view-key'; viewKey.hidden = true; viewKey.dataset.label = 'View'
+  viewKey.onclick = (e) => { e.stopPropagation(); setFirstPerson(!firstPerson) }
+  { const panel = document.getElementById('cam-panel'); if (panel) panel.prepend(viewKey); else document.body.append(viewKey) }
+  // interiors is declared further down main(); a key pressed while the game loads must not throw.
+  const inPlace = () => { try { return !!(interiors.inside || homes?.inside) } catch { return false } }
+  const setFirstPerson = (on: boolean) => {
+    if (on && (!inPlace() || ride?.driving || metro?.riding || homes?.flying || homes?.moving)) { ui.toast('First person works inside homes and places.'); return }
+    if (on) { if (glassCam) endGlassCam(); if (selfie) endSelfie(); if (droneCam) endDroneCam() }
+    firstPerson = on
+    document.body.classList.toggle('fp-mode', on)
+    if (!on) { avatar.object.visible = !ride?.driving && !metro?.riding; cameraReady = false }
+    paintViewKey()
+    if (on) ui.toast('First person: walk as usual and drag to look round. V or the eye key steps back out.')
+  }
+  let viewKeyAt = ''
+  // Keep the home colour row below the home chips.
+  const placeHud = () => {
+    const hud = document.getElementById('home-hud'), sw = document.getElementById('home-swatch')
+    const lead = hud && !hud.hidden ? hud : null
+    if (!lead) return
+    if (sw && !sw.hidden) { const b = lead.getBoundingClientRect().bottom; sw.style.top = `${Math.round(b + 8)}px` }
+  }
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
+  const BEHIND = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0"/><path d="M3 13.5l2.2 2.2L3 18M21 13.5l-2.2 2.2L21 18"/></svg>'
+  const paintViewKey = () => {
+    viewKey.hidden = !inPlace()
+    viewKey.innerHTML = firstPerson ? BEHIND : EYE
+    viewKey.dataset.label = firstPerson ? '3rd person' : '1st person'
+    viewKey.setAttribute('aria-pressed', String(firstPerson))
+    const label = firstPerson ? 'Third person: the camera behind you (V)' : 'First person: see through your own eyes (V)'
+    viewKey.title = label; viewKey.setAttribute('aria-label', label)
+  }
+  window.addEventListener('keydown', (e) => {
+    if (cityInputBlocked(e.target) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'v' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+    if (inPlace()) setFirstPerson(!firstPerson)
+  })
+  // The other cameras, from Gadgets: the phone (a selfie or a photo of the view) and the computer (record a clip).
+  // The leaderboard (and other panels) open a player's profile, or show a toast, by event.
+  window.addEventListener('gd:player-profile', (e) => {
+    const u = String((e as CustomEvent).detail ?? '').trim()
+    if (!/^[a-z0-9_.-]{2,32}$/i.test(u)) return
+    document.getElementById('gd-modal')?.remove(); document.getElementById('gd-modal-under')?.remove(); ui.close()
+    setCC(true); void openProfile(u)
+  })
+  window.addEventListener('gd:toast', (e) => { const m = String((e as CustomEvent).detail ?? ''); if (m) ui.toast(m) })
+  window.addEventListener('gd:selfie', () => { ui.close(); setCC(false); startSelfie() })
+  window.addEventListener('gd:photo', () => { ui.close(); setCC(false); takeShot() })
+  // Mirror selfie: stand in front of the glass facing it, frame the reflection over your shoulder, and save the
+  // picture to My Gallery like any photo.
+  window.addEventListener('gd:mirror-shot', (e) => {
+    const m = (e as CustomEvent<{ mirror?: THREE.Object3D }>).detail?.mirror
+    if (!m) return
+    ui.close(); setCC(false)
+    if (firstPerson) setFirstPerson(false) // the mirror shows you, so step back out of your own eyes
+    m.updateWorldMatrix(true, false)
+    const c = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld)
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); n.y = 0; n.normalize()
+    // You stand a little left of the glass and the camera looks in from your right shoulder, so your reflection
+    // shows beside you instead of hiding behind your own back.
+    const side = new THREE.Vector3(-n.z, 0, n.x)
+    pos.x = c.x + n.x * 1.1 - side.x * 0.22; pos.z = c.z + n.z * 1.1 - side.z * 0.22
+    avatar.object.rotation.y = Math.atan2(n.x, n.z) // the figure's front is its local -z: this turns it to the glass
+    debugView = [[c.x + n.x * 2.75 + side.x * 1.0, c.y + 1.55, c.z + n.z * 2.75 + side.z * 1.0], [c.x - side.x * 0.1, c.y + 1.05, c.z - side.z * 0.1]]
+    window.setTimeout(() => { takeShot(); window.setTimeout(() => { debugView = null }, 900) }, 500)
+  })
+  window.addEventListener('gd:skit', () => { ui.close(); setCC(false); startSkit() })
+  const startSkit = () => void import('./skit.ts').then((m) => m.openSkit({
+    canvas, logo: shotLogo, onFrame: (fn) => { afterRender = fn }, toast: (t) => ui.toast(t),
+    sounds: async () => { const [a, mu] = await Promise.all([import('./ambient-audio.ts'), import('./music.ts')]); return [a.ambientTap(), mu.musicTap()].filter((x): x is MediaStream => !!x) },
+    saved: (id) => { if (id) void import('./myGallery.ts').then((g) => g.flashSaved('Skit', openGallery)); else ui.toast('The skit could not be saved on this device (storage full or a private window).') },
+  }))
+  const openGallery = () => { setCC(false); void import('./myGallery.ts').then((g) => g.openMyGallery({ toast: (t) => ui.toast(t), shot: takeShot, selfie: startSelfie, skit: startSkit })) }
+  window.addEventListener('gd:gallery', openGallery)
+
+
+  performance.mark('gd:pre-input')
+  const input = createInput(canvas, stick, nub, cityInputBlocked)
+  // Hidden stubs kept for any legacy callers.
+  must('#cam-in').addEventListener('click', () => input.nudgeZoom(-260))
+  must('#cam-out').addEventListener('click', () => input.nudgeZoom(260))
+  must('#cam-turn').addEventListener('click', () => input.nudgeLook(-150))
+  // All three shortcuts share a CSS row; opening the camera drawer never repositions its button.
+  const camDock = document.getElementById('cam-dock')
+  const camToggle = document.querySelector<HTMLButtonElement>('#cam-toggle')
+  const camPanel = document.querySelector<HTMLElement>('#cam-panel')
+  if (camDock) camDock.hidden = false
+  camToggle?.addEventListener('click', (e) => {
+    e.stopPropagation()
+    if (!camPanel || !camToggle) return
+    const open = camPanel.hidden
+    camPanel.hidden = !open
+    camToggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (!camPanel || camPanel.hidden || !camDock) return
+    if (camDock.contains(e.target as Node)) return
+    camPanel.hidden = true
+    camToggle?.setAttribute('aria-expanded', 'false')
+  })
+  document.querySelector('#cam-overview')?.addEventListener('click', () => {if(camPanel)camPanel.hidden=true;camToggle?.setAttribute('aria-expanded','false');startOverview()})
+  document.querySelector('#cam-zoom-in')?.addEventListener('click', () => input.nudgeZoom(-260))
+  document.querySelector('#cam-zoom-out')?.addEventListener('click', () => input.nudgeZoom(260))
+  document.querySelector('#cam-orbit')?.addEventListener('click', () => input.nudgeLook(-150))
+  document.querySelector('#cam-turn-left')?.addEventListener('click', () => input.nudgeLook(150))
+  // Body control: turn on the spot to face something (a mirror, a friend, the view). The body keys on the camera
+  // panel, the Controls page in the menu, or Q and R on a keyboard. Left is the player's own left.
+  let turnAnim = 0
+  const turnBody = (to: number) => {
+    if (seating.sitting || ride?.driving || metro?.riding) { ui.toast('Stand up first, then turn.'); return }
+    const from = faceYaw, d = Math.atan2(Math.sin(to - from), Math.cos(to - from)), t0 = performance.now()
+    cancelAnimationFrame(turnAnim)
+    const stepT = () => {
+      const k = Math.min(1, (performance.now() - t0) / 260), y = from + d * (1 - (1 - k) ** 3)
+      faceYaw = y
+      avatar.face(Math.sin(y), Math.cos(y), 1, true)
+      if (k < 1) turnAnim = requestAnimationFrame(stepT)
+    }
+    stepT()
+  }
+  const turnBy = (a: number) => turnBody(faceYaw + a)
+  const faceCamera = () => turnBody(Math.atan2(camera.position.x - avatar.object.position.x, camera.position.z - avatar.object.position.z))
+  document.querySelector('#cam-body-left')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(Math.PI / 4) })
+  document.querySelector('#cam-body-right')?.addEventListener('click', (e) => { e.stopPropagation(); turnBy(-Math.PI / 4) })
+  document.querySelector('#cam-face-me')?.addEventListener('click', (e) => { e.stopPropagation(); faceCamera() })
+  const companion = cityMentor()
+  // Keep the existing feature-flag read and optional Ask action; local Help never waits for the service.
+  void import('./askZahra.ts').then(async m => {
+    if (await m.askZahraOn()) companion.enableAsk(() => m.openAskZahra())
+  }).catch(() => {})
+  window.addEventListener('keydown', (e) => {
+    if (cityInputBlocked(e.target) || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+    const k = e.key.toLowerCase()
+    if (k === 'q') turnBy(Math.PI / 4); else if (k === 'r') turnBy(-Math.PI / 4)
+  })
+  // Dock active state follows whichever panel is open.
+  const navButtons = [...document.querySelectorAll<HTMLButtonElement>('#nav .icon-btn')]
+  for (const b of navButtons) b.addEventListener('click', () => { for (const o of navButtons) o.classList.toggle('active', o === b) })
+  new MutationObserver(() => { if (!document.body.classList.contains('sheet-open')) for (const o of navButtons) o.classList.remove('active') })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] })
+
+  mountNotifications()
+  let findCityUpdate = cityUpdateIndex([])
+  // What's new: public/updates.json, one list of release notes. Each entry lands once in the notifications (newest
+  // on top, with a link where there is one); the newest is also sent once as a phone alert by the server to players
+  // who turned phone alerts on (api/_notify.ts, broadcastUpdate). Adding an entry to that file is all it takes.
+  window.setTimeout(() => {
+    void fetch('/updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d: { updates?: CityUpdate[] } | null) => {
+      const list = (Array.isArray(d?.updates) ? d.updates : []).filter((u) => u && typeof u.id === 'string' && typeof u.title === 'string' && (u.body === undefined || typeof u.body === 'string'))
+      if (!list.length) return
+      // Extras wait: a new player hears about them only after passing a first lesson (the core loop comes first).
+      findCityUpdate = cityUpdateIndex(list)
+      if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes()
+      const send = () => { for (const u of list) notify(u.title, u.body ?? '', u.id, cityUpdateAction(u)?.go) }
+      if (!needsFirstCourse()) send()
+      else { const wait = window.setInterval(() => { if (!needsFirstCourse()) { window.clearInterval(wait); window.setTimeout(send, 20_000) } }, 5000) }
+      // The newest note as a phone alert: the server sends it once, to everyone with alerts on (at most one a day).
+      const latest = list[list.length - 1]!
+      try {
+        if (latest.push !== false && localStorage.getItem('gd.newsPing') !== latest.id) {
+          window.setTimeout(() => { void fetch(`/api/messages?op=news-ping&id=${encodeURIComponent(latest.id)}`).then((r) => { if (r.ok) localStorage.setItem('gd.newsPing', latest.id) }).catch(() => undefined) }, 30_000)
+        }
+      } catch { /* private mode */ }
+    }).catch(() => undefined)
+  }, 4000)
+  // A newer version of the game, live since this tab opened: offered (or loaded on the title screen).
+  void import('./freshness.ts').then((m) => m.watchForUpdates({ onTitle: () => !document.getElementById('menu')?.hidden }))
+  // Phones with alerts on pick up the newest notification design (sw.js) on their next visit.
+  try { if ('serviceWorker' in navigator) void navigator.serviceWorker.getRegistration('/sw.js').then((r) => r?.update()).catch(() => undefined) } catch { /* unsupported */ }
+  installLayers()
+  if (!localStorage.getItem('gd.welcomed') && !localStorage.getItem('gd.privy.username')) notify('Welcome to Grind District', 'Choose Learn in the city menu or tap this notification to meet Zahra at Campus. Pass the checks to add a certificate to your CV.', 'welcome', 'place:Campus')
+  localStorage.setItem('gd.welcomed', '1')
+  // Good surprise: one soft dawn greeting per local day (streak-aware, no network).
+  try {
+    const day = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local tz
+    if (localStorage.getItem('gd.dawnGreeting') !== day) {
+      localStorage.setItem('gd.dawnGreeting', day)
+      const streak = Math.max(0, Number(getSave().streak) || 0)
+      const line = streak >= 2
+        ? `Sunrise over the Plaza · ${streak}-day streak. Keep showing up.`
+        : 'Sunrise over the Plaza. The district is waking up with you.'
+      window.setTimeout(() => notify('Good morning', line, 'dawn', 'place:The Grind Ring'), 900)
+    }
+  } catch { /* private mode */ }
+  onActivity((kind, label, detail) => {
+    if (kind === 'tax') notify('Family request', `${label}. ${detail}`, undefined, 'panel:profile')
+    else if (kind === 'skill' && label.startsWith('Passed')) {
+      notify('Course complete', `${label}. ${detail}`, undefined, 'panel:profile')
+      // The last Campus course: graduation is ready.
+      if (canGraduate() && !graduatedOn()) window.setTimeout(() => notify('You finished Campus 🎓', 'Every course in all six worlds passed. Your graduation is ready: cap and gown are waiting in the Great Hall.', 'grad-ready', 'panel:diploma'), 1500)
+    }
+    else if (label === 'Sign-up bonus') notify('Sign-up bonus', detail, undefined, 'balance')
+  })
+  const careerOpeners: Record<'career' | 'feed', () => void> = { career: () => {}, feed: () => {} }
+  initCareer({ toast: (m) => ui.toast(m), rankUp: feedRankUp })
+  startNeeds((m) => ui.toast(m))
+  // The long-term play record behind the personality reading (persona.ts), and home staff (staff.ts).
+  startPersona()
+  initStaff({ toast: (m) => ui.toast(m), openPanel: (p) => ui.open(p), openMap: () => ui.open('city') })
+  { const open = ui.open; ui.open = (p, extra) => { notePanel(p); open(p, extra) } }
+  startCashAlert()
+  startReputation()
+  void import('./cards.ts').then((m) => m.startCards((t) => ui.toast(t)))
+  // startMoments ticks immediately when a moment is live; interiors is declared further down, so guard the TDZ.
+  startMoments(() => { try { return interiors.inside ? { x: 1e4, z: 1e4 } : { x: pos.x, z: pos.z } } catch { return { x: pos.x, z: pos.z } } })
+  subscribe((rankedUp) => { if (rankedUp) feedRankUp(rankFor(getSave().xp).label) })
+  subscribe((rankedUp) => { if (rankedUp) notify('Rank up', `You are now ${rankFor(getSave().xp).label}.`, undefined, 'panel:profile') })
+  // Map lives inside the three-line menu; the menu starts collapsed so the screen stays clear.
+  document.body.classList.add('rail-shut')
+  const railToggle = must<HTMLButtonElement>('#rail-toggle')
+  railToggle.setAttribute('aria-expanded', 'false')
+  // Control Centre (iPhone-style): one menu button on screen; everything else lives inside.
+  const nav = must<HTMLElement>('#nav')
+  const ccSheet = must<HTMLElement>('#cc-sheet')
+  const sheetTitle = must<HTMLElement>('#cc-sheet-title')
+  const sheetBody = must<HTMLElement>('#cc-sheet-body')
+  const paintStatus = () => {
+    must('#cc-balance').textContent = `$${getSave().ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    must('#cc-rank').textContent = 'Play money and history'
+  }
+  // These are shortcuts; full Needs and personalised suggestions live behind their buttons.
+  startForYou()
+  const picks = document.createElement('section')
+  picks.id = 'cc-quick-choices'
+  picks.setAttribute('aria-label', 'Quick city actions')
+  const needsKey = must<HTMLButtonElement>('#cc-needs')
+  needsKey.before(picks)
+  needsKey.className = 'cc-quick-choice'
+  picks.append(needsKey)
+  const forYouKey = document.createElement('button'); forYouKey.className = 'cc-quick-choice'
+  const previewKey = document.createElement('small')
+  forYouKey.append(document.createTextNode('For You'), previewKey)
+  forYouKey.type = 'button'
+  forYouKey.id = 'cc-for-you-key'
+  forYouKey.onclick = () => openSheet('For You', () => {
+    const card = el('div', '', 'cc-ideas-sheet')
+    sheetBody.replaceChildren(card)
+    paintForYou(card, picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination)
+    if (card.hidden) sheetBody.replaceChildren(el('p', 'No suggestions right now. Try a lesson or visit a place and check back.'))
+  })
+  picks.append(forYouKey)
+  if (__STUDIO_TITLE__) {
+    picks.classList.add('cc-wallet-needs')
+    picks.prepend(must<HTMLButtonElement>('#cc-status'))
+    forYouKey.hidden = true
+  }
+  const scamKey = document.createElement('button')
+  scamKey.type = 'button'; scamKey.id = 'cc-scam-resume'; scamKey.className = 'cc-quick-choice'; scamKey.hidden = true
+  scamKey.textContent = 'Resume Scam Inbox'
+  scamKey.onclick = () => {
+    setCC(false)
+    void import('./practiceLab.ts').then(m => m.runLab('scams', true, { space: 'scamInbox' }))
+  }
+  picks.after(scamKey)
+  // Menu keys that open a page straight away (not through a link or a panel) teach it too.
+  const MENU_DID: Record<string, string> = { 'cc-radar': 'go:radar', 'nav-chains': 'go:chains', 'nav-hub': 'go:roles', 'nav-quiz': 'go:quiz', 'cc-quests': 'go:quests', 'cc-msg': 'go:messages', 'cc-career': 'go:learn', 'nav-players': 'go:players' }
+  nav.addEventListener('click', (e) => { const id = (e.target as HTMLElement | null)?.closest?.('button')?.id; const k = id ? MENU_DID[id] : undefined; if (k) observeYou(k) }, true)
+  window.addEventListener('gd:gallery', () => observeYou('go:gallery'))
+  nav.inert = true
+  const closeSheet = () => { ccSheet.hidden = true; ccSheet.classList.remove('dm-chat', 'dm-inbox','cc-notifications'); document.body.classList.remove('cc-sheet-on'); sheetBody.replaceChildren() }
+  let bakeWhenStill = () => { /* set once the map helpers exist */ }
+  let syncStudioMenu = (_open: boolean) => { /* mounted after the menu routes */ }
+  const setCC = (open: boolean) => {
+    if (open) stopPassingSpeech()
+    document.body.classList.toggle('rail-shut', !open)
+    nav.inert = !open // keyboard and screen readers skip the shut menu too
+    railToggle.setAttribute('aria-expanded', String(open))
+    syncStudioMenu(open)
+    // One layer at a time: opening the menu shuts any open panel, so the two never stack.
+    if (open) { if (ui.isOpen()) ui.close(); paintStatus(); paintNeedsCard(needsKey, true); scamKey.hidden = !scamInboxReady(); previewKey.textContent = forYouPreview(picks.querySelector<HTMLElement>('#cc-featured')?.dataset.destination) ?? 'Find something to do'; window.setTimeout(() => bakeWhenStill(), 350) }
+    else closeSheet()
+  }
+  setCCRef = setCC
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
+  const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  // Deep links from notifications/messages: travel to a place, open a panel, chat or balance.
+  const follow = (go?: string) => {
+    if (!go) return false
+    observeYou(go.startsWith('dm:') ? 'go:messages' : `go:${go}`)
+    setCC(false)
+    if (go === 'chat' || go === 'messages') { setCC(true); void openInbox(); return true }
+    if (go.startsWith('dm:')) { setCC(true); void openThread(go.slice(3)); return true }
+    if (go === 'balance') { setCC(true); openBalance(); return true }
+    if (go.startsWith('invite:')) { setCC(true); void openFriends(); return true }
+    if (go === 'feed' || go === 'career') { setCC(true); careerOpeners[go](); return true }
+    if (go === 'tool:post-meme') { setCC(true); openMemes(true); return true }
+    if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
+    if (go.startsWith('desk:')) {
+      const desk = go.slice(5)
+      if (['spot','perps','convert','stake','defi','p2p','sol','base'].includes(desk)) {
+        ui.open('trade', { desk: desk as import('./lessonLinks.ts').Desk })
+        return true
+      }
+    }
+    if (go === 'course:marketing') { ui.open('learn', { course: 'marketing' }); return true }
+    if (go === 'profile:cards') {
+      ui.open('profile')
+      window.requestAnimationFrame(() => {
+        const cards = document.querySelector<HTMLDetailsElement>('#sheet details[data-profile-section=cards]')
+        if (!cards) return
+        cards.open = true; cards.scrollIntoView({ block: 'nearest' })
+        cards.querySelector('summary')?.focus({ preventScroll: true })
+      })
+      return true
+    }
+    if (go.startsWith('panel:')) { ui.open(go.slice(6) as Parameters<typeof ui.open>[0]); return true }
+    if (go === 'gallery' || go === 'players') { window.dispatchEvent(new Event(`gd:${go}`)); return true }
+    if (go === 'reload') { location.reload(); return true }
+    if (go === 'radar') { void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))); return true }
+    if (go === 'chains') { void import('./chains.ts').then((m) => m.openChainAtlas()); return true }
+    if (go === 'roles') { void import('./buildersHub.ts').then((m) => m.openBuildersHub()); return true }
+    if (go === 'quiz' || go === 'teach') { void import('./teach.ts').then((m) => (go === 'teach' ? m.openTeach() : m.openJoin())); return true }
+    if (go === 'quests') { setCC(true); window.setTimeout(() => document.getElementById('cc-quests')?.click(), 60); return true }
+    if (go === 'streak') { setCC(true); window.dispatchEvent(new Event('gd:streak-claim')); return true }
+    return false
+  }
+  setNoteFollow(follow)
+  window.addEventListener('gd:follow', (e) => { follow(String((e as CustomEvent).detail ?? '')) })
+  const openSheet = (title: string, fill: () => void, view?: 'inbox' | 'quests' | 'career' | 'notes') => {
+    sheetTitle.textContent = title
+    if (view) ccSheet.dataset.view = view
+    else delete ccSheet.dataset.view
+    ccSheet.classList.toggle('dm-inbox', view === 'inbox')
+    ccSheet.classList.toggle('cc-notifications', view === 'notes')
+    ccSheet.hidden = false; ccSheet.classList.remove('dm-chat'); document.body.classList.add('cc-sheet-on')
+    fill()
+  }
+  const openMemes = (templates = false, story?: string) => {
+    openSheet('Memes', () => {
+      sheetBody.replaceChildren(el('p', 'Opening meme history…'))
+      sheetBody.scrollTop = 0
+      sheetTitle.tabIndex = -1
+      sheetTitle.focus({preventScroll:true})
+      void import('./memeHistory.ts').then(({memeCollection}) => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(memeCollection(() => { setCC(false); travelHook('Meme Gallery', false) }, templates, story, () => {setCC(false);ui.open('trench')}))
+      }).catch(() => {
+        if (!ccSheet.hidden && sheetTitle.textContent === 'Memes') sheetBody.replaceChildren(el('p', 'Could not open meme history. Go back and try again.'))
+      })
+    })
+  }
+  must('#cc-memes').addEventListener('click', () => openMemes())
+  for (const h of world.hotspots) if (h.id.startsWith('meme-exhibit-') || h.id === 'meme-gallery' || h.id === 'meme-gallery-host') h.use = () => { setCC(true); openMemes(false, h.id.startsWith('meme-exhibit-') ? h.id.slice('meme-exhibit-'.length) : undefined) }
+  const noteInbox = createNotificationInbox({
+    notes: getNotes, mark: markRead,
+    action: (note) => {
+      const city = findCityUpdate(note)
+      if (city) return city.action
+      if (note.go === 'reload') return { go: 'reload', label: 'Load the update' }
+      if (note.go === 'streak') return { go: 'streak', label: 'View daily streak reward' }
+      if (note.go === 'tool:post-meme') return { go: note.go, label: 'Open Meme templates' }
+      return notificationAction(note)
+    },
+    follow, isCurrent: (note) => getNotes().some((current) => current.id === note.id),
+  })
+  const renderNotes = () => noteInbox.render(sheetBody)
+  const enterNotes = () => {
+    noteInbox.reset()
+    openSheet('Notifications', renderNotes, 'notes')
+    sheetBody.scrollTop = 0
+    sheetTitle.tabIndex = -1
+    sheetTitle.focus({ preventScroll: true })
+  }
+  /** The rank ladder (Profile). The next rank can be bought with in-game balance once more than $5 has been topped
+   *  up, exactly as it was on the Balance sheet; ranks are still earned free by learning. */
+  const rankLadder = (into: HTMLElement) => {
+    const paint = () => {
+      const b = balanceSplit()
+      const road = el('div')
+      renderRankRoad(road, { toppedUp: b.toppedUp, total: b.total, buy: (i) => {
+        const r = RANKS[i]!, price = RANK_START[r.id]
+        const paid = spendInGame(price, 'Bought ' + r.label + ' rank', 'Rank purchase with in-game balance.')
+        if (!paid.ok) { ui.toast(paid.message); return }
+        bonusXp(Math.max(1, r.xp - getSave().xp), 'Reached ' + r.label, 'Rank bought with in-game balance.')
+        paint()
+      } })
+      into.replaceChildren(road)
+    }
+    paint()
+  }
+  const openBalance = () => openSheet('Balance', () => {
+    const save = getSave()
+    // Keep the account, quick actions and player transfers together on short phones.
+    const hero = el('div', '', 'wal-hero city-balance-compact')
+    const greet = el('div', '', 'wal-greet')
+    const ini = (save.name || save.username || 'G').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+    const hasHandle = !!save.username && save.username !== 'guest'
+    const who = el('div')
+    who.append(el('b', hasHandle ? (save.name || '@' + save.username) : 'Guest wallet'))
+    who.append(el('small', __STUDIO_TITLE__ ? 'In-game balance · play money' : 'Available play money'))
+    let hideBal = false; try { hideBal = localStorage.getItem('gd.wallet.hide') === '1' } catch { /* private mode */ }
+    const eye = el('button', '', 'wal-eye'); eye.type = 'button'
+    greet.append(el('span', ini, 'wal-avatar'), who, eye)
+    const big = el('p', '', 'cc-big wal-big')
+    const paintBig = () => {
+      const v = getSave().ledger
+      big.dataset.v = v.toFixed(2)
+      eye.setAttribute('aria-label', hideBal ? 'Show balance' : 'Hide balance')
+      eye.innerHTML = hideBal ? '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7M6.6 6.6C4.5 8 3 10 2 12c1 2.5 5 7 10 7 1.6 0 3-.4 4.3-1"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
+      if (hideBal) { big.replaceChildren('$ ••••••'); return }
+      const [w, c] = v.toFixed(2).split('.')
+      big.replaceChildren(`$${Number(w).toLocaleString('en-US')}`, el('small', `.${c}`))
+    }
+    eye.onclick = () => { hideBal = !hideBal; try { localStorage.setItem('gd.wallet.hide', hideBal ? '1' : '0') } catch { /* private mode */ } paintBig(); paintSplit() }
+    paintBig()
+    const idRow = el('div', '', 'wal-id')
+    const chips = __STUDIO_TITLE__ ? [] : gameWalletChip()
+    // Players who signed in with a NEAR wallet see that wallet here too: its account and real NEAR balance.
+    const nearChip = __STUDIO_TITLE__ ? null : nearWalletChip()
+    if (nearChip) chips.push(nearChip)
+    if (chips.length) idRow.append(...chips)
+    else idRow.append(el('small', `Wallet ID ${hasHandle ? '@' + save.username : 'guest'}`))
+    const details = el('details', '', 'wal-wallet-details')
+    details.append(el('summary', 'Wallet details'), idRow)
+    const split = el('p', '', 'cc-split wal-split')
+    const paintSplit = () => { const b = balanceSplit(); split.replaceChildren(); for (const [k, v] of [['Earned in the city', b.earned], ['Topped up', b.toppedUp]] as const) { const c = el('span'); c.append(el('small', k), el('b', hideBal ? '$ ••••' : `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)); split.append(c) } }
+    paintSplit()
+    // Which money goes first, in one line (state.ts settleBuckets): earned, then topped up.
+    const splitNote = el('p', __STUDIO_TITLE__ ? 'Play money cannot be withdrawn.' : 'Earned balance is spent first. Play money cannot be withdrawn.', 'wal-split-note')
+    const tick = window.setInterval(() => {
+      if (ccSheet.hidden || sheetTitle.textContent !== 'Balance' || !big.isConnected) { clearInterval(tick); return }
+      if (big.dataset.v !== getSave().ledger.toFixed(2)) { paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent() }
+    }, 1000)
+    const topBtn = el('button', 'Top up', 'topup-go')
+    topBtn.type = 'button'
+    const credited = () => { paintStatus(); paintBig(); paintSplit(); paintSpend(); paintAssets(); paintRecent(); if (recent instanceof HTMLDetailsElement) recent.open = true; recent.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
+    // Ranks moved to the Profile and "Things to buy" to the shop: the Balance is the money, what it bought and
+    // the wallets you watch.
+    const spend = el('div', '', 'cc-spend')
+    const go = (fn: () => void) => () => { closeSheet(); setCC(false); fn() }
+    const paintSpend = () => { spend.replaceChildren() }
+    topBtn.onclick = () => {
+      topBtn.disabled = true; topBtn.textContent = 'Opening…'
+      // The chunk can 404 if the site was redeployed after this tab loaded: say so and offer a reload instead of failing silently.
+      topupModule().then((m) => { topBtn.remove(); m.renderTopup(topSlot, credited) }).catch(() => {
+        topBtn.remove()
+        const fix = el('button', 'Reload to top up', 'topup-go'); fix.type = 'button'; fix.onclick = () => location.reload()
+        topSlot.replaceChildren(el('p', 'The game was updated since you opened it. Reload to load the top-up.', 'cc-muted'), fix)
+      })
+    }
+    const topSlot = el('div', '', __STUDIO_TITLE__ ? 'studio-wallet-topup' : '')
+    const openBuyBalance = () => {
+      if (__STUDIO_TITLE__) {
+        if (!topSlot.querySelector('.studio-buy-packs')) renderStudioBuyBalance(topSlot)
+      } else topBtn.click()
+      window.setTimeout(() => topSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150)
+    }
+    // Everything held, valued at practice prices.
+    const assets = el('div', '', 'wal-assets')
+    // Assets, NFTs and Watchlist tabs (walletHoldings.ts).
+    const paintAssets = () => renderHoldings(assets, { profile: go(() => ui.open('profile')) })
+    paintSpend(); paintAssets()
+    // The transfer buttons go straight to the existing cash hub. Opening is
+    // play money only; authentication, balance and review checks stay there.
+    const cash = (mode: 'send' | 'request' | 'receive') => () => void import('./cash.ts').then((c) => c.openCashHub(mode))
+    const keys = walletQuickKeys({
+      topup: openBuyBalance,
+      send: cash('send'), request: cash('request'), receive: cash('receive'),
+      shop: go(() => ui.open('boutique')),
+      trade: go(() => ui.open('trade')),
+    })
+    if (__STUDIO_TITLE__) {
+      hero.classList.add('studio-wallet-compact')
+      const topLabel=keys.querySelector('[data-wallet-action="topup"] small')
+      if(topLabel)topLabel.textContent='Buy balance'
+    }
+    hero.append(greet, big)
+    if (!__STUDIO_TITLE__) hero.append(split)
+    hero.append(splitNote, keys)
+    if (!__STUDIO_TITLE__) hero.append(details)
+    sheetBody.replaceChildren(hero)
+    const TX_ICO: Record<string, string> = {
+      in: '<svg viewBox="0 0 24 24"><path d="M17 7 7 17m0 0h7.5M7 17V9.5"/></svg>',
+      out: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H9.5M17 7v7.5"/></svg>',
+      trade: '<svg viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5M15 7.5h5v5"/></svg>',
+      gig: '<svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>',
+      tax: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4.5l8 6.5v8.5h-5v-5H9v5H4V11Z"/></svg>',
+      coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.4c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 1.9 0 1.2 1 1.7 2.6 2.1 1.7.4 2.8 1 2.8 2.2 0 1.2-1.1 2-2.8 2-1.3 0-2.4-.6-2.9-1.6M12 6.4v1.6m0 8v1.6"/></svg>',
+    }
+    // Recent: the balance moves, newest first, with the amount on the right.
+    const recent = __STUDIO_TITLE__ ? el('details', '', 'wal-recent studio-wallet-activity') : el('div', '', 'wal-recent')
+    const recentItems = __STUDIO_TITLE__ ? el('div', '', 'studio-wallet-activity-items') : recent
+    if (__STUDIO_TITLE__) recent.append(el('summary', 'Recent activity'), recentItems)
+    let showAll = false
+    const paintRecent = () => {
+      const moves = getSave().activities.filter((a) => a.kind === 'money' || a.kind === 'trade' || a.kind === 'gig' || a.kind === 'tax' || /\$/.test(a.detail + a.label))
+      const head = el('div', '', 'wal-recent-head')
+      if (!__STUDIO_TITLE__) head.append(el('b', 'Recent activity'))
+      if (moves.length > 4) { const all = el('button', showAll ? 'Show less' : 'See all', 'wal-see'); all.type = 'button'; all.onclick = () => { showAll = !showAll; paintRecent() }; head.append(all) }
+      recentItems.replaceChildren()
+      if (head.hasChildNodes()) recentItems.append(head)
+      for (const a of showAll ? moves : moves.slice(0, 4)) {
+        const m = a.detail.match(/^([+-])?\$([\d,]+(?:\.\d+)?)/) ?? a.label.match(/([+-])\$([\d,]+(?:\.\d+)?)/)
+        const sign = m?.[1] ?? (/^(Bought|Paid|Grind Pass ·|Grind Pass tier skip|Staked)/.test(a.label) ? '-' : /^(Top-up|Starting|Sign-up|Sold|Unstaked)/.test(a.label) ? '+' : '')
+        const row = el('div', '', 'wal-tx')
+        // An icon for what kind of move it was (money in, money out, a trade, a job, family), not initials.
+        const kind = a.kind === 'trade' ? 'trade' : a.kind === 'gig' ? 'gig' : a.kind === 'tax' ? 'tax' : sign === '+' ? 'in' : sign === '-' ? 'out' : 'coin'
+        const ico = el('span', '', `wal-tx-ico t-${kind}`); ico.innerHTML = TX_ICO[kind]!
+        // A trade says how much of what, at what price: "0.0021 BTC at $64,281.50".
+        const deal = a.kind === 'trade' ? (a.detail.match(/:\s*(.+? at \$[\d,]+(?:\.\d+)?)/)?.[1] ?? a.detail.match(/practice at (\$[\d,]+(?:\.\d+)?)/)?.[1]?.replace(/^/, 'at ') ?? '') : ''
+        const nm = el('div'); nm.append(el('b', a.label === 'World 1 reward' ? 'The Internet reward' : a.label), el('small', deal ? `${when(a.at)} · ${deal}` : when(a.at)))
+        row.append(ico, nm, el('span', m ? `${sign}$${m[2]}` : '', `wal-tx-amt${sign === '+' ? ' in' : sign === '-' ? ' out' : ''}`))
+        recentItems.append(row)
+      }
+      if (!moves.length) recentItems.append(el('p', 'No balance moves yet. Pass a course or check in to earn your first dollars.', 'cc-muted'))
+    }
+    paintRecent()
+    // Keep saved public addresses available, but not as a primary wallet
+    // action or an automatic third-party lookup when Balance opens.
+    const monitor = el('details', '', 'wal-watch-secondary')
+    const watched = el('div', '', 'watch-card')
+    monitor.append(el('summary', 'Monitor a public address'), watched)
+    monitor.addEventListener('toggle', () => {
+      if (monitor.open && !watched.hasChildNodes() && watched.dataset.loading !== '1') {
+        watched.dataset.loading = '1'
+        void import('./watchWallet.ts').then((m) => { if (monitor.open && monitor.isConnected) m.renderWatch(watched) }).catch(() => { watched.textContent = 'Address monitor unavailable.' }).finally(() => { delete watched.dataset.loading })
+      }
+    })
+    if (__STUDIO_TITLE__) sheetBody.append(studioRealWalletCard({ signedIn: save.signedUp, ownerName:save.name,ownerHandle:save.username,onBuy: openBuyBalance }))
+    sheetBody.append(topSlot, recent, assets, monitor)
+    sheetBody.scrollTop = 0
+  })
+  must('#cc-sheet-back').addEventListener('click', () => {
+    const wasNotes = ccSheet.classList.contains('cc-notifications')
+    if (wasNotes && noteInbox.back(sheetBody)) return
+    closeSheet()
+    if (wasNotes) must<HTMLButtonElement>('#cc-bell').focus({preventScroll:true})
+  })
+  railToggle.addEventListener('click', () => { const opening = document.body.classList.contains('rail-shut'); if (opening) journeyStep('menu_open'); setCC(opening) })
+  nav.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement
+    if (target === nav) { setCC(false); return } // tap outside the modules closes
+    // composedPath, not closest: a sheet button that removes itself on click (Top up) is detached by now and would close everything.
+    if (event.composedPath().includes(ccSheet) || !target.isConnected) return
+    const hit = target.closest('button, a')
+    if (hit?.id === 'cc-dismiss') { setCC(false); railToggle.focus({ preventScroll: true }); return }
+    // Buttons that open a sheet inside the control centre (Career, Feed, ...) must not close it: closing runs
+    // closeSheet, so the sheet flashed open then vanished. Only close when the tap left no sheet open.
+    if (!hit || hit.closest('#cc-keylist') || ['cc-keys', 'cc-bell', 'cc-status', 'cc-msg', 'cc-career', 'cc-feed', 'cc-needs', 'cc-for-you-key', 'cc-quests', 'cc-memes'].includes(hit.id)) return
+    window.setTimeout(() => { if (ccSheet.hidden) setCC(false) }, 0)
+  })
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.body.classList.contains('rail-shut')) return
+    if (!ccSheet.hidden) closeSheet(); else setCC(false)
+  })
+  // Shortcuts: the keyboard keys, as a page in the menu (it used to unfold under the grid, behind the joystick on
+  // phones). View, zoom and turning live on the camera key at the top right.
+  must('#cc-keys').addEventListener('click', () => openSheet('Shortcuts', () => {
+    const keys = document.createElement('div'); keys.className = 'cc-keys cc-keys-sheet'
+    const dl = document.querySelector('#cc-keylist dl')?.cloneNode(true)
+    if (dl) keys.append(dl)
+    const tip = document.createElement('p'); tip.className = 'cc-ctl-note'; tip.textContent = 'On a phone, the camera key at the top right has the same moves: first or third person, zoom, look round, turn your body and Face me.'
+    sheetBody.replaceChildren(keys, tip)
+  }))
+  // Quests: today's quests as a page in the menu, each with where it happens and a Go key; the streak on top.
+  // The number on the key is how many are left today.
+  const QUEST_AT: Record<string, [string, string]> = { 'Pass a course': ['Campus', '\u{1F393}'], 'Gym set': ['Gym', '\u{1F3CB}\uFE0F'], [QUEST_CAFE]: [CAFE_NAME, '\u2615'], 'Post a meme': ['', '\u{1F4E3}'], 'Visit the Chain Atlas': ['Chain Gallery', '\u26D3\uFE0F'], 'Carbon desk': ['Carbon desk', '\u{1F331}'] }
+  const questsLeft = must<HTMLElement>('#cc-quests-left')
+  const paintQuestKey = () => { try { const left = todayTasks(getSave()).filter((t) => !t.done).length; questsLeft.hidden = left === 0; questsLeft.textContent = String(left) } catch { /* save still loading */ } }
+  const renderQuests = () => {
+    const s = getSave(), tasks = todayTasks(s), done = tasks.filter((t) => t.done).length
+    const head = el('div', '', 'qs-head')
+    head.append(el('b', done === tasks.length ? 'All done today. Well played!' : `${done} of ${tasks.length} done today`),
+      el('small', s.streak > 0 ? `\u{1F525} ${s.streak}-day streak \u00B7 one quest a day keeps it going` : 'Finish one quest today to start a streak'))
+    const bar = el('div', '', 'qs-bar'); const fill = el('i'); fill.style.width = `${tasks.length ? Math.round((done / tasks.length) * 100) : 0}%`; bar.append(fill)
+    const list = el('div', '', 'qs-list')
+    for (const t of tasks) {
+      const [place, icon] = QUEST_AT[t.label] ?? ['', '\u2B50']
+      const row = el('div', '', `qs-row${t.done ? ' done' : ''}`)
+      const txt = el('div', '', 'qs-text'); txt.append(el('b', t.label), el('small', t.done ? 'Done today' : place ? `At ${place}` : 'Anywhere in the city'))
+      row.append(el('span', icon, 'qs-ico'), txt)
+      if (t.done) row.append(el('span', '\u2713', 'qs-tick'))
+      else if (t.label === 'Post a meme') { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => openMemes(true); row.append(go) }
+      else if (place) { const go = el('button', 'Go', 'qs-go'); go.type = 'button'; go.onclick = () => { setCC(false); travelHook(place, true) }; row.append(go) }
+      list.append(row)
+    }
+    sheetBody.replaceChildren(head, bar, list, el('p', 'New quests every day. They come back at midnight.', 'cc-ctl-note'))
+  }
+  must('#cc-quests').addEventListener('click', () => openSheet('Daily quests', renderQuests, 'quests'))
+  // The Rug Radar: three new tokens a day, results tomorrow (the reason to come back). Its key glows with a 1
+  // when results or today's tokens are waiting; a once-a-day note says which.
+  const openRadar = () => { setCC(false); void import('./rugRadar.ts').then((m) => m.openRugRadar((t) => ui.toast(t))) }
+  must('#cc-radar').addEventListener('click', openRadar)
+  const paintRadar = () => void import('./rugRadar.ts').then((m) => {
+    const st = m.radarState(), dot = document.getElementById('cc-radar-dot')
+    if (dot) dot.hidden = st === 'done'
+    const day = new Date().toISOString().slice(0, 10)
+    if (st === 'results') notify('Your Rug Radar results are in', 'See what happened to yesterday\'s three tokens, and whether you were right.', `radar-res-${day}`, 'radar')
+    else if (st === 'call') notify('Today\'s Rug Radar', 'Three brand-new tokens to read. Make your calls; the results unlock tomorrow.', `radar-call-${day}`, 'radar')
+  })
+  window.addEventListener('gd:revealed', () => window.setTimeout(paintRadar, 9000), { once: true })
+  window.setInterval(paintRadar, 120_000)
+  paintQuestKey(); window.setInterval(paintQuestKey, 5000)
+  // Messages tab: private threads (server-side).
+  must('#cc-msg').addEventListener('click', () => void openInbox())
+  mountMessages({
+    openSheet,
+    body: () => sheetBody,
+    isOpen: (title) => !ccSheet.hidden && sheetTitle.textContent === title,
+  })
+  must('#cc-bell').addEventListener('click', enterNotes)
+  const openCareer = (tab?: unknown) => openSheet('Career', () => renderCareer(sheetBody, (to) => { follow(to) }, () => { void publishProfile() }, typeof tab === 'string' ? tab : 'courses'), 'career')
+  const openFeed = () => openSheet('City Feed', () => renderFeed(sheetBody, (to) => { follow(to) }))
+  window.addEventListener('gd:career', (e) => { setCC(true); openCareer((e as CustomEvent).detail) })
+  // Career > Lessons: close the control centre first (same order as every other menu item), then open that exact
+  // course in the lesson sheet on the next tick, so the menu's own close can never swallow the course sheet.
+  window.addEventListener('gd:marketing', (e) => {
+    const startClip = (e as CustomEvent<number>).detail
+    setCC(false)
+    window.setTimeout(() => ui.open('learn', { course: 'marketing', startClip }), 0)
+  })
+  window.addEventListener('gd:course', (e) => {
+    const course = (e as CustomEvent).detail as SkillId
+    setCC(false)
+    window.setTimeout(() => ui.open('learn', { course }), 0)
+  })
+  careerOpeners.career = openCareer; careerOpeners.feed = openFeed
+  const runStep = (go: string) => {
+    if (go === 'mentor') {
+      mentor.undismiss()
+      if (interiors.inside) leaveRoom()
+      if (Math.hypot(pos.x, pos.z + 40.4) < 4) { firstOpened = true; mentor.start(nextMission() ?? 'internet') }
+      else { firstOpened = false; travelHook('Campus', false) }
+      return
+    }
+    if (go === 'practice:scamInbox') { setCC(false); ui.close(); void import('./practiceLab.ts').then(m => m.runLab('scams',true,{space:'scamInbox'})); return }
+    if (go.startsWith('career:')) { window.dispatchEvent(new CustomEvent('gd:career', { detail: go.slice(7) })); return }
+    if (go.startsWith('course:')) { window.dispatchEvent(new CustomEvent('gd:course', { detail: go.slice(7) })); return }
+    if (go.startsWith('cert:')) { void import('./certs.ts').then((m) => m.openCertificate(go.slice(5) as SkillId)); return }
+    follow(go)
+  }
+  // Free Will upgrade: residents live their own day; your character keeps earning while you are away.
+  crowd.setFreeWill(ownsFreeWill())
+  window.addEventListener('gd:freewill', () => crowd.setFreeWill(ownsFreeWill()))
+  // The away pay is settled once per signed-in save before "last seen" is moved on. On a cold open the account
+  // (and its save) can arrive after this code first runs; marking "seen" before settling wiped the hours away,
+  // which is why Free Will often paid nothing.
+  let settledFor = ''
+  const awayCheck = () => { const line = settleAway(); settledFor = ownsFreeWill() ? slotKey() : ''; if (line) notify('While you were away', line, `away-${Date.now()}`, 'balance') }
+  const seenNow = () => { if (settledFor !== slotKey()) awayCheck(); else markSeen() }
+  window.setTimeout(awayCheck, 4000)
+  window.setInterval(() => { if (document.visibilityState === 'visible') seenNow() }, 30_000)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') seenNow(); else awayCheck() })
+  // Back from a locked screen or another app: many phones quietly wipe what the GPU drew once (the reflected light
+  // every surface gets) without reporting a lost context, and the city came back dark under a bright sky. Draw it
+  // again whenever the game returns after a few seconds away, on the next frame (cheap, and only then).
+  {
+    let hiddenAt = 0
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = performance.now(); return }
+      if (!hiddenAt || performance.now() - hiddenAt < 1500) return
+      hiddenAt = 0
+      requestAnimationFrame(() => {
+        if (renderer.getContext().isContextLost()) return // the restore handler redraws it when the context is back
+        refreshGpu('resume'); redrawSoon(); watchBlank()
+      })
+    })
+  }
+  // Back from the browser's page cache (some phones keep the page frozen there when the browser is minimised).
+  window.addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted && !renderer.getContext().isContextLost()) { refreshGpu('pageshow'); redrawSoon(); watchBlank() } })
+  // Leaving (app switch, closing the tab): note whether the player is at home right now, not up to 2 s ago.
+  const noteHome = () => { if (homeRestored) rememberHome(atHome()?.home ?? null) }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') noteHome() })
+  window.addEventListener('pagehide', noteHome)
+  window.addEventListener('pagehide', () => seenNow())
+  // Free Will lives on the Needs & mood page now (the owner's call, 2 Dec), at $100 in-game.
+  const freeWillCard = () => {
+    const card = el('div', '', 'cr-card fw-card')
+    const owned = ownsFreeWill()
+    card.append(el('strong', `Free Will${owned ? ' · on' : ` · ${money(FREE_WILL_PRICE)} in-game`}`),
+      el('p', 'City people live their own day (work, lunch, prayer, home), have moods and talk to you. Your character keeps working or studying while you are offline (up to 8 h of modest in-game pay).', 'cc-muted'))
+    if (!owned) {
+      const b = el('button', `Unlock for ${money(FREE_WILL_PRICE)} in-game`, 'cr-btn primary')
+      b.onclick = () => { const r = buyFreeWill(); ui.toast(r.ok ? r.message : `${r.message} Earn it in the city or add funds with a top-up.`); if (r.ok) card.replaceWith(freeWillCard()) }
+      card.append(b, el('p', 'Paid from your in-game balance. Top up from Balance if you need more.', 'cc-muted'))
+    }
+    return card
+  }
+  setStepSource(() => { const st = nextStep(); return { ...st, run: () => runStep(st.go) } })
+  runStepRef = runStep
+  // Keep the existing learning route reachable from the city menu without an always-visible HUD.
+  const learnKey = document.getElementById('cc-learn')
+  let learnGo = 'mentor'
+  const paintLearn = () => {
+    const s = getSave(), passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
+    const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
+    const nextId = nextMission()
+    if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }
+    else if (nextId) { learnGo = `course:${nextId}`; if (t) t.textContent = `Next lesson: ${lessonDisplayTitle(nextId)}`; if (sub) sub.textContent = `${passed.length} passed · finish a section to earn its certificate` }
+    else { learnGo = 'panel:profile'; if (t) t.textContent = 'Every course passed'; if (sub) sub.textContent = 'Your CV and certificates' }
+    // Other city controls remain available before the first lesson.
+    for (const id of ['nav-boutique']) { const b = document.getElementById(id); if (b) b.hidden = false }
+    if (learnKey) { learnKey.hidden = __STUDIO_TITLE__; if (t) learnKey.setAttribute('aria-label', t.textContent ?? 'Learn') }
+    const grid = document.querySelector('#nav .cc-grid')
+    if (grid) grid.classList.toggle('few', [...grid.querySelectorAll<HTMLElement>('.cc-item')].filter((b) => !b.hidden).length <= 4)
+  }
+  learnKey?.addEventListener('click', () => { setCC(false); runStep(learnGo) })
+  paintLearn()
+  // Daily check-in: many players never found it. When today's reward is ready, a card sits under the next lesson
+  // with a Claim key that claims it right there, and the bell carries a reminder. The reward maths is luxury.ts's.
+  const streakCard = document.createElement('div')
+  streakCard.className = 'cc-card cc-wide'
+  streakCard.id = 'cc-streak'
+  streakCard.hidden = true
+  const streakText = document.createElement('span'); streakText.className = 'cc-learn-text'
+  const streakTitle = document.createElement('strong'), streakSub = document.createElement('small')
+  streakText.append(streakTitle, streakSub)
+  const streakIcon = document.createElement('span'); streakIcon.className = 'cc-circle cc-accent'
+  streakIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>'
+  const claimKey = document.createElement('button'); claimKey.type = 'button'; claimKey.className = 'cc-claim'; claimKey.textContent = 'Claim'
+  streakCard.append(streakIcon, streakText, claimKey)
+  learnKey?.after(streakCard)
+  const streakReward = (st: ReturnType<typeof loginState>) => {
+    // Same rule as claimDaily: the streak goes on from yesterday, or starts again at day 1.
+    const y = new Date(); y.setDate(y.getDate() - 1)
+    const next = st.last === y.toLocaleDateString('en-CA') ? st.streak + 1 : 1
+    return { day: next, usd: Math.min(15, 4 + next) }
+  }
+  const paintStreak = () => {
+    const st = loginState()
+    streakCard.hidden = !st.claimable || quietStart()
+    if (!st.claimable || quietStart()) return
+    const r = streakReward(st)
+    streakTitle.textContent = `Daily streak · day ${r.day}`
+    streakSub.textContent = `Your check-in reward is ready: +$${r.usd} in-game`
+    notify('Daily streak reward ready', `Day ${r.day} · +$${r.usd} in-game. Tap to claim it.`, `streak-${new Date().toLocaleDateString('en-CA')}`, 'streak')
+  }
+  const claimStreak = () => {
+    if (!loginState().claimable) { paintStreak(); return }
+    claimKey.disabled = true
+    const line = claimDaily()
+    ui.toast(`Daily streak claimed · ${line}`)
+    for (const n of getNotes()) if (!n.read && n.go === 'streak') markRead(n.id)
+    try { paintStatus() } catch { /* the balance card repaints on the next open */ }
+    claimKey.disabled = false
+    paintStreak()
+  }
+  claimKey.addEventListener('click', (e) => { e.stopPropagation(); claimStreak() })
+  window.addEventListener('gd:streak-claim', claimStreak)
+  window.addEventListener('gd:revealed', () => window.setTimeout(paintStreak, 2500), { once: true })
+  window.setInterval(paintStreak, 60_000) // a new day while playing
+  window.setInterval(() => { try { paintLearn() } catch { /* booting */ } }, 2000)
+  // Featured this visit: one activity tile in the menu, a different one each session, cycling in order so the
+  // same one never shows twice in a row (the last one is kept on this device). Hidden on the first city entry.
+  {
+    const FEATURES = [
+      { id: 'trade', title: 'Trading floor', sub: 'Practise with play money only', go: 'place:Trading floor', icon: '<path d="M4 5v14h16M8 15l3.5-4 3 2.5L19 8"/>' },
+      { id: 'beach', title: 'The beach', sub: 'Take the metro south to the sand and the sea', go: 'place:Beach', icon: '<circle cx="12" cy="8" r="3.2"/><path d="M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>' },
+      { id: 'wardrobe', title: 'Wardrobe', sub: 'Everyday looks are free: try one on', go: 'panel:boutique', icon: '<path d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/>' },
+      { id: 'mcgrind', title: 'McGrind job', sub: 'Work a shift at the counter for in-game pay', go: 'place:McGrind', icon: '<path d="M5 10h14l-1.5 9h-11L5 10Zm2-4h10l1 4H6l1-4Z"/>' },
+    ]
+    let pick = FEATURES[0]!
+    try {
+      const now = sessionStorage.getItem('gd.featured.now')
+      const held = FEATURES.find((f) => f.id === now)
+      if (held) pick = held
+      else {
+        const last = FEATURES.findIndex((f) => f.id === localStorage.getItem('gd.featured.last'))
+        pick = FEATURES[(last + 1) % FEATURES.length]!
+        sessionStorage.setItem('gd.featured.now', pick.id); localStorage.setItem('gd.featured.last', pick.id)
+      }
+    } catch { /* private mode: the trading floor */ }
+    const card = document.createElement('button')
+    card.type = 'button'; card.className = 'cc-quick-choice'; card.id = 'cc-featured'
+    card.hidden = true // Keep the route and rotation, but show only For You and Needs in the menu.
+    card.dataset.feature = pick.id
+    card.dataset.destination = pick.go
+    card.setAttribute('aria-label', `Featured: ${pick.title}. ${pick.sub}`)
+    card.append(el('strong', pick.title))
+    card.addEventListener('click', () => { runStep(pick.go) })
+    picks.append(card)
+  }
+  must('#cc-career').addEventListener('click', () => { setCC(false); ui.open('learn') })
+  must('#cc-feed').addEventListener('click', openFeed)
+  onCareer(() => { paintStatus(); if (!ccSheet.hidden && sheetTitle.textContent === 'City Feed') renderFeed(sheetBody, (to) => { follow(to) }) })
+  must('#cc-status').addEventListener('click', openBalance)
+  // Fetch the top-up chunk now (while this build's assets are live) and re-sync credited top-ups for a known wallet.
+  void topupModule().then((m) => m.autoSyncTopups(paintStatus)).catch(() => {})
+  onNotesChange(() => { if (!ccSheet.hidden && ccSheet.classList.contains('cc-notifications')) renderNotes() })
+  // Camera zoom/turn: external #cam-dock buttons + pinch/scroll (input.ts).
+  const dot = railToggle.querySelector('.cc-dot') as HTMLElement
+  const bellBadge = must<HTMLElement>('#cc-bell-badge')
+  // Unread things are hard to miss: a red count on the menu key (notifications and messages together), and a
+  // banner that slides in when notifications arrive (once per visit for what was already waiting). Tap it to open.
+  const menuCount = document.createElement('span'); menuCount.className = 'cc-count'; menuCount.hidden = true; railToggle.append(menuCount)
+  let banner: HTMLElement | null = null, bannerTimer = 0, seenUnread = -1
+  const openNotes = () => { setCC(true); enterNotes() }
+  if (__STUDIO_TITLE__) {
+    const metasKey = must<HTMLButtonElement>('#nav-metas')
+    metasKey.hidden = false
+    metasKey.addEventListener('click', () => {
+      setCC(false)
+      void import('./web3Metas.ts').then(m => m.openWeb3Metas(railToggle))
+    })
+    syncStudioMenu = mountStudioPhoneMenu(nav, {
+      lesson: () => { const id = nextMission(); return id ? lessonDisplayTitle(id) : null },
+      play: () => { const id = nextMission(); setCC(false); if (id) runStep(`course:${id}`); else ui.open('profile') },
+      playground: () => { setCC(false); void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
+      needs: () => { must<HTMLButtonElement>('#cc-needs').click() },
+      profile: () => { setCC(false); ui.open('profile') },
+      wallet: openBalance,
+      settings: () => { setCC(false); ui.open('settings') },
+      close: () => { setCC(false); railToggle.focus({ preventScroll: true }) },
+      soundBlocked: () => ui.toast('This browser blocked the music. Tap again.'),
+    })
+    const hud = mountStudioHud(stick, {
+      campus: () => ui.open('learn'),
+      playground: () => { void import('./practiceLab.ts').then(m => m.runLab('risk', true)) },
+      profile: () => ui.open('profile'),
+      map: () => ui.open('city'),
+      alerts: openNotes,
+      balance: () => { setCC(true); openBalance() },
+    })
+    const readout = () => {
+      const save = getSave()
+      hud.readout(`$${save.ledger.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, rankFor(save.xp).label)
+    }
+    readout()
+    subscribe(readout)
+    const alertCount = () => hud.badge(quietStart() ? 0 : unreadCount())
+    alertCount()
+    onNotesChange(alertCount)
+  }
+  void import('./founderDashboard.ts').then(m => m.mountFounderShortcut(() => setCC(false))).catch(() => {})
+  // Calm: the banner waits until nothing else is on screen (a panel, a menu sheet, Zahra's card), then shows
+  // for five seconds. It never lands on top of something the player is reading.
+  let bannerWait = 0
+  const showBanner = (n: number) => {
+    const busy = document.body.classList.contains('sheet-open') || document.body.classList.contains('cc-sheet-on') || document.body.classList.contains('mentor-on') || !!document.getElementById('cert-dlg') || !!document.getElementById('gd-modal')
+    if (busy) { window.clearTimeout(bannerWait); bannerWait = window.setTimeout(() => { const now = unreadCount(); if (now > 0) showBanner(now) }, 4000); return }
+    banner?.remove(); window.clearTimeout(bannerTimer)
+    const first = getNotes().find((x) => !x.read)
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'note-banner'
+    b.setAttribute('aria-label', `${n} new notification${n === 1 ? '' : 's'}. Open them.`)
+    const bell = el('span', '🔔', 'nb-bell')
+    const text = el('span', '', 'nb-text')
+    text.append(el('b', n === 1 ? '1 new notification' : `${n > 9 ? '9+' : n} new notifications`), el('span', first?.title ?? 'Tap to see what is new', 'nb-line'))
+    const go = el('span', 'Open', 'nb-go')
+    b.append(bell, text, go)
+    b.onclick = () => { b.remove(); banner = null; openNotes() }
+    document.body.append(b); banner = b
+    requestAnimationFrame(() => b.classList.add('in'))
+    bannerTimer = window.setTimeout(() => { b.classList.remove('in'); window.setTimeout(() => { b.remove(); if (banner === b) banner = null }, 400) }, 5000)
+  }
+  // Prayer reminders (prayer.ts, opt-in on the Masjid card): the same banner, with the crescent; tap for the times.
+  // Prayer reminders stay off with the places of worship (FAITH_PLACES, the owner's call, 3 Dec).
+  if (FAITH_PLACES) startPrayerReminders((title, line) => {
+    banner?.remove(); window.clearTimeout(bannerTimer); banner = null
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'note-banner pt-banner'
+    b.setAttribute('aria-label', `${title}. Open prayer times.`)
+    const icon = el('span', '', 'nb-bell'); icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2A8.5 8.5 0 1 0 20.8 15 7 7 0 0 1 15.5 3.2Z"/></svg>'
+    const text = el('span', '', 'nb-text'); text.append(el('b', title), el('span', line, 'nb-line'))
+    b.append(icon, text, el('span', 'Times', 'nb-go'))
+    b.onclick = () => { b.remove(); ui.open('prayertimes') }
+    document.querySelector('.pt-banner')?.remove()
+    document.body.append(b)
+    requestAnimationFrame(() => b.classList.add('in'))
+    window.setTimeout(() => { b.classList.remove('in'); window.setTimeout(() => b.remove(), 400) }, 15000)
+  })
+  window.setInterval(() => {
+    const n = unreadCount()
+    const total = quietStart() ? 0 : n + dmUnread()
+    menuCount.hidden = total === 0
+    menuCount.textContent = total > 9 ? '9+' : String(total)
+    dot.hidden = true
+    bellBadge.hidden = n === 0 || quietStart()
+    bellBadge.textContent = n > 9 ? '9+' : String(n)
+    must('#cc-msg').classList.toggle('has-unread', dmUnread() > 0)
+    // The banner: only in the open city (not over the menu, a panel, the title, a selfie or a skit).
+    const clear = performance.getEntriesByName('gd:revealed').length > 0 && document.body.classList.contains('rail-shut') && !ui.isOpen() && ccSheet.hidden
+      && !document.body.classList.contains('selfie-mode') && !document.body.classList.contains('drone-mode') && !document.body.classList.contains('glass-mode') && !document.getElementById('sk-bar') && !document.querySelector('.mentor:not([hidden])')
+    // A prayer reminder on screen keeps its place; the notifications banner waits for it to go.
+    if (!clear || document.querySelector('.pt-banner') || quietStart()) return
+    if (n > 0 && (seenUnread < 0 || n > seenUnread)) showBanner(n)
+    seenUnread = n
+  }, 800)
+  const identity = () => {
+    const save = getSave()
+    return { name: save.name, username: save.username, body: save.body, tint: save.tint }
+  }
+  const onlineChip = document.createElement('button')
+  onlineChip.type = 'button'; onlineChip.id = 'online-chip'; onlineChip.className = 'pill'; onlineChip.hidden = true
+  let onlineNow = 1
+  // Live presence stays separate from the all-time visitor tally and powers Players and lessons.
+  let activeToday = 0
+  let visitorsAll: number | null = null
+  let statsSettled = false
+  const paintChip = () => {
+    const today = Math.max(activeToday, onlineNow)
+    const now = document.createElement('b')
+    if (__STUDIO_TITLE__) {
+      // Presence and today's count are different measures; neither is a visitor tally.
+      const label = document.createElement('span'); label.className = 'studio-hud-visitor-label'; label.textContent = 'Visitors'
+      const total = visitorsAll?.toLocaleString('en-US')
+      now.textContent = total ?? '—'
+      onlineChip.replaceChildren(label, now)
+      onlineChip.hidden = false
+      const detail = total !== undefined ? `${total} visitors all time` : statsSettled ? 'All-time visitor total unavailable' : 'Loading all-time visitor total'
+      onlineChip.setAttribute('aria-label', `${detail}. Open city stats.`)
+      onlineChip.title = `${detail}. Tap for city stats.`
+    } else {
+      const shown = visitorsAll || today
+      now.textContent = `${shown.toLocaleString('en-US')}${visitorsAll ? '+' : ''}`
+      onlineChip.replaceChildren(now)
+      onlineChip.hidden = !shown
+      onlineChip.setAttribute('aria-label', `${onlineNow} online now${activeToday ? `, ${today} played today` : ''}${visitorsAll ? `, ${visitorsAll} visitors all time` : ''}`)
+      onlineChip.title = `${onlineNow} in the city right now${activeToday ? ` · ${today} played today` : ''}${visitorsAll ? ` · ${visitorsAll.toLocaleString('en-US')} visitors all time` : ''}. Tap for city stats.`
+    }
+    // The count lives on the Players key in the menu now (the owner's call, 2 Dec): a green live badge.
+    const pk = document.getElementById('nav-players')
+    if (pk) {
+      let badge = pk.querySelector<HTMLElement>('.cc-live')
+      if (!badge) { badge = document.createElement('span'); badge.className = 'cc-live'; pk.querySelector('.cc-circle')?.append(badge) }
+      badge.textContent = onlineNow > 99 ? '99+' : String(onlineNow)
+      pk.setAttribute('aria-label', `Players: ${onlineNow} online now${activeToday ? `, ${today} played today` : ''}. Profiles, messages and home invites`)
+    }
+  }
+  // Tap: city stats under the pill. Stays open and refreshes on its own until you close it.
+  const onlineCard = document.createElement('div'); onlineCard.id = 'online-card'; onlineCard.hidden = true
+  onlineCard.setAttribute('role', 'dialog'); onlineCard.setAttribute('aria-label', 'City stats')
+  let onlineCardTimer = 0
+  let statsDashboard = false
+  let lastStats: PublicStats | null = null
+  const closeOnlineCard = () => {
+    const restoreFocus = onlineCard.contains(document.activeElement)
+    onlineCard.hidden = true
+    statsDashboard = false
+    if (restoreFocus) onlineChip.focus({ preventScroll: true })
+    document.body.classList.remove('online-open')
+    window.clearInterval(onlineCardTimer)
+    onlineCardTimer = 0
+  }
+  // Keep the opened City stats card to three useful numbers.
+  const paintOnlineCard = (st: PublicStats | null) => {
+    const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e }
+    const card = statsCard(st, onlineNow)
+    const summary = [card.sections[0]?.tiles.find(t => t.label === 'Active today'), card.sections.find(sec => sec.title === 'Learning')?.tiles[0] ?? card.hero[1], card.hero[2]].filter((t): t is NonNullable<typeof t> => !!t)
+    const head = mk('div', 'sc-head')
+    const words = mk('div', 'sc-words'); words.append(mk('p', 'stat-title', statsDashboard ? 'Stats dashboard' : 'City stats'))
+    onlineCard.setAttribute('aria-label', statsDashboard ? 'Stats dashboard' : 'City stats')
+    head.append(words)
+    const tile = (t: { label: string; value: string; sub?: string }) => { const d = mk('div', 'sc-tile sc-big'); d.append(mk('b', '', t.value), mk('span', '', t.label)); if (t.sub && !(__STUDIO_TITLE__ && t.label === 'Learners')) d.append(mk('small', '', t.sub)); return d }
+    const dismiss = mk('button', 'sc-dismiss', '×')
+    dismiss.setAttribute('aria-label', 'Close city stats')
+    dismiss.onclick = closeOnlineCard
+    head.append(dismiss)
+    const nodes: HTMLElement[] = [head]
+    if (!st || statsFailed) {
+      const message = mk('div', 'sc-message', statsFailed ? (st ? 'Showing the last available totals.' : 'City totals are unavailable.') : 'Loading city totals…')
+      if (statsFailed) {
+        const retry = mk('button', 'sc-retry', 'Retry')
+        retry.onclick = () => { void loadOnlineStats(); paintOnlineCard(st) }
+        message.append(retry)
+      }
+      nodes.push(message)
+    }
+    if (!statsDashboard && summary.length) { const hero = mk('div', 'sc-hero'); hero.append(...summary.map(tile)); nodes.push(hero) }
+    if (statsDashboard) {
+      const previousScroll = onlineCard.querySelector('.sc-detail')?.scrollTop ?? 0
+      const back = mk('button', 'sc-dashboard', '‹ Back to City stats'); back.type = 'button'
+      back.onclick = () => {
+        statsDashboard = false
+        paintOnlineCard(lastStats)
+        onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
+      }
+      nodes.push(back)
+      const detail = mk('div', 'sc-detail')
+      detail.setAttribute('role', 'region')
+      detail.setAttribute('aria-label', 'City counts')
+      detail.tabIndex = 0
+      const counts = mk('dl', 'sc-detail-counts')
+      for (const row of formatStatsRows(st, onlineNow)) {
+        if (row.kind === 'row') {
+          const pair = mk('div', 'sc-count-row')
+          pair.append(mk('dt', '', row.label), mk('dd', '', row.value))
+          counts.append(pair)
+        }
+        if (row.kind === 'note') {
+          const notes = mk('details', 'sc-detail-notes')
+          notes.append(mk('summary', '', 'How these numbers are counted'), mk('p', 'sc-detail-note', row.label))
+          detail.append(notes)
+        }
+      }
+      detail.prepend(counts)
+      nodes.push(detail)
+      const focused = onlineCard.contains(document.activeElement)
+      const focusClass = focused ? (document.activeElement as HTMLElement).className : ''
+      onlineCard.replaceChildren(...nodes)
+      detail.scrollTop = previousScroll
+      if (focused) (focusClass === 'sc-dismiss' ? dismiss : focusClass === 'sc-dashboard' ? back : detail).focus({ preventScroll: true })
+      return
+    }
+    const dashboard = mk('button', 'sc-dashboard', 'Stats dashboard'); dashboard.type = 'button'
+    dashboard.onclick = () => {
+      statsDashboard = true
+      paintOnlineCard(lastStats)
+      onlineCard.querySelector<HTMLButtonElement>('.sc-dashboard')?.focus({ preventScroll: true })
+    }
+    nodes.push(dashboard)
+    const who = mk('button', 'stat-players', 'Players online') as HTMLButtonElement; who.type = 'button'
+    who.onclick = () => { closeOnlineCard(); window.dispatchEvent(new Event('gd:players')) }
+    // Share the numbers as a picture card (logo, live figures, a call to play and a QR code).
+    const share = mk('button', 'stat-share', 'Share stats') as HTMLButtonElement; share.type = 'button'
+    share.onclick = () => {
+      share.disabled = true; share.textContent = 'Making the picture…'
+      void Promise.all([import('./shareArt.ts'), import('./sharePicture.ts')]).then(async ([A, S]) => {
+        if (!lastStats) await loadOnlineStats()
+        const statsTheme = S.statsShareTheme()
+        const canvas = await A.statsShareArt(lastStats, statsTheme)
+        const cap = statsCaption(lastStats)
+        await S.sharePicture({ canvas, statsTheme, returnFocus: share, name: 'grind-district-city-stats', heading: 'Share the city stats', text: cap.short, caption: cap.full, url: `${S.SITE}/s/stats`, toast: (m) => ui.toast(m) })
+      }).catch(() => ui.toast('Sharing is not available just now.')).finally(() => { share.disabled = false; share.textContent = 'Share stats' })
+    }
+    const actions = mk('div', 'sc-actions')
+    if (st) actions.append(share)
+    actions.append(who)
+    nodes.push(actions)
+    onlineCard.replaceChildren(...nodes)
+  }
+  let fetchingTotals = false
+  let statsFailed = false
+  const loadOnlineStats = async () => {
+    if (fetchingTotals) return
+    fetchingTotals = true
+    statsFailed = false
+    const request = new AbortController()
+    const timeout = window.setTimeout(() => request.abort(), 22000)
+    const raw = await fetch('/api/track?op=stats', { signal: request.signal }).then((r) => r.ok ? r.json() : null).catch(() => null)
+    window.clearTimeout(timeout)
+    fetchingTotals = false
+    statsSettled = true
+    statsFailed = !isPublicStats(raw)
+    const st = isPublicStats(raw) ? raw : lastStats
+    if (isPublicStats(raw)) garden.set(raw.lessonsPassed, raw.certificates)
+    if (st) {
+      lastStats = st; activeToday = st.activeToday
+      const total = st.visitorsAll
+      if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) visitorsAll = total
+      else if (!__STUDIO_TITLE__) visitorsAll = null
+    }
+    if (st || __STUDIO_TITLE__) paintChip()
+    if (!onlineCard.hidden) paintOnlineCard(st)
+  }
+  const openOnlineCard = () => {
+    onlineCard.hidden = false
+    document.body.classList.add('online-open')
+    void loadOnlineStats()
+    paintOnlineCard(lastStats)
+    window.clearInterval(onlineCardTimer)
+    onlineCardTimer = window.setInterval(() => {
+      if (onlineCard.hidden || !document.body.classList.contains('rail-shut')) { closeOnlineCard(); return }
+      void loadOnlineStats()
+    }, 45_000)
+  }
+  onlineChip.onclick = () => { if (!onlineCard.hidden) closeOnlineCard(); else openOnlineCard() }
+  document.addEventListener('pointerdown', (event) => {
+    if (onlineCard.hidden) return
+    const t = event.target as Node | null
+    if (!t || onlineCard.contains(t) || onlineChip.contains(t) || (t instanceof Element && t.closest('.shr-stats'))) return
+    closeOnlineCard()
+  })
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !onlineCard.hidden) { event.preventDefault(); closeOnlineCard() }
+  })
+  // The top-bar stats pill keeps the existing public city dashboard one tap away.
+  const refreshFeaturedLesson = mountFeaturedLesson(onlineChip)
+  if (!__STUDIO_TITLE__) mountFirstLessonCard()
+  onActivity((kind) => { if (kind === 'skill') refreshFeaturedLesson() })
+  paintChip()
+  // Studio shows the public tally as soon as the existing aggregate is available, without blocking entry.
+  window.setTimeout(() => { void loadOnlineStats(); window.setInterval(() => { if (!document.hidden) void loadOnlineStats() }, 600_000) }, __STUDIO_TITLE__ ? 0 : 6000)
+  document.body.append(onlineCard)
+  performance.mark('gd:pre-net')
+  // Grind Market (market.ts): your stall sells while you play; online players see it and can buy.
+  const market = createMarket({ toast: (m) => ui.toast(m), myName: () => getSave().name || getSave().username || 'Trader', inMarket: () => interiors.inside === 'market' })
+  const buyFood = (usd: number, label: string, detail: string, fill: Partial<Record<'hunger' | 'energy' | 'social', number>>) => {
+    const r = spendInGame(usd, label, detail)
+    if (!r.ok) { ui.toast(r.message); return }
+    ui.toast(adjustNeeds(fill, 'now') || `${label}. Fed and ready.`)
+  }
+  const net = createNet({
+    scene,
+    me: identity(),
+    onVisit: (v) => void import('./players.ts').then((m) => m.showVisitInvite(v, () => acceptVisit(v))),
+    onMarket: (m) => { if (!receiveBounty(m)) market.receive(m) },
+    getProfile: () => encodeShare(getSave()),
+    onCount: (n) => {
+      onlineNow = n
+      // Lessons read this to offer "players nearby" only when somebody else is actually here.
+      document.documentElement.dataset.online = String(n)
+      paintChip()
+      if (!onlineCard.hidden) paintOnlineCard(lastStats)
+    },
+  })
+  // The same account joined on another device: this one steps out of the shared city so nobody sees two of you.
+  window.addEventListener('gd:elsewhere', () => {
+    if (document.getElementById('elsewhere')) return
+    const bar = document.createElement('div'); bar.id = 'elsewhere'; bar.className = 'elsewhere'; bar.setAttribute('role', 'status')
+    const txt = document.createElement('p'); txt.textContent = 'You are playing on another device, so this one has stepped out of the shared city.'
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'primary'; go.textContent = 'Play here'
+    go.onclick = () => { net.playHere(); bar.remove(); ui.toast('You are back in the city on this device.') }
+    bar.append(txt, go); document.body.append(bar)
+  })
+  market.attach({ send: (m) => net.market(m), id: () => net.id() })
+  void import('./voice.ts').then((v) => v.attach(net))
+  attachBountyNet({ send: (m) => net.market(m), id: () => net.id(), toast: (t) => ui.toast(t) })
+
+  // Profiles show the whole body: your own figure, or another player's figure in the room right now.
+  setPresence({
+    find: (u) => net.findPeer(u),
+    shot: (u, self) => {
+      if (self) return portraitShot()
+      const o = net.peerObject(u)
+      if (!o) return null
+      peerTarget = o
+      try { return peerShot() } finally { peerTarget = null }
+    },
+  })
+  // Rooms (net.ts): who you can see. The city, a shared venue, or one person's own home: your house on the home
+  // row, or a home you own. Visiting someone keeps you in their room until you leave.
+  const PRIVATE_HOMES = new Set(['duplex', 'mansion', 'penthouse', 'skyhouse'])
+  const HOME_LABEL: Record<string, string> = { house: 'home', duplex: 'garden duplex', mansion: 'hillside mansion', penthouse: 'crown penthouse', skyhouse: 'sky house' }
+  let visiting: { room: string; kind: string } | null = null
+  let homeRestored = false // the saved home spot is not overwritten until the restore has run
+  const hostKey = () => { const u = getSave().username; return u && u !== 'guest' ? u : `guest-${net.id().slice(0, 8)}` }
+  const myRoom = (): string => {
+    if (interiors.inside === 'house') return visiting?.kind === 'house' ? visiting.room : `house:${hostKey()}`
+    if (interiors.inside) return `room:${interiors.inside}`
+    const hi = homes?.inside
+    if (hi && PRIVATE_HOMES.has(hi)) return visiting?.kind === hi ? visiting.room : `home:${hi}:${hostKey()}`
+    if (hi) return `area:${hi}`
+    return ''
+  }
+  const atHome = () => {
+    const r = myRoom()
+    if (visiting || !(r.startsWith('house:') || r.startsWith('home:'))) return null
+    const kind = interiors.inside === 'house' ? 'house' : homes!.inside!
+    // A home you own goes with its look (floor, furniture, lamps, outside), so the guest sees the same room.
+    return { room: r, home: kind, label: HOME_LABEL[kind] ?? 'home', look: PRIVATE_HOMES.has(kind) ? lookOf(kind as HomeId) : undefined }
+  }
+  const acceptVisit = (v: { room: string; home: string; from: string; look?: unknown }) => {
+    if (ride?.driving) { ui.toast('Park the car first, then accept again.'); return }
+    if (homes?.inside) { ui.toast('Leave where you are first, then accept the invite.'); return }
+    if (v.home === 'house') {
+      if (interiors.inside && interiors.inside !== 'house') leaveRoom()
+      const door = world.hotspots.find((h) => h.id === 'yours')
+      if (!door) return
+      visiting = { room: v.room, kind: 'house' }
+      if (interiors.inside !== 'house') enterRoom(door)
+      ui.toast(`You are at @${v.from}'s home.`)
+    } else if (PRIVATE_HOMES.has(v.home)) {
+      if (interiors.inside) leaveRoom()
+      visiting = { room: v.room, kind: v.home }
+      void enterHome(v.home as AreaId, true, undefined, cleanLook(v.look)).then(() => ui.toast(`You are at @${v.from}'s ${HOME_LABEL[v.home]}.`))
+    }
+  }
+  const openPlayersPanel = () => { setCC(false); void import('./players.ts').then((m) => m.openPlayers({
+    me: () => ({ username: getSave().username, signedIn: !!localStorage.getItem('gd.privy.username') }),
+    players: () => net.players(), online: () => net.online(), myRoom, atHome,
+    invite: (u, v) => net.invite(u, v),
+    profile: (u) => { setCC(true); void openProfile(u) },
+    message: (u) => { setCC(true); void openThread(u) },
+    find: (u) => { const at = net.findPeer(u); if (at) window.dispatchEvent(new CustomEvent('gd-find', { detail: { u, x: at.x, z: at.z } })); else ui.toast(`@${u} is somewhere else right now.`) },
+    toast: (t) => ui.toast(t),
+    dance: () => { if (seating.sitting) seating.stand(); setDance(true); ui.toast('Dancing · move to stop') },
+    pic: (u, name, size, here) => playerPic(u, name, size, here),
+    counts: () => ({ now: onlineNow, today: Math.max(activeToday, onlineNow) }),
+    stats: () => { document.getElementById('gd-modal')?.remove(); openOnlineCard() },
+  })) }
+  document.getElementById('nav-players')?.addEventListener('click', openPlayersPanel)
+  window.addEventListener('gd:players', openPlayersPanel)
+  // Dance: started from the Players panel (it used to be a key that sat on screen the whole time), any move stops
+  // it. Everyone in the room sees it (net.ts emote), and skits film it.
+  let dancing = false
+  const setDance = (on: boolean) => {
+    if (dancing === on) return
+    dancing = on
+    avatar.object.userData.dance = on ? 1 : 0
+    if (on) { target = null; personaNote('dance') }
+  }
+  // Tapped city resident: a small card (name, persona, what they are doing). Auto-hides; never blocks play.
+  const showNpcCard = (n: { name: string; trait: string; routine: string; doing: string }) => {
+    npcCard?.remove()
+    const c = document.createElement('div'); c.id = 'npc-card'; c.setAttribute('role', 'status')
+    const h = document.createElement('strong'); h.className = 'npc-head'; h.textContent = n.name
+    // An NPC tag and their role instead of a level, so a resident never reads as a real player.
+    const pill = document.createElement('span'); pill.className = 'npc-pill'; pill.textContent = 'NPC'
+    const role = document.createElement('span'); role.className = 'npc-role'; role.textContent = n.trait
+    h.append(pill, role)
+    const d = document.createElement('div'); d.className = 'npc-doing'; d.textContent = n.doing
+    // Career mentors say so on the card: tap them for a tip and the lesson they would set you next.
+    void import('./residentProfile.ts').then((rp) => { const label = rp.mentorLabel(n.trait); if (label && c.isConnected) { const m = document.createElement('div'); m.className = 'npc-mentor'; m.textContent = `${label} · tap them for a tip`; h.after(m) } })
+    const r = document.createElement('div'); r.className = 'npc-routine'; r.textContent = n.routine
+    c.append(h, d, r); c.onclick = () => { c.remove(); if (npcCard === c) npcCard = null }
+    // Friendship and the resident's own wallet (town.ts): say hello once a day, or bring a small gift.
+    let hide = window.setTimeout(() => { c.remove(); if (npcCard === c) npcCard = null }, 6000)
+    void import('./town.ts').then((town) => {
+      if (!c.isConnected) return
+      const f = document.createElement('div'); f.className = 'npc-friend'; f.textContent = town.friendLine(n.name); if (!SHOW_NPC_LEVELS) f.hidden = true
+      const row = document.createElement('div'); row.className = 'npc-acts'
+      const act = (label: string, run: () => { ok: boolean; message: string }) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = label
+        b.onclick = (e) => {
+          e.stopPropagation()
+          // One action at a time: both keys rest while one runs (a quick second tap does nothing).
+          if (row.dataset.busy === '1') return
+          row.dataset.busy = '1'
+          const keys = [...row.querySelectorAll('button')]
+          for (const k of keys) k.disabled = true
+          const label0 = b.textContent
+          b.textContent = '…'
+          const out = run(); ui.toast(out.message); f.textContent = town.friendLine(n.name)
+          window.setTimeout(() => { delete row.dataset.busy; for (const k of keys) k.disabled = false; b.textContent = out.ok ? `${label0} ✓` : label0; if (out.ok) b.disabled = true }, 1800)
+          window.clearTimeout(hide); hide = window.setTimeout(() => { c.remove(); if (npcCard === c) npcCard = null }, 4000)
+        }
+        return b
+      }
+      row.append(act('Say hello', () => town.hello(n.name)), act('Gift · $10', () => town.gift(n.name)))
+      c.append(f, row)
+    })
+    document.body.append(c)
+    npcCard = c
+  }
+  // Guests: after the first reward or purchase, offer to save progress to an account (once per session);
+  // on leaving with progress, the browser asks to confirm. Signed-in players sync their save every minute.
+  {
+    // Already loaded: no await here (an await let a queue of other work run before the city could open).
+    const st = { onActivity, isAccountBound }
+    st.onActivity(() => {
+      // Sign-in is offered on the title screen only; never pop it up mid-game.
+      if (st.isAccountBound() || sessionStorage.getItem('gd.savePrompted')) return
+      sessionStorage.setItem('gd.savePrompted', '1')
+    })
+    window.addEventListener('beforeunload', (e) => {
+      if ((window as unknown as { __gdReloading?: boolean }).__gdReloading) return // our own update reload: the save was just written
+      if (st.isAccountBound() || !sessionStorage.getItem('gd.savePrompted')) return
+      e.preventDefault(); e.returnValue = ''
+    })
+    window.setInterval(() => { if (st.isAccountBound() && !document.hidden) void import('./login.ts').then((m) => m.syncProgress()) }, 60_000)
+  }
+  // Tap another player: their public profile (full-body shot + what they chose to share), then Message.
+  let peerTarget: THREE.Object3D | null = null
+  performance.mark('gd:pre-peershot')
+  const peerShot = createPortrait(renderer, () => peerTarget!)
+  // Player pictures for chats and profiles: their picked character, head and shoulders, drawn once each (one at a
+  // time, so a long inbox never stalls the city) and kept for the visit.
+  {
+    const shots = new Map<string, Promise<string | null>>()
+    let line: Promise<unknown> = Promise.resolve()
+    setPortraitMaker((c, full) => {
+      const key = JSON.stringify(c) + (full ? ':full' : '')
+      let p = shots.get(key)
+      if (!p) {
+        p = line.then(() => new Promise<string | null>((done) => {
+          let g: THREE.Group | null = null, finished=false
+          const finish = (url: string | null) => {
+            if(finished)return
+            finished=true;window.clearTimeout(timer)
+            if (g) { g.removeFromParent(); releaseHuman(g) } done(url)
+          }
+          const timer = window.setTimeout(() => finish(null), 15000)
+          try {
+            g = posedHuman(c.m as HumanModel, { pose: 'stand', look: c.l as Look, extras:c.e as Extras | undefined, height: c.h, detail: 0.5, onReady: () => {
+              if(finished)return
+              if(!g?.getObjectByName('Person')){finish(null);return}
+              // In the scene for this one shot, so it gets the city's reflected light; out again in the same moment.
+              g.position.set(0, -500, 0); scene.add(g)
+              let url: string | null = null
+              try { url = createPortrait(renderer, () => g!, full ? { w: 240, h: 380 } : { w: 256, h: 256, head: true, headY: c.h * 0.89 })() } catch { url = null }
+              finish(url)
+            } })
+          }catch{finish(null)}
+        }))
+        line = p.catch(()=>null)
+        shots.set(key, p)
+        // A transient timeout must not pin a missing portrait for the whole visit.
+        void p.then(url=>{if(!url&&shots.get(key)===p)shots.delete(key)},()=>{if(shots.get(key)===p)shots.delete(key)})
+      }
+      return p
+    })
+  }
+  // Live Space and mock interview portraits: the cast's actual 3D game figures, head and shoulders, drawn once each
+  // with this same renderer (no extra WebGL context) and kept for the visit.
+  {
+    const shots = new Map<string, Promise<string | null>>()
+    let line: Promise<unknown> = Promise.resolve()
+    setLivePortraitMaker((c) => {
+      const key = JSON.stringify(c)
+      let p = shots.get(key)
+      if (!p) {
+        p = line.then(() => new Promise<string | null>((done) => {
+          let g: THREE.Group | null = null
+          let finished = false
+          const finish = (url: string | null) => { if (finished) return; finished = true; if (g) { g.removeFromParent(); releaseHuman(g) } done(url) }
+          const timer = window.setTimeout(() => finish(null), 15000)
+          g = posedHuman(c.m, { pose: 'stand', look: c.l, height: c.h, extras: c.extras, detail: 0.5, onReady: () => {
+            window.clearTimeout(timer)
+            if (finished || !g!.getObjectByName('Person')) { finish(null); return }
+            g!.position.set(0, -500, 0); scene.add(g!)
+            let url: string | null = null
+            try { url = createPortrait(renderer, () => g!, { w: 256, h: 256, head: true, headY: c.h * 0.9 })() } catch { url = null }
+            finish(url)
+          } })
+        }))
+        line = p
+        shots.set(key, p)
+        void p.then((url) => { if (!url) shots.delete(key) })
+      }
+      return p
+    })
+  }
+  let peerBusy = false
+  const openPeer = async (p: { id: string; name: string; username: string; object: THREE.Object3D }) => {
+    if (peerBusy) return
+    // Signed-in players open the full server profile (Message, Add friend, Invite, Go near them).
+    if (p.username && p.username !== 'guest' && localStorage.getItem('gd.privy.username')) { setCC(true); void openProfile(p.username); return }
+    peerBusy = true
+    ui.toast(`Opening ${p.name || 'player'}…`)
+    try {
+      peerTarget = p.object
+      const shot = peerShot()
+      const raw = await net.requestProfile(p.id)
+      const full = raw ? decodeShare(raw) : null
+      const shared = full ?? { n: p.name || 'Player', u: p.username, x: 0, p: 0, s: 0, k: [], a: [] }
+      if (full && p.username) shared.u = p.username // the plate everyone sees wins over the payload
+      ui.open('shared', { shared, peer: { shot, partial: !full, onMessage: () => { setCC(true); void openThread(shared.u || p.username) } } })
+    } finally { peerBusy = false; peerTarget = null }
+  }
+  // Tapped resident: their public profile (full-body shot, who they are, what they study, how well you know them).
+  const openResident = (n: CrowdInfo) => {
+    if (ride?.driving || metro?.riding) return
+    npcCard?.remove(); npcCard = null
+    peerTarget = n.object
+    let shot: string | null = null
+    try { shot = peerShot() } catch { shot = null } finally { peerTarget = null }
+    void import('./residentProfile.ts').then((m) => m.openResidentProfile(n, {
+      shot, toast: (t) => ui.toast(t),
+      friend: () => import('./town.ts').then((town) => ({ level: town.LEVELS[town.levelOf(n.name)] ?? 'Stranger', hello: () => town.hello(n.name), gift: () => town.gift(n.name) })),
+    }))
+  }
+  void showNpcCard
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || cityInputBlocked(event.target)) return
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLTextAreaElement) return
+    event.preventDefault()
+    setCC(true)
+    void openInbox()
+  })
+  act.addEventListener('click', () => input.requestInteract())
+
+  const marker = new THREE.Mesh(
+    new THREE.RingGeometry(0.28, 0.4, 28),
+    new THREE.MeshBasicMaterial({ color: 0x17f790, transparent: true, opacity: 0.85, side: THREE.DoubleSide, toneMapped: false }),
+  )
+  marker.rotation.x = -Math.PI / 2
+  marker.position.y = 0.04
+  marker.visible = false
+  marker.userData.ghost = true
+  scene.add(marker)
+
+  // Start at a 3/4-front angle so the player's face is visible. Until the first lesson is passed, the camera looks
+  // toward Campus instead, so the gold light over its door is in front of a new player (3 Dec: "I can't see the
+  // gold marker"; it was behind the camera).
+  let camYaw = needsFirstCourse() ? Math.atan2(pos.x, pos.z + 40.4) + 0.06 : Math.PI + 0.45
+  let moveBasisYaw: number | null = null // phones: the walk direction is held while the stick is held (see update)
+  // Swimming (see the pool block in update): state, and the swimwear chosen in the Boutique (gd.swimwear).
+  let swimming = false, swimMove = 0, swimY = 0, swimPosed = false, outOfWater = 0
+  let swimSaved: Record<string, unknown> | null = null
+  const swimwearOn = () => {
+    const apply = avatar.object.userData.applyLook as ((l: Record<string, unknown>) => void) | undefined
+    const cur = avatar.object.userData.look as Record<string, unknown> | undefined
+    if (swimSaved || !apply || !cur) return
+    swimSaved = cur
+    let w: { kind?: string; color?: number; color2?: number } = {}
+    try { w = JSON.parse(localStorage.getItem('gd.swimwear') ?? '{}') as typeof w } catch { /* default */ }
+    const color = typeof w.color === 'number' ? w.color : 0x1f6fb2
+    const second = w.kind === 'set' ? (typeof w.color2 === 'number' ? w.color2 : 0x1c2230) : color
+    apply({ ...cur, top: color, bottom: second, shoes: 0x1c2230, robe: false, figure: undefined })
+  }
+  const swimwearOff = () => {
+    const apply = avatar.object.userData.applyLook as ((l: Record<string, unknown>) => void) | undefined
+    if (swimSaved && apply) apply(swimSaved)
+    swimSaved = null
+  }
+  let faceYaw = Math.PI
+  let stillFor = 0
+  let camPitch = needsFirstCourse() ? 0.16 : 0.42 // new players: a level look down the street to Campus and its light
+  // Zoom range. Close enough to frame the face (was 3.2 m); not below cameraBoom's MIN_BOOM (1.15 m), so the camera never pokes into the head.
+  const CAM_ZMIN = 1.2, CAM_ZMAX = 12
+  let camDist = 5.6
+  let camDistGoal = camDist
+  let sprinting = false
+  let introT = __STUDIO_TITLE__ ? 1 : 0
+  let introStart = 0
+  const introPos = new THREE.Vector3()
+  const studioLook = new THREE.Vector3()
+  // Both fly-ins start above the actual boulevard. Desktop gets a slightly wider
+  // composition without sending the entire city to the GPU on the first frame.
+  const arrivalCamera = new THREE.CubicBezierCurve3(
+    mobileArrival ? new THREE.Vector3(-8, 10, 42) : new THREE.Vector3(-13, 12, 45),
+    mobileArrival ? new THREE.Vector3(-4, 7, 31) : new THREE.Vector3(-6, 8.5, 32),
+    mobileArrival ? new THREE.Vector3(0, 4.6, 19) : new THREE.Vector3(0, 5.8, 20), new THREE.Vector3(),
+  )
+  const arrivalAim = new THREE.CubicBezierCurve3(
+    mobileArrival ? new THREE.Vector3(0, 3, -18) : new THREE.Vector3(0, 3.5, -18),
+    mobileArrival ? new THREE.Vector3(0, 3, -9) : new THREE.Vector3(0, 3.2, -9),
+    mobileArrival ? new THREE.Vector3(0, 2, 0) : new THREE.Vector3(0, 2.2, 0), new THREE.Vector3(),
+  )
+  let studioIntroT = useStudioMotion ? 0 : 1
+  let studioStart: number | null = null
+  let slowArrivalFrames = 0
+  const arrivalDuration = mobileArrival ? MOBILE_STUDIO_ARRIVAL_MS : STUDIO_ARRIVAL_MS
+  let studioSkip = false
+  let studioOverlay: ReturnType<typeof arrivalOverlay> | null = null
+  const drawStudioCamera = () => {
+    const ease = 1 - (1 - studioIntroT) ** 2.1
+    arrivalCamera.getPoint(ease, camera.position)
+    camera.lookAt(arrivalAim.getPoint(ease, studioLook))
+  }
+  const studioFirstStep = () => {
+    if (studioArrival && needsFirstCourse()) showStudioFirstStep(() => {
+      firstOpened = true
+      window.dispatchEvent(new CustomEvent('gd:course', { detail: nextMission() ?? 'internet' }))
+    })
+  }
+  const shoulder = new THREE.Vector3()
+  let lookIdle = 0
+  const springDelta = new THREE.Vector3()
+  const camVel = new THREE.Vector3()
+  const lookSmooth = new THREE.Vector3()
+  const vel = { x: 0, z: 0 }
+  let target: THREE.Vector3 | null = null
+  type Waypoint = { x: number; z: number }
+  type QuietHomeOwner = { slot: string; save: ReturnType<typeof getSave> }
+  let walkTrip: { points: Waypoint[]; arrive: (() => void) | undefined; reroute: () => boolean; quietHome?: QuietHomeOwner } | null = null
+  const validHomeOwner = (owner: QuietHomeOwner) => owner.save === getSave() && owner.slot === slotKey() && ownsFreeWill()
+  const cancelWalk = () => { walkTrip = null; target = null; vel.x = vel.z = 0 }
+  let retries = 0
+  function advanceWalk() {
+    const next = walkTrip?.points.shift()
+    stuck = 0
+    prevDist = Infinity
+    target = next ? new THREE.Vector3(next.x, 0, next.z) : null
+  }
+  // Go home uses the existing travel choices; only a confirmed free walk can continue behind a panel.
+  const goHome = () => {
+    if (interiors.inside === 'house') { ui.close(); setCC(false); ui.toast('You are home.'); return }
+    const spot = world.hotspots.find((h) => h.house === 'yours' && interiors.roomFor(h.id))
+    if (!spot) { ui.toast('Your house is on the east row.'); return }
+    setCC(false)
+    travelTo(spot, () => enterRoom(spot))
+  }
+  // One contextual menu key. Travel choices belong in the city map, never over the room.
+  const homeKey = must<HTMLButtonElement>('#go-home')
+  let canStepOutside = false
+  homeKey.addEventListener('click', () => {
+    if (!canStepOutside) return goHome()
+    setCC(false)
+    if (homes?.inside) leaveHome()
+    else if (interiors.inside) leaveRoom()
+  })
+  must('#cc-needs').addEventListener('click', () => openSheet('Needs & mood', () => renderNeeds(sheetBody, goHome, [freeWillCard()])))
+  onNeeds(() => { if (!document.body.classList.contains('rail-shut')) paintNeedsCard(needsKey, true); if (!ccSheet.hidden && sheetBody.querySelector('.nd-hero')) renderNeeds(sheetBody, goHome, [freeWillCard()]) })
+  window.addEventListener('keydown', (event) => {
+    const worldInput = !cityInputBlocked(event.target)
+    if (event.key === 'Home' && worldInput) {
+      event.preventDefault()
+      goHome()
+    }
+    const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
+    if (typing || event.repeat || event.ctrlKey || event.metaKey) return
+    if ((event.key === 'h' || event.key === 'H') && worldInput) goHome()
+    // M opens the map on its own: shut the menu first so the map does not open on top of it.
+    const unfocusedMenu = ccSheet.hidden && event.target === document.body && !document.body.classList.contains('rail-shut')
+      && !document.querySelector('dialog[open], #gd-modal, #login-dlg, #cert-dlg')
+    if ((event.key === 'm' || event.key === 'M') && (worldInput || unfocusedMenu)) { if (!document.body.classList.contains('rail-shut')) setCC(false); must<HTMLButtonElement>('#nav-city').click() }
+  })
+  let busyFor = 0
+  let busyTotal = 0
+  let actTitle = ''
+  let actEl: HTMLElement | null = null
+  let actShown = ''
+  const actClock = (title: string, left: number, total: number) => {
+    if (!title) {
+      const e = actEl; actEl = null; actShown = ''
+      if (e) { e.classList.remove('in'); window.setTimeout(() => e.remove(), 300) }
+      return
+    }
+    if (!actEl) {
+      actEl = document.createElement('div'); actEl.className = 'act-clock'; actEl.setAttribute('role', 'timer')
+      actEl.innerHTML = '<span class="ac-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="ac-fill" cx="18" cy="18" r="15"/></svg></span><span class="ac-t"><b></b><small></small></span>'
+      document.body.append(actEl)
+      const e = actEl; requestAnimationFrame(() => e.classList.add('in'))
+    }
+    const secs = Math.max(0, Math.ceil(left))
+    const key = `${title}|${secs}`
+    if (key === actShown) return
+    actShown = key
+    actEl.querySelector('b')!.textContent = title
+    actEl.querySelector('small')!.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} left`
+    const fill = actEl.querySelector<SVGCircleElement>('.ac-fill')!, c = 2 * Math.PI * 15
+    fill.style.strokeDasharray = `${c}`
+    fill.style.strokeDashoffset = `${c * (1 - Math.min(1, Math.max(0, left / Math.max(0.01, total))))}`
+  }
+  let exitCooldown = 0
+  performance.mark('gd:ui-net')
+  const interiors = createInteriors(scene, {
+    player: () => pos,
+    rankIndex: () => RANKS.findIndex((r) => r.id === rankFor(getSave().xp).id),
+    toast: (text) => ui.toast(text),
+    openPanel: (panel) => ui.open(panel),
+    onLook: () => applyLook(),
+    busy: (seconds, x, z, yaw) => {
+      // Get up first: an action started from a chair or the bed is done standing.
+      if (seating.sitting) seating.stand()
+      busyFor = seconds
+      busyTotal = seconds
+      pos.x = x
+      pos.z = z
+      faceYaw = yaw
+      // Face the counter by turning the body, as walking does. (This used to turn the whole figure and never turned
+      // it back, so after cooking, a shower or the stairs the player walked sideways or backward.) Twice: the second
+      // call settles the lean the first big turn would leave.
+      for (let i = 0; i < 2; i++) avatar.face(Math.sin(yaw), Math.cos(yaw), 1, true)
+    },
+    sit: (s) => sitOn(s),
+    openCareer: (tab) => { setCC(true); openCareer(tab) },
+    shift: () => void import('./mcgrind.ts').then((m) => m.openShift({ toast: (t) => ui.toast(t) })),
+    eatMeal: () => ui.open('cafe'),
+    snack: () => buyFood(2, 'Market snack', 'Something hot from a trader.', { hunger: 22 }),
+    bank: (tab) => void import('./bank.ts').then((m) => m.openBank({ tab, toast: (t) => ui.toast(t) })),
+    dine: () => buyFood(5, 'Dinner at Barakah Club', 'Shared with friends at the table.', { hunger: 55, social: 15 }),
+    wellness: (room) => ui.open(room),
+    market,
+    openCerts: () => ui.open('profile'),
+  })
+  // Sitting: move onto the seat, hold still, pose the rig; any stick, key or tap stands up.
+  const seating = createSeating()
+  standUp = () => { if (seating.sitting) seating.stand() }
+  const sitOn = (s: Seat) => {
+    // One person per seat: a resident already sitting there keeps it.
+    if (crowd.occupied(s.x, s.z)) { ui.toast('Someone is sitting there. Try another seat.'); return }
+    seating.sit(s, avatar.object)
+    if (!seating.sitting) return
+    pos.x = s.x
+    pos.z = s.z
+    vel.x = 0
+    vel.z = 0
+    target = null
+    faceYaw = s.yaw
+  }
+  // A bench seats two or three: take the free place nearest to you (tap again on yours to stand up).
+  const sitBench = (slots: Seat[]) => {
+    const mine = seating.sitting && slots.find((q) => Math.hypot(q.x - seating.sitting!.x, q.z - seating.sitting!.z) < 0.05)
+    if (mine) { seating.stand(); return }
+    const free = pickBenchSlot(slots, (x, z) => crowd.occupied(x, z), pos.x, pos.z)
+    if (!free) { ui.toast('Bench is full. Try another one.'); return }
+    sitOn(free)
+  }
+  // Zahra at the Campus steps: walk up (or tap her) and she introduces herself, any time.
+  const zahraSpot: Hotspot = { id: 'zahra', x: ada.position.x, z: ada.position.z, r: 1.9, title: 'Zahra', body: 'Campus guide · onboarding', enter: 'Talk to Zahra', use: () => mentor.hello() }
+  const streetSpots: Hotspot[] = [zahraSpot, ...world.hotspots, ...[...plazaSeats().map((s) => ({ s, len: PLAZA_BENCH_LEN })), ...ambient.benchSeats.map((s) => ({ s, len: STREET_BENCH_LEN }))].map(({ s, len }, i) => seatSpot(`bench-${i}`, 'Bench', s, () => sitBench(benchSlots(s, len)))),
+    ...workoutSpots().map((s, i) => ({ ...seatSpot(`workout-${i}`, 'Workout spot', s, sitOn), body: 'Do a few squats. Move to stop.', enter: 'Exercise' }))]
+  // Grind Ring kiosk: stand at the front of the counter to order tea or coffee, or take a free stool.
+  const freeStools = () => kioskSeats().filter((s) => !crowd.occupied(s.x, s.z))
+  // Graduation, by the Campus steps: progress until every Campus course is passed, then the ceremony.
+  // Every side of every house on the row answers, not only the door: walk up to any wall and you can ring the
+  // bell (or go home), and you are let in through the front door.
+  for (const home of HOUSES) {
+    if(home.id==='adaeze')continue
+    const sides: Array<[string, number, number]> = [['nx', -1, 0], ['px', 1, 0], ['nz', 0, -1], ['pz', 0, 1]]
+    for (const [side, sx, sz] of sides) {
+      if (side === home.door) continue
+      const x = home.x + sx * (home.w / 2 + 1.1), z = home.z + sz * (home.d / 2 + 1.1)
+      streetSpots.push({ id: `${home.id}-side-${side}`, x, z, r: 1.8, title: home.spotTitle, body: `${home.body} The front door is round the ${home.door === 'nx' ? 'west' : home.door === 'px' ? 'east' : home.door === 'nz' ? 'north' : 'south'} side.`, enter: home.id === 'yours' ? 'Go inside' : 'Ring the bell', use: () => { const door = world.hotspots.find((h) => h.id === home.id); if (door) enterRoom(door) } })
+    }
+  }
+  // Share any poster in the city: walk up to it and tap Share poster. The picture goes with the post (share.ts).
+  const shareFlyer = (id: string) => {
+    void Promise.all([import('./posters.ts'), import('./shareArt.ts'), import('./sharePicture.ts')]).then(async ([P, A, S]) => {
+      const f = P.flyerById(id); if (!f) return
+      const canvas = await A.flyerShareArt(f)
+      const cap = P.flyerCaption(f)
+      await S.sharePicture({ canvas, name: `grind-district-${f.id}`, heading: 'Share this poster', text: cap.short, caption: cap.full, url: `${S.SITE}/p/${f.id}`, toast: (m) => ui.toast(m) })
+    }).catch(() => ui.toast('Sharing is not available just now.'))
+  }
+  flyerSpots.forEach((f, i) => streetSpots.push({ id: `share-flyer-${i}`, x: f.x, z: f.z, r: 1.25, title: 'McGrind poster', body: 'McGrind is hiring. Share this poster: the picture goes with your post.', enter: 'Share poster', use: () => shareFlyer(f.flyer) }))
+  streetSpots.push({ id: 'graduation', x: 4.6, z: -41.2, r: 1.4, title: 'Graduation 🎓', body: 'Pass every course in the six Campus worlds to graduate: cap and gown, your name called, the diploma from Zahra.', enter: 'Graduation', use: () => ui.open('diploma') })
+  window.addEventListener('gd:graduated', () => { notify('Graduate 🎓', 'Diploma in Web3 Foundations. Download it or share it from Graduation.', 'graduated', 'panel:diploma'); window.setTimeout(() => ui.open('diploma'), 4200) })
+  // Unit 4, the labelled agent, has a job: walk up (it stops and turns to you) and ask it about agents.
+  const unitSpot: Hotspot = { id: 'unit4', x: 10.1, z: 7.6, r: 1.9, title: 'Unit 4 · labelled agent', body: 'The city\u2019s labelled agent. Ask it what agents are and which are in the city now.', enter: 'Ask Unit 4', use: () => ui.open('robot') }
+  if (!__STUDIO_TITLE__) {
+    streetSpots.push(unitSpot)
+    window.setInterval(() => { const at = crowd.robotAt(); unitSpot.x = at.x; unitSpot.z = at.z }, 250)
+  }
+  streetSpots.push({ id: 'kiosk', x: 0, z: 3.15, r: 1.5, title: 'Grind Ring kiosk', body: 'Welcome to Grind. Tea or coffee?', enter: 'Order', use: () => {
+    const line = SERVER_LINES[Math.floor(Math.random() * SERVER_LINES.length)]!
+    speakNpc(line, { npc: 'server', gender: 'm', seed: 7 }); sayLine('server', line)
+    ui.open('kiosk')
+  } })
+  // The drink you ordered is set on the counter in front of you (or your stool) for a minute.
+  const cupMat = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.6 })
+  const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x1f5a4c, roughness: 0.8 })
+  const teaMat = new THREE.MeshStandardMaterial({ color: 0xd8efe6, roughness: 0.15, transparent: true, opacity: 0.7 })
+  let servedCup: THREE.Group | null = null
+  let cupTimer = 0
+  const serveCup = (label: string) => {
+    if (servedCup) { scene.remove(servedCup); servedCup = null }
+    const g = new THREE.Group()
+    if (/tea/i.test(label)) {
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.09, 12), teaMat))
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), sleeveMat); leaf.position.y = 0.05; g.add(leaf)
+    } else {
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.12, 12), cupMat))
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.036, 0.04, 12), sleeveMat); sleeve.position.y = -0.005; g.add(sleeve)
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.012, 12), sleeveMat); lid.position.y = 0.065; g.add(lid)
+    }
+    g.children[0]!.position.y = 0
+    g.position.set(THREE.MathUtils.clamp(pos.x, -1.3, 1.3), 1.31 + 0.06, 1.12)
+    g.traverse((o) => { o.castShadow = true; o.userData.ghost = true })
+    scene.add(g)
+    servedCup = g
+    cupTimer = 60
+  }
+  let streetDoor = { x: 0, z: 0 }
+  // The first visit to a room builds it (walls, furniture, people) and its shaders: on a phone that is a freeze of
+  // a second or more. So the screen fades to black first, the room is built and its shaders prepared behind it,
+  // and then it fades in. Later visits are instant.
+  let roomBusy = false
+  let autoSitHold: { x: number; z: number } | null = null, autoSitStill = 0
+  /** Prepare the shaders for one place and the player (lit and fogged as the scene is now), not the whole city. */
+  const prepareShaders = async (place: THREE.Object3D | null): Promise<void> => {
+    try {
+      const jobs = [renderer.compileAsync(avatar.object, camera, scene)]
+      if (place) jobs.push(renderer.compileAsync(place, camera, scene))
+      await Promise.all(jobs)
+    } catch { /* drawn on first sight instead */ }
+  }
+  const enterRoom = (doorSpot: Hotspot, quietHome?: QuietHomeOwner) => {
+    const room = interiors.roomFor(doorSpot.id)
+    if (!room || (quietHome && (room !== 'house' || !validHomeOwner(quietHome) || document.hidden))) return false
+    if (roomBusy) return true
+    const behindPanel = quietHome && cityInputBlocked()
+    if (!behindPanel) stopNpcSpeech()
+    if (interiors.isBuilt(room)) return stepInto(doorSpot, room, quietHome)
+    roomBusy = true
+    // A normal walk-in retains its fade; a background Home arrival never puts a veil over a lesson.
+    const veil = behindPanel ? null : document.createElement('div')
+    if (veil) { veil.className = 'room-fade'; document.body.append(veil); requestAnimationFrame(() => veil.classList.add('on')) }
+    const done = () => { if (veil) { veil.classList.remove('on'); window.setTimeout(() => veil.remove(), 320) } roomBusy = false }
+    const enter = () => {
+      if (quietHome && (!validHomeOwner(quietHome) || !!interiors.inside || !!homes?.inside || ride?.driving || metro?.riding
+        || Math.hypot(pos.x - doorSpot.x, pos.z - doorSpot.z) > 2.6)) { done(); return }
+      if (quietHome && document.hidden) { document.addEventListener('visibilitychange', enter, { once: true }); return }
+      const t0 = performance.now()
+      try { stepInto(doorSpot, room, quietHome) } catch (e) { console.warn('[grind] room', e); done(); return }
+      const t1 = performance.now()
+      // Only the room and the player need shaders made for indoors (no street fog in here). Compiling the whole
+      // scene re-made every city material's indoor version too: three seconds and more of black on a phone.
+      void Promise.race([prepareShaders(interiors.group(room)), new Promise((r) => window.setTimeout(r, 1200))]).then(() => {
+        if (import.meta.env.DEV) ((window as unknown as { __roomTimes?: unknown[] }).__roomTimes ??= []).push({ room, build: Math.round(t1 - t0), compile: Math.round(performance.now() - t1) })
+        done()
+      })
+    }
+    window.setTimeout(enter, veil ? 240 : 0)
+    return true
+  }
+  // Which room or area the player is in, on this device only (the save keeps the city spot and the home): the next
+  // visit opens there again. Cleared on the way out.
+  const noteInside = (v: { k: 'room' | 'home'; id: string } | null) => { try { if (v) localStorage.setItem('gd.lastIn', JSON.stringify({ ...v, at: Date.now() })); else localStorage.removeItem('gd.lastIn') } catch { /* private mode */ } }
+  const stepInto = (doorSpot: Hotspot, room: NonNullable<ReturnType<typeof interiors.roomFor>>, quietHome?: QuietHomeOwner) => {
+    // Get up first: a seat in one place must never carry over (a player left sitting on the floor by a door).
+    if (seating.sitting) seating.stand()
+    if (!quietHome) notePlace(room)
+    noteInside({ k: 'room', id: doorSpot.id })
+    streetDoor = { x: doorSpot.x, z: doorSpot.z }
+    const at = interiors.enter(room)
+    companion.room(room)
+    levelY = 0
+    pos.x = at.x
+    pos.z = at.z
+    vel.x = 0
+    vel.z = 0
+    target = null
+    camYaw = at.yaw + Math.PI
+    camDist = camDistGoal = 4.2
+    camPitch = 0.27
+    smoothCam.set(pos.x + Math.sin(camYaw) * 3, 2.6, pos.z + Math.cos(camYaw) * 3)
+    reanchorView()
+    exitCooldown = 1
+    if (quietHome) {
+      camera.position.copy(smoothCam)
+      camera.lookAt(pos.x, 1.25, pos.z)
+      startHomeRest(quietHome)
+      redrawSoon()
+    }
+    return true
+  }
+  // Walk to a real starter-house chair, then use its normal sit pose. No needs actions,
+  // progress callbacks, automatic purchases, lessons, or offline earnings run during this routine.
+  const startHomeRest = (owner: QuietHomeOwner) => {
+    if (!validHomeOwner(owner) || interiors.inside !== 'house' || visiting) return
+    const seat = interiors.uses().find((u) => u.id === 'house-seat-arm0' && u.enter === 'Sit')
+    if (!seat) return
+    const solids = interiors.obstacles()
+    const length = Math.hypot(seat.x - pos.x, seat.z - pos.z)
+    if (length < 0.9 || length > 10) return
+    // Stop beside the chair, not inside the collider. If the straight approach is blocked, stay by the door.
+    const fraction = (length - 0.95) / length
+    const dx = (seat.x - pos.x) * fraction, dz = (seat.z - pos.z) * fraction
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
+    for (let i = 1; i <= steps; i++) {
+      const x = pos.x + dx * i / steps, z = pos.z + dz * i / steps
+      const probe = { x, z }
+      resolveCollision(probe, { x: 0, z: 0 }, solids, PLAYER_R + 0.04, true)
+      if (Math.hypot(x - probe.x, z - probe.z) > 0.004 || interiors.waterY(x, z) !== null) return
+    }
+    const approach = { x: pos.x + dx, z: pos.z + dz }
+    walkTrip = { points: [approach], quietHome: owner, reroute: () => false,
+      arrive: () => { if (interiors.inside === 'house' && !visiting && validHomeOwner(owner) && !crowd.occupied(seat.x, seat.z)) seat.use?.() } }
+    retries = 0
+    advanceWalk()
+  }
+  const walkDirection = (dt: number): Waypoint => {
+    if (!target) return { x: 0, z: 0 }
+    const dx = target.x - pos.x, dz = target.z - pos.z, dist = Math.hypot(dx, dz)
+    if (dist < 0.35) {
+      advanceWalk()
+      if (!target && walkTrip) {
+        const finish = walkTrip.arrive
+        walkTrip = null
+        finish?.()
+      }
+    } else if (stuck > 0.7) {
+      if (!walkTrip || retries++ >= 3 || !walkTrip.reroute()) {
+        if (walkTrip && !walkTrip.quietHome) ui.toast('The path is blocked. Move the stick or choose a different route.')
+        walkTrip = null; target = null
+      }
+    } else {
+      if (dist > prevDist - 0.004) stuck += dt
+      else stuck = 0
+      prevDist = dist
+      return { x: dx / dist, z: dz / dist }
+    }
+    return { x: 0, z: 0 }
+  }
+  // Panels normally freeze the city. Here only the chosen Home route takes footsteps; do not
+  // call the full world update, which can tick needs, quests, presence or controls.
+  const backgroundHomeStep = (dt: number) => {
+    const owner = walkTrip?.quietHome
+    if (!owner || !target) return false
+    if (!validHomeOwner(owner)) { cancelWalk(); return false }
+    if (document.hidden || roomBusy || busyFor > 0 || ride?.driving || metro?.riding || homes?.inside || selfie || droneCam
+      || (interiors.inside && interiors.inside !== 'house') || document.querySelector('#gd-modal, #login-dlg, #cert-dlg, .gdesk, dialog[open]:not(.gd-lab)')) return false
+    const x0 = pos.x, z0 = pos.z
+    const { x, z } = walkDirection(dt)
+    const moving = Math.hypot(x, z) > 0.01
+    if (moving) {
+      vel.x = x * TAP_WALK; vel.z = z * TAP_WALK
+      const solids = interiors.inside ? interiors.obstacles() : [...world.obstacles, ...crowdObstacles]
+      steerAround(pos, vel, solids)
+      pos.x += vel.x * dt; pos.z += vel.z * dt
+      resolveCollision(pos, vel, solids, PLAYER_R, !!interiors.inside)
+      const room = interiors.bounds()
+      if (room) {
+        pos.x = THREE.MathUtils.clamp(pos.x, room.x - room.hw, room.x + room.hw)
+        pos.z = THREE.MathUtils.clamp(pos.z, room.z - room.hd, room.z + room.hd)
+      }
+      camera.position.x += pos.x - x0; camera.position.z += pos.z - z0
+      smoothCam.x += pos.x - x0; smoothCam.z += pos.z - z0
+      lookSmooth.x += pos.x - x0; lookSmooth.z += pos.z - z0
+    } else vel.x = vel.z = 0
+    avatar.object.position.set(pos.x, interiors.inside ? interiors.floorY(pos.x, pos.z) : streetHeight(pos.x, pos.z), pos.z)
+    const distance = moving ? Math.hypot(pos.x - x0, pos.z - z0) : 0
+    if (distance > 0.002) {
+      faceYaw = Math.atan2(pos.x - x0, pos.z - z0)
+      avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), dt, true)
+    }
+    avatar.object.userData.walkOnly = moving
+    avatar.step(dt, distance > 0.002, distance / Math.max(dt, 0.001))
+    seating.apply(avatar.object, dt)
+    return true
+  }
+  const leaveRoom = () => {
+    stopNpcSpeech()
+    if (seating.sitting) seating.stand()
+    noteInside(null)
+    const out = interiors.exit(streetDoor.x, streetDoor.z)
+    companion.room('street')
+    levelY = 0
+    pos.x = out.x
+    pos.z = out.z
+    vel.x = 0
+    vel.z = 0
+    target = null
+    camYaw = Math.atan2(out.x - streetDoor.x, out.z - streetDoor.z)
+    smoothCam.set(pos.x + Math.sin(camYaw) * 4, 3, pos.z + Math.cos(camYaw) * 4)
+    reanchorView()
+    exitCooldown = 1.2
+  }
+  let stuck = 0
+  let prevDist = Infinity
+  let traveled = 0
+  let activeSpot: string | null = null
+  // --- Driving and boating (ride.ts, loaded on the first ride). The stick drives; the action button gets out.
+  let rideMod: typeof import('./ride.ts') | null = null
+  let ride: Ride | null = null
+  let rideBusy = false
+  let rideCam = { dist: 0, pitch: 0 }
+  const rideBlockers: Obstacle[] = []
+  const loadRide = () => (rideMod ? Promise.resolve(rideMod) : import('./ride.ts').then((m) => (rideMod = m)))
+  const HOME_CAR = { x: 40.4, z: 30.6, heading: Math.PI }
+  const DEALER_ROAD = { x: -26, z: 1.6, heading: Math.PI / 2 }
+  const HARBOUR = { x: 36, z: -44.6 }
+  const RACEWAY_DOOR = { x: -12, z: 53.4 }
+  const DRIVABLE = ['cityhatch', 'familysedan', 'saloon', 'tourer', 'evcoupe', 'sportsaloon', 'executive', 'supercar', 'hypercar']
+  const drive = createDriveUi((m) => ui.toast(m), (t, cab) => {
+    if (!cab) { ui.toast(`You are at ${t}. Tap Get out when you are ready.`); return }
+    // A cab drops you at the door and walks you in, as quick travel does.
+    const spot = cabSpot, then = cabThen
+    cabSpot = cabThen = null
+    endRide()
+    if (spot) quickTravel(spot, then ?? undefined)
+  }, {
+    // Crowds and stalls right now (only the ones near the car matter to a 1 m grid round it).
+    blockers: () => crowdObstacles.filter((b) => !ride || Math.hypot(b.x - ride.x, b.z - ride.z) < 30),
+    stuck: (t, cab) => {
+      if (!cab) { ui.toast('Auto-drive could not find a way through here. The wheel is yours.'); return }
+      // A cab that cannot get through never strands you: the rest of the way is quick travel (the fare is kept).
+      const spot = cabSpot ?? findSpot(t), then = cabThen
+      cabSpot = cabThen = null; endRide()
+      if (spot) { ui.toast('Traffic is heavy, so the cab took a shortcut.'); quickTravel(spot, then ?? undefined) }
+    },
+  })
+  let cabThen: (() => void) | null = null
+  let cabSpot: Hotspot | null = null
+  /** Grind Cab and Grind Premium: a chic car pulls up where you stand and drives you to the place you picked. */
+  const callCab = async (spot: Hotspot, dest: { x: number; z: number }, tier: 'cab' | 'premium', then?: () => void): Promise<boolean> => {
+    if (rideBusy) return false
+    // A building's entrance can sit inside a narrow footpath. Route the car
+    // between accessible kerbs and use the original door for the final drop.
+    const pick = nearestRoad(pos)
+    const drop = nearestRoad(dest)
+    const curbside = Math.hypot(drop.x - pick.x, drop.z - pick.z) > 4
+    let stop = curbside ? drop : dest
+    let route = planRoute(pick, stop, world.obstacles, CITY_LIMIT - 1)
+    if (!route?.length && curbside) {
+      stop = dest
+      route = planRoute(pick, stop, world.obstacles, CITY_LIMIT - 1)
+    }
+    if (!route || route.length < 2) {
+      ui.toast('No through road here. Choose another stop or walk for free.')
+      return false
+    }
+    const fare = tier === 'premium' ? 9 : 4
+    const label = tier === 'premium' ? 'Grind Premium' : 'Grind Cab'
+    const paid = spendInGame(fare, `${label} ride`, `To ${spot.title}`)
+    if (!paid.ok) { ui.toast(`${paid.message} No ride this time.`); return false }
+    ui.close(); setCCRef?.(false)
+    const first = route[1] ?? dest
+    try { await beginRide({ kind: 'car', model: tier === 'premium' ? 'executive' : 'familysedan', cab: tier, label, mode: 'free', temp: true, at: { x: pick.x, z: pick.z, heading: Math.atan2(first.x - pick.x, first.z - pick.z) } }) }
+    catch { quickTravel(spot, then); return true }
+    if (!ride) { quickTravel(spot, then); return true }
+    cabSpot = spot
+    cabThen = then ?? null
+    const started = drive.autoTo(spot.title, stop, { x: ride.x, z: ride.z }, world.obstacles, CITY_LIMIT - 1, { label: tier === 'premium' ? 'Premium ride' : 'Cab', stop: () => { cabSpot = cabThen = null; endRide(); ui.toast('Dropped off here. Thanks for riding.') } })
+    if (!started) { cabSpot = cabThen = null; endRide(); quickTravel(spot, then); return true }
+    ui.toast(`${label} is here (${money(fare)}). Sit back: next stop ${spot.title}.`)
+    return true
+  }
+  // Gas, Brake and Horn show while you are at the wheel (a car or the boat), and go when you step out.
+  let pedalsShown = false
+  window.setInterval(() => {
+    const driving = !!(ride && ride.driving)
+    // Out of the car (Get out, a cab's Stop, a ride ended): any route it was following ends with it.
+    if (!driving && drive.auto) { drive.stopAuto(); cabThen = null }
+    const want = driving && !drive.passenger
+    drive.raceMode(want&&ride?.mode==='race')
+    if (want !== pedalsShown) { pedalsShown = want; drive.show(want) }
+    // In a cab the driver drives: the move stick goes away until you get out.
+    document.body.classList.toggle('cab-ride', driving && drive.passenger)
+    document.body.classList.toggle('car-drive', driving && !drive.passenger)
+    // Places of prayer stay quiet: no holiday confetti in the masjid or the Barakah Club.
+    document.body.classList.toggle('in-prayer-space', interiors.inside === 'mosque' || interiors.inside === 'barakah')
+  }, 200)
+  const rideSpot: Hotspot = { id: '__ride__', x: 0, z: 0, r: 99, title: '', body: 'Stick up to go, back to brake, left and right to steer.', enter: 'Get out', use: () => endRide() }
+  const parkedSpot: Hotspot = { id: '__parked__', x: 0, z: 0, r: 3.4, title: 'Your car', body: 'Parked. Take the wheel any time.', enter: 'Drive', use: () => takeWheel() }
+  const bestOwnedCar = () => {
+    const own = (getSave().ownedVehicles ?? []) as string[]
+    return VEHICLES.filter((v) => DRIVABLE.includes(v.id) && own.includes(v.id)).sort((a, b) => b.price - a.price)[0] ?? null
+  }
+  const takeWheel = () => {
+    if (!ride || interiors.inside) return
+    stopNpcSpeech()
+    npcCard?.remove(); npcCard = null; peerTarget = null
+    if (seating.sitting) seating.stand()
+    ride.resume()
+    avatar.object.visible = ride.kind === 'boat'
+    target = null; vel.x = 0; vel.z = 0
+    rideCam = { dist: camDistGoal, pitch: camPitch }
+    camDistGoal = ride.kind === 'boat' ? 14.5 : 7.4
+    camPitch = ride.kind === 'boat' ? 0.34 : 0.28
+    camYaw = ride.heading + Math.PI
+    // A ride can start somewhere else (the circuit, the bay): the camera jumps there instead of gliding.
+    if (Math.hypot(ride.x - pos.x, ride.z - pos.z) > 12) cameraReady = false
+    pos.x = ride.x; pos.z = ride.z
+  }
+  /** Your own car waits by your house (the most valuable one you own). */
+  const parkHomeCar = async () => {
+    if (ride || rideBusy) return
+    const v = bestOwnedCar()
+    if (!v) return
+    const m = await loadRide()
+    if (ride || rideBusy) return
+    ride = m.createRide(scene, { kind: 'car', model: v.id, label: v.label, mode: 'free', at: HOME_CAR }, { toast: (t) => ui.toast(t) })
+    ride.park()
+  }
+  const beginRide = async (o: RideOpts) => {
+    if (rideBusy) return
+    if (interiors.inside || homes?.inside) { ui.toast('Step outside first.'); return }
+    rideBusy = true
+    try {
+      const m = await loadRide()
+      if (ride) { ride.dispose(); ride = null }
+      if (ui.isOpen()) ui.close()
+      const at = o.at ?? (o.mode === 'free' && o.kind === 'car' ? DEALER_ROAD : undefined)
+      const r = m.createRide(scene, { ...o, at }, { toast: (t) => ui.toast(t) })
+      // Compile the car's materials before the first frame with it, so taking the wheel never stalls.
+      await Promise.race([renderer.compileAsync(scene, camera).catch(() => undefined), new Promise((done) => window.setTimeout(done, 3000))])
+      ride = r
+      takeWheel()
+    } finally { rideBusy = false }
+  }
+  const endRide = () => {
+    if (!ride) return
+    const r = ride
+    const safeExit = r.kind === 'boat' ? HARBOUR : r.mode === 'race' ? RACEWAY_DOOR : r.exitSpot(world.obstacles)
+    if (!safeExit) {
+      ui.toast('No room to get out. Move the car away from the obstacle.')
+      return
+    }
+    drive.stopAuto()
+    cabSpot = cabThen = null
+    if (r.kind === 'boat') {
+      r.dispose(); ride = null
+      ui.toast('Back at the harbour.')
+    } else {
+      if (r.temp) { r.dispose(); ride = null; if (!/^Grind (Cab|Premium)$/.test(r.label)) ui.toast(r.mode === 'race' ? 'Back at the Raceway.' : `${r.label} handed back.`) }
+      else r.park()
+    }
+    if (r.mode !== 'free') { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
+    camYaw = r.heading + Math.PI
+    pos.x = safeExit.x; pos.z = safeExit.z
+    avatar.object.visible = true
+    avatar.object.position.set(pos.x, 0, pos.z)
+    camDistGoal = rideCam.dist || 5.6
+    camPitch = rideCam.pitch || 0.42
+    reanchorView()
+    vel.x = 0; vel.z = 0; target = null
+    exitCooldown = 0.8
+    if (!ride) window.setTimeout(() => void parkHomeCar(), 600)
+  }
+  window.addEventListener('gd:ride', (e) => void beginRide((e as CustomEvent<RideOpts>).detail))
+  window.addEventListener('gd:revealed', () => window.setTimeout(() => void parkHomeCar(), 3500), { once: true })
+  // Back where you left off: a player who was inside their own home opens there again (reload or next sign-in).
+  window.addEventListener('gd:revealed', () => window.setTimeout(() => {
+    const kind = getSave().homeAt
+    const finish = () => { homeRestored = true }
+    if (interiors.inside || homes?.inside) return finish()
+    if (!kind) {
+      // Not at home: back into the room or area this device was last in (a day or two at most).
+      let last: { k?: string; id?: string; at?: number } | null = null
+      try { last = JSON.parse(localStorage.getItem('gd.lastIn') ?? 'null') } catch { /* none */ }
+      if (last?.id && Date.now() - (last.at ?? 0) < 3 * 86_400_000) {
+        if (last.k === 'room') { const door = world.hotspots.find((h) => h.id === last!.id); if (door && interiors.roomFor(door.id)) enterRoom(door) }
+        else if (last.k === 'home' && /^(park|airport|yacht|hotel|mall|surf|gallery)$/.test(last.id) && (SHOW_AIRPORT || last.id !== 'airport')) void enterHome(last.id as AreaId, false)
+      }
+      return void window.setTimeout(finish, 1500)
+    }
+    if (kind === 'house') {
+      const door = world.hotspots.find((h) => h.id === 'yours')
+      if (door) enterRoom(door)
+      return void window.setTimeout(finish, 1500)
+    }
+    void import('./homesShop.ts').then((m) => {
+      if (!m.readHomes().owned.includes(kind as never)) return finish()
+      void enterHome(kind as AreaId, false).finally(finish)
+    }).catch(finish)
+  }, 400), { once: true })
+  {
+    // A car bought at the dealership is waiting at home the moment you leave the showroom.
+    let owned = (getSave().ownedVehicles ?? []).length
+    subscribe(() => {
+      const n = (getSave().ownedVehicles ?? []).length
+      if (n === owned) return
+      owned = n
+      if (ride && ride.driving) return
+      if (ride) { ride.dispose(); ride = null }
+      void parkHomeCar()
+    })
+  }
+  ;(window as unknown as { __ride?: () => Ride | null }).__ride = import.meta.env.DEV ? () => ride : undefined
+  // --- Luxury homes (homes.ts, loaded on the first visit). levelY lifts the player to the home's floor.
+  let homes: Homes | null = null
+  let districtExplorer: DistrictExplorer | null = null
+  let explorerOpening = false
+  let levelY = 0
+  let homeCam = { dist: 0, pitch: 0 }
+  let ridePitchSaved: number | null = null
+  const rideSeat: Seat = { x: 0, z: 0, yaw: 0, y: 0.45 }
+  function reanchorView() {
+    if (seating.sitting) seating.stand()
+    avatar.object.rotation.set(0, 0, 0)
+    faceYaw = camYaw + Math.PI
+    avatar.face(Math.sin(faceYaw), Math.cos(faceYaw), 1, true)
+    avatar.face(0, 0, 1, false)
+    moveBasisYaw = null
+    steerYaw = null
+    introT = 1
+    vel.x = vel.z = 0
+    target = null
+    camDist = camDistGoal = THREE.MathUtils.clamp(camDistGoal, 3.6, 6.4)
+    camPitch = THREE.MathUtils.clamp(camPitch, 0.19, 0.46)
+    camVel.set(0, 0, 0)
+    cameraReady = false
+  }
+  let rideHid = false
+  let boardingYaw: number | null = null
+  function dismount() {
+    camYaw = boardingYaw ?? camYaw
+    boardingYaw = null
+    reanchorView()
+  }
+  const loadHomes = async (): Promise<Homes> => {
+    if (!homes) { const m = await import('./homes.ts'); homes ??= m.createHomes(scene, { toast: (t) => ui.toast(t), openPanel: () => ui.open('homes'), leave: () => leaveHome(), train: (id) => boardMetro(id), fade: () => fadeScreen(), you: () => (avatar.object.userData.ownFigure as (() => { model: HumanModel; look: Look; height: number }) | undefined)?.() ?? null }); parkPillars() }
+    return homes
+  }
+  const fadeScreen = () => { const f = document.createElement('div'); f.className = 'ride-fade'; document.body.append(f); window.setTimeout(() => f.remove(), 900) }
+  let homeBusy = false
+  const enterHome = async (id: AreaId, viewing: boolean, at?: [number, number], hostLook: HomeLook | null = null) => {
+    if (id === 'airport' && !SHOW_AIRPORT) return // hidden for now (metroRoute.ts SHOW_AIRPORT)
+    notePlace(id)
+    if (homeBusy) return
+    if (ride?.driving) { ui.toast('Park the car first.'); return }
+    if (interiors.inside) { ui.toast('Step outside first.'); return }
+    homeBusy = true
+    try {
+      const h = await loadHomes()
+      if (ui.isOpen()) ui.close()
+      if (seating.sitting) seating.stand()
+      const s = h.enter(id, viewing, hostLook)
+      companion.area(id)
+      // From the map: arrive at a particular place inside the area (the zoo, the golf course, the cliffs).
+      if (at && (id === 'park' || id === 'airport')) { s.x = at[0]; s.z = at[1]; s.y = 0 }
+      setHomeInView(id === 'park' || id === 'airport' || id === 'yacht' || id === 'hotel' || id === 'mall' || id === 'grad' || id === 'surf' || id === 'gallery' ? null : id)
+      fadeScreen()
+      await Promise.race([prepareShaders(h.group), new Promise((done) => window.setTimeout(done, 1500))])
+      noteInside({ k: 'home', id })
+      pos.x = s.x; pos.z = s.z; levelY = s.y
+      vel.x = 0; vel.z = 0; target = null
+      if (!homeCam.dist) homeCam = { dist: camDistGoal, pitch: camPitch }
+      camDistGoal = id==='gallery'?5.4:6.4; camPitch = id==='gallery' ? .24 : .46
+      camYaw = s.heading + Math.PI
+      reanchorView()
+      avatar.object.position.set(pos.x, levelY, pos.z)
+      ui.toast(id === 'park' ? 'Grind Park: the Ferris wheel, the carousel, the lake and an ice cream. The train back is at the gate.' : id === 'airport' ? 'Grind International Airport. Check in for flight GA 101 over the city, or charter the party jet in the Grind One Lounge.' : id === 'yacht' ? 'All aboard the party yacht. The DJ\'s on, and we cast off in a moment.' : id === 'surf' ? 'Grind Surf School. Walk up to the shack and grab a board: paddle out, pop up, ride one in.' : id === 'gallery' ? 'Grind Art Gallery: ON-CHAIN. Original works on the ground floor, NFT communities upstairs. Take the glass lift to explore.' : id === 'hotel' ? 'The Grind Grand. Book a suite at reception, or take the lift to the rooftop pool and sky bar.' : id === 'mall' ? 'Grind Mall: Grind Fresh supermarket at the back, shops on the right, the food court and cinema upstairs.' : id === 'grad' ? 'The Great Hall. Cap and gown on: take your seat with the class.' : viewing ? `A free viewing of the ${h.title.toLowerCase()}. Try a look on, then buy at Grind Realty.` : `Welcome home to your ${h.title.toLowerCase()}.`)
+    } finally { homeBusy = false }
+  }
+  const leaveHome = () => {
+    districtExplorer?.close()
+    if (!homes?.inside) return
+    noteInside(null)
+    if (seating.sitting) reanchorView()
+    const out = homes.leave()
+    companion.room('street')
+    setHomeInView(null)
+    fadeScreen()
+    pos.x = out.x; pos.z = out.z; levelY = 0
+    vel.x = 0; vel.z = 0; target = null
+    camDistGoal = homeCam.dist || 5.6; camPitch = homeCam.pitch || 0.42
+    homeCam = { dist: 0, pitch: 0 }
+    cameraReady = false
+    avatar.object.position.set(pos.x, 0, pos.z)
+    exitCooldown = 0.8
+  }
+  window.addEventListener('gd:district-explorer', () => {
+    if (!__STUDIO_TITLE__ || homes?.inside !== 'park' || districtExplorer || explorerOpening || homeBusy) return
+    explorerOpening = true
+    void import('./districtExplorer.ts').then(({ openDistrictExplorer }) => {
+      if (homes?.inside !== 'park' || districtExplorer) return
+      ensureGallery()
+      ui.close(); cancelWalk(); input.clear()
+      districtExplorer = openDistrictExplorer({ camera, obstacles: world.obstacles, onClose: () => {
+        districtExplorer = null
+        cameraReady = false; input.clear()
+        // The world focus is the moving train, not the parked avatar at its original station.
+    // This keeps window views, nearby pools of light and street detail attached to the landscape.
+    const metroFocus = metro?.riding ? metro.view() : null
+    world.tick(elapsed, focus.set(metroFocus?.x ?? pos.x, 0, metroFocus?.z ?? pos.z)); physSky.setPhase(dayPhase, focus)
+      } })
+    }).catch(() => ui.toast('District Explorer is unavailable on this device.')).finally(() => { explorerOpening = false })
+  })
+  window.addEventListener('gd:home', (e) => {
+    const d = (e as CustomEvent<{ op: string; id?: HomeId; viewing?: boolean; style?: StyleId; at?: [number, number] }>).detail
+    if (d.op === 'enter' && d.id) void enterHome(d.id, !!d.viewing, d.at)
+    else if (d.op === 'try' && d.style) { if (homes?.inside) { ui.close(); homes.tryStyle(d.style) } else ui.toast('Go to a home first (a free viewing works), then try a look on.') }
+    else if (d.op === 'restyle' && homes?.inside && !homes.guest) homes.restyle()
+    else if (d.op === 'lamp' && homes?.inside && !homes.guest) homes.relamp()
+    else if (d.op === 'yacht') {
+      // The party yacht from the harbour: paid here, then you step aboard at the jetty.
+      if (ride?.driving) { ui.toast('Park the car first.'); return }
+      const paid = spendInGame(150, 'Party yacht cruise', 'DJ, guests and the bay at sunset')
+      if (!paid.ok) { ui.toast(paid.message); return }
+      void enterHome('yacht', true)
+    }
+    else if (d.op === 'surf') {
+      // Surfing: free to walk down to the school; a session is paid at the shack.
+      if (ride?.driving) { ui.toast('Park the car first.'); return }
+      void enterHome('surf', true)
+    }
+  })
+  ;(window as unknown as { __homes?: () => Homes | null }).__homes = import.meta.env.DEV ? () => homes : undefined
+  // --- The Grind Metro (metro.ts): a train round the city and out to Grind Park, loaded once the city is open.
+  let metro: Metro | null = null
+  let pitchTick: ((dt: number, px: number, pz: number, busy: boolean) => void) | null = null
+  // The Chain Gallery (cityGallery.ts): the Chain Atlas hall on the old Atlas site; its blocks open the atlas pages.
+  let cityGallery: CityGallery | null = null
+  function ensureGallery() {
+    if (cityGallery) return
+    cityGallery = buildCityGallery(scene, { obstacles: world.obstacles, toast: (t) => ui.toast(t) })
+    streetSpots.push(...cityGallery.spots)
+  }
+  let metroCam = { dist: 0, pitch: 0 }
+  // Inside the train the view turns with the car: the last heading seen, so a bend turns your look with it.
+  let metroYawBase: number | null = null
+  const metroSpot: Hotspot = { id: '__metro__', x: 0, z: 0, r: 99, title: 'Grind Metro', body: 'Ride round the city. Tap Get off to request the next stop.', enter: 'Get off at the next stop', use: () => { metro?.requestStop(); ui.toast(`Getting off at ${metro?.nextTitle() ?? 'the next stop'}.`) } }
+  const parkPillars = () => { if (metro && homes) homes.setParkObstacles(metro.pillars.map((p) => ({ kind: 'circle' as const, x: p.x, z: p.z, r: 0.85 }))) }
+  const boardMetro = (id: StationId) => {
+    if (!metro) { ui.toast('The trains are starting up. Try again in a moment.'); return }
+    if (ride?.driving) { ui.toast('Park the car first.'); return }
+    if (interiors.inside || (homes?.inside && homes.inside !== 'park' && homes.inside !== 'airport')) { ui.toast('Step outside first.'); return }
+    if (homes?.moving) { ui.toast('Wait for the ride to finish.'); return }
+    const paid = spendInGame(2, 'Grind Metro fare', 'A ride on the train')
+    if (!paid.ok) { ui.toast(paid.message); return }
+    if (homes?.inside) { homes.leave(); companion.room('street') }
+    if (seating.sitting) seating.stand()
+    if (ui.isOpen()) ui.close()
+    metro.board(id)
+    const v = metro.view()
+    fadeScreen()
+    avatar.object.visible = false
+    target = null; vel.x = 0; vel.z = 0
+    if (!metroCam.dist) metroCam = { dist: homeCam.dist || camDistGoal, pitch: homeCam.pitch || camPitch }
+    homeCam = { dist: 0, pitch: 0 }
+    camDistGoal = 15; camPitch = metro.inside ? 0.12 : 0.3
+    camYaw = v.heading + Math.PI
+    metroYawBase = null
+    pos.x = v.x; pos.z = v.z; levelY = v.y
+    cameraReady = false
+    ui.toast('Ticket bought, up the stairs and aboard. Drag to look round your window seat. Tap Get off to request the next stop.')
+  }
+  const metroArrive = (id: StationId) => {
+    if (!metro) return
+    avatar.object.visible = true
+    camDistGoal = metroCam.dist || 5.6; camPitch = metroCam.pitch || 0.42
+    metroCam = { dist: 0, pitch: 0 }
+    if (id === 'park' || id === 'airport') { levelY = 0; void enterHome(id, true); return }
+    const st = STATIONS_AT[id]
+    camYaw = Math.atan2(st[0], st[1])
+    reanchorView()
+    fadeScreen()
+    pos.x = st[0]; pos.z = st[1]; levelY = 0
+    vel.x = 0; vel.z = 0; target = null
+    avatar.object.position.set(pos.x, 0, pos.z)
+    cameraReady = false
+    exitCooldown = 0.8
+    ui.toast(`${metro ? '' : ''}You are at the ${id === 'skytower' ? 'Sky Tower' : id[0]!.toUpperCase() + id.slice(1)} station.`)
+  }
+  const STATIONS_AT: Record<StationId, [number, number]> = { beach: [-8, -59.5], marina: [59, 8], raceway: [6, 59.5], park: [-118, 123], skytower: [-59, 10], airport: [141, 16] }
+  // Places that load after the city opens are built hidden, their shaders compiled in the background
+  // (compileAsync; in parallel on browsers that can), and only then shown, so they never freeze a frame by
+  // compiling on the spot as they first come into view.
+  const staged = (build: (into: THREE.Scene) => void) => {
+    const holder = new THREE.Group(); holder.name = 'staged'; holder.visible = false
+    scene.add(holder)
+    build(holder as unknown as THREE.Scene)
+    void renderer.compileAsync(holder, camera, scene).catch(() => undefined).finally(() => { holder.visible = true })
+  }
+  window.addEventListener('gd:revealed', () => window.setTimeout(() => {
+    ensureGallery()
+    void import('./metro.ts').then((m) => {
+      staged((into) => { metro = m.createMetro(into, { onArrive: (id) => metroArrive(id), onView: (inside) => {
+        // Window seat: the camera sits inside the car; outside: the chase view behind the train.
+        metroYawBase = null
+        if (!inside && metro) { camDistGoal = 15; camPitch = 0.3; camYaw = metro.view().heading + Math.PI }
+        cameraReady = false
+      } }) })
+      void import('./venues.ts').then((v) => { staged((into) => { streetSpots.push(...v.cityVenues(into, (id) => void enterHome(id, true))) }) })
+      // The Pitch: a promoter's coin booth beside the Conference Centre (scam awareness, practice money only).
+      void import('./pitch.ts').then((p) => { staged((into) => { const b = p.buildPitch(into, { obstacles: world.obstacles, at: { x: 21.8, z: -48.8 }, toast: (t) => ui.toast(t), openCourse: (c) => window.dispatchEvent(new CustomEvent('gd:course', { detail: c })) }); streetSpots.push(b.spot); pitchTick = b.tick }) })
+      // Each city station's stop at the city's edge, by its sign and ticket machine: buy the ticket here and the
+      // stairs take you up onto the train (the platforms stand past the edge, where nobody can walk).
+      for (const st of m.STATIONS) if (st.id !== 'park' && st.id !== 'airport') streetSpots.push({ id: `metro-${st.id}`, x: st.street[0] + 0.6, z: st.street[1], r: 3.4, title: `${st.title} station · Grind Metro`, body: 'Buy a $2 ticket at the machine and the stairs take you up onto the train. Trains go round the city and out to Grind Park every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(st.id) })
+      // The ticket hall at the foot of each station's stairs: buy a ticket at the machine and climb up to the train.
+      // The stations' approaches past the city's edge are walkable now: the ticket hall and the stairs up.
+      if (metro) { walkPockets.push(...metro.pockets); world.obstacles.push(...metro.solid) }
+      for (const e of metro?.entrances ?? []) streetSpots.push({ id: `metro-hall-${e.id}`, x: e.x, z: e.z, r: 2.6, title: `${e.title} station · tickets`, body: 'Buy a ticket at the machine, go through the gates and up the stairs to the platform. Trains every few minutes.', enter: 'Buy a ticket & board · $2', use: () => boardMetro(e.id) })
+      parkPillars()
+    })
+  }, 2500), { once: true })
+  ;(window as unknown as { __metro?: () => Metro | null }).__metro = import.meta.env.DEV ? () => metro : undefined
+  let spot: Hotspot | null = null
+  let cameraReady = false
+  let revealed = false
+  let failed = false
+  let loopErrors = 0
+  let elapsed = 0
+  let season = seasonAt()
+  let saveAcc = 0
+  let taxLatch = false
+  let crowdObstacles: Obstacle[] = []
+  let ambientCarObstacles: Obstacle[] = []
+  const blockers: Obstacle[] = []
+  function collectNearby(source: readonly Obstacle[], reach: number) {
+    for (const o of source) {
+      if (Math.abs(pos.x - o.x) <= reach + (o.kind === 'circle' ? o.r : o.hx)
+        && Math.abs(pos.z - o.z) <= reach + (o.kind === 'circle' ? o.r : o.hz)) blockers.push(o)
+    }
+  }
+
+  const raycaster = new THREE.Raycaster()
+  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+  const pointer = new THREE.Vector2()
+  const tapPoint = new THREE.Vector3()
+  const lookTarget = new THREE.Vector3()
+  const desiredCam = new THREE.Vector3()
+  const smoothCam = new THREE.Vector3()
+  const pulledCam = new THREE.Vector3()
+  const rayDirection = new THREE.Vector3()
+  const liftDir = new THREE.Vector3()
+  const headPt = new THREE.Vector3()
+  let boomBlocked = false
+  let steerAcc = 0
+  let steerYaw: number | null = null
+  const focus = new THREE.Vector3()
+  const mapCtx = map.getContext('2d')
+
+  const resize = () => {
+    const width = window.innerWidth
+    const height = window.innerHeight
+    camera.aspect = width / Math.max(1, height)
+    camera.fov = width < 800 ? 57 : 50
+    camera.updateProjectionMatrix()
+    applyGraphics()
+  }
+  resize()
+  window.addEventListener('resize', resize)
+
+  // Clip the horizontal camera segment against the two slabs of each building.
+  const keepOutOfBuildings = (from: THREE.Vector3, cam: THREE.Vector3) => {
+    const dx = cam.x - from.x, dz = cam.z - from.z
+    const len = Math.hypot(dx, dz)
+    if (len < 0.3) return
+    let first = 1
+    for (const o of world.obstacles) {
+      if (o.kind !== 'box' || Math.min(o.hx, o.hz) < 1.6) continue
+      const x = o.x - from.x, z = o.z - from.z
+      const w = o.hx + 0.2, d = o.hz + 0.2
+      if (Math.abs(x) > w + Math.abs(dx) || Math.abs(z) > d + Math.abs(dz)) continue
+      const ax = (x - w) / (dx || 1e-9), bx = (x + w) / (dx || 1e-9)
+      const az = (z - d) / (dz || 1e-9), bz = (z + d) / (dz || 1e-9)
+      const near = Math.max(0, Math.min(ax, bx), Math.min(az, bz))
+      if (near < first && near <= Math.min(Math.max(ax, bx), Math.max(az, bz))) first = near
+    }
+    if (first < 1) {
+      const t = Math.max(0, first - 0.2 / len)
+      cam.x = from.x + dx * t
+      cam.z = from.z + dz * t
+      cam.y = Math.max(cam.y, from.y + 0.6)
+    }
+  }
+  // Signboards and other boxes with a material per face draw once per material, not once per face (batch.ts).
+  // Places that load later are picked up by the repeat; each mesh is only ever done once.
+  window.addEventListener('gd:revealed', () => { const run = () => { sweepScene(scene) }; run(); for (const t of [4000, 10000, 25000]) window.setTimeout(run, t); window.setInterval(run, 20000) }, { once: true })
+  // Camera rays test solid static meshes only, each with a bounding-volume hierarchy (camRays.ts).
+  const camRays = createCamRays(scene, (o) => {
+    if (o === avatar.object || o.userData.camPass) return 'tree'
+    if (o.userData.ghost) return 'self'
+    const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
+    if (mat && !Array.isArray(mat) && mat.userData?.foliage) return 'self'
+    // Near-invisible effects (light cones, glows) never stop the camera.
+    if (mat && !Array.isArray(mat) && mat.transparent && mat.opacity < 0.05) return 'self'
+    return false
+  })
+  const pullCamera = (origin: THREE.Vector3, desired: THREE.Vector3) => {
+    rayDirection.subVectors(desired, origin)
+    const dist = rayDirection.length()
+    if (dist < 0.05) return pulledCam.copy(desired)
+    rayDirection.multiplyScalar(1 / dist)
+    raycaster.set(origin, rayDirection)
+    raycaster.far = dist
+    const hits = camRays.hits(raycaster)
+    for (const hit of hits) {
+      if (hit.object.userData.ghost) continue
+      // Only solid meshes stop the camera. Rain/dust Points have a 1 m pick radius, so they used to yank the
+      // camera in at random (seen in the 8 Nov local repro: hits on Points at ~6 m with open street behind).
+      if (!(hit.object as THREE.Mesh).isMesh) continue
+      if (isUnder(avatar.object, hit.object)) continue
+      // People walking past and leaf cards no longer yank the camera in and out by themselves.
+      if (passesCamera(hit.object)) continue
+      const travel = travelBeforeWall(hit.distance)
+      if (travel < MIN_BOOM) boomBlocked = true
+      if (travel >= MIN_BOOM) return pulledCam.copy(origin).addScaledVector(rayDirection, travel)
+      // No room behind the player: rise over the head instead of pushing into it or through the wall.
+      // A small sideways offset keeps lookAt from going straight down.
+      const flat = Math.max(Math.min(0.2, hit.distance * 0.6), travel * Math.hypot(rayDirection.x, rayDirection.z))
+      const up = overHead(origin, rayDirection, flat, interiors.inside ? 2.6 : Infinity)
+      liftDir.set(up.x - origin.x, up.y - origin.y, up.z - origin.z)
+      const climb = liftDir.length()
+      if (climb > 0.05) {
+        raycaster.set(origin, liftDir.multiplyScalar(1 / climb))
+        raycaster.far = climb
+        const blocker = camRays.hits(raycaster).find((h) => (h.object as THREE.Mesh).isMesh && !h.object.userData.ghost && !isUnder(avatar.object, h.object))
+        if (!blocker) return pulledCam.set(up.x, up.y, up.z)
+      }
+      // Something overhead too: stay in front of the wall (close, but never on the far side of it).
+      return pulledCam.copy(origin).addScaledVector(rayDirection, travel)
+    }
+    return pulledCam.copy(desired)
+  }
+
+  // Indoors the camera is not squeezed between walls any more: it keeps its normal boom and any tall wall,
+  // partition or cupboard between it and the player is cut away (hidden) for that frame, like a doll's house.
+  // Rooms have no ceilings and sit far from the city, so there is nothing else for the camera to hit outside.
+  const cutHidden = new Set<THREE.Object3D>()
+  const cutNow = new Set<THREE.Object3D>()
+  const hips = new THREE.Vector3()
+  const restoreCut = () => { for (const o of cutHidden) o.visible = true; cutHidden.clear() }
+  const cutAway = (cam: THREE.Vector3) => {
+    cutNow.clear()
+    for (const target of [lookTarget, hips.set(pos.x, 0.9, pos.z)]) {
+      rayDirection.subVectors(target, cam)
+      const len = rayDirection.length()
+      if (len < 0.05) continue
+      raycaster.set(cam, rayDirection.multiplyScalar(1 / len))
+      raycaster.far = Math.max(0.05, len - 0.15)
+      for (const h of camRays.hits(raycaster)) {
+        const o = h.object as THREE.Mesh
+        // Whole instanced sets (benches, books) are never hidden; only single tall pieces: walls, partitions, shelves.
+        if (!o.isMesh || (o as unknown as THREE.InstancedMesh).isInstancedMesh || o.userData.ghost || isUnder(avatar.object, o)) continue
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+        const bb = o.geometry.boundingBox!
+        if ((bb.max.y - bb.min.y) * o.scale.y < 1.2) continue
+        cutNow.add(o)
+      }
+    }
+    for (const o of cutHidden) if (!cutNow.has(o)) { o.visible = true; cutHidden.delete(o) }
+    for (const o of cutNow) if (!cutHidden.has(o) && o.visible) { o.visible = false; cutHidden.add(o) }
+  }
+
+  // Place caption: shows briefly on entering an area, then hides itself (the Enter button stays while in range).
+  let captionTimer = 0
+  let pillSpot: string | null = null, pillX = 0, pillZ = 0, pillAge = 0
+  const showSpot = (next: Hotspot | null) => {
+    // While seated: always offer Stand (never leave a gold Sit button up). Not on a ride: you get off at the end.
+    if (seating.sitting && seating.sitting !== rideSeat) {
+      if (activeSpot !== '__seated__') {
+        activeSpot = '__seated__'
+        spot = null
+        clearTimeout(captionTimer)
+        caption.hidden = true
+        act.hidden = false
+        if (__STUDIO_TITLE__) act.removeAttribute('aria-describedby')
+        act.textContent = 'Stand'
+      }
+      return
+    }
+    const id = next?.id ?? null
+    if (id === activeSpot) {
+      // Keep label in sync if we stood up into the same hotspot.
+      if (next && act.textContent !== (next.enter ?? 'Enter')) act.textContent = next.enter ?? 'Enter'
+      return
+    }
+    activeSpot = id
+    spot = next
+    clearTimeout(captionTimer)
+    if (!next) {
+      caption.hidden = true
+      act.hidden = true
+      if (__STUDIO_TITLE__) act.removeAttribute('aria-describedby')
+      return
+    }
+    captionTitle.textContent = next.title
+    captionBody.textContent = next.body
+    caption.classList.toggle('door-caption', next.id === 'mcgrind')
+    caption.hidden = false
+    // A walk-in venue can have a room without a separate panel action (McGrind).
+    act.hidden = !(next.action || next.use || next.exit || (!interiors.inside && interiors.roomFor(next.id)))
+    // In Studio the description and action fade together; retain the original timer for scenery captions.
+    if (!__STUDIO_TITLE__ || act.hidden) captionTimer = window.setTimeout(() => { caption.hidden = true }, 4000)
+    if (__STUDIO_TITLE__) {
+      caption.tabIndex = act.hidden ? -1 : 0
+      if (act.hidden) act.removeAttribute('aria-describedby')
+      else act.setAttribute('aria-describedby', 'cap-title cap-body')
+    }
+    act.textContent = next.enter ?? 'Enter'
+  }
+
+  let mapAcc = 1
+  // interiors is declared later in main(); a timer can fire before that, so read it defensively.
+  const indoors = () => { try { return Boolean(interiors.inside) } catch { return true } }
+  const bake = () => !indoors() && bakeSatellite(renderer, scene, 512, world.hemi, () => post.render()) // one-off render; 512 keeps rooftops/roads readable when zoomed
+  // The satellite picture for the map is one full render read back from the GPU, which stalls everything for a
+  // moment. It used to run four seconds after the city started loading, in the middle of the opening; now it
+  // runs when the player opens the menu (the city holds still behind it, so nothing stutters), and the Map
+  // still draws it on demand if it is not there yet.
+  bakeWhenStill = () => { if (!satelliteUrl() && !indoors() && !document.body.classList.contains('rail-shut')) { try { bake() } catch { /* vector map */ } } }
+  let debugView: [number[], number[]] | null = null
+  // Dev only (?debugmap): how long the game logic and the draw submission take per frame, and one frame's draw calls.
+  const DEV_PERF = import.meta.env.DEV && location.search.includes('debugmap')
+  const perfStat = { n: 0, upd: 0, ren: 0, dt: 0 }
+  if (DEV_PERF) Object.assign(window, {
+    __camRays: () => ({ size: camRays.size(), pending: camRays.pending() }),
+    __programs: () => (renderer.info.programs ?? []).map((p) => `${p.id} ${(p as unknown as { type: string }).type} ${p.cacheKey.slice(0, 160)}`),
+    __still: (r: number) => { post.snapshot(r); const url = canvas.toDataURL('image/png'); post.restore(); return url },
+    __drawBreakdown: (limit = 30) => {
+      // Meshes that would be drawn now (visible chain, in the view frustum), grouped by their top-level parent.
+      const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+      const sph = new THREE.Sphere(), groups = new Map<string, { draws: number; tris: number; shadow: number; kids: string[] }>()
+      for (const top of scene.children) {
+        const key = `${top.name || top.type}#${top.id}`
+        const walk = (o: THREE.Object3D) => {
+          if (!o.visible) return
+          const m = o as THREE.Mesh
+          if ((m.isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) && m.geometry) {
+            if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere()
+            sph.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld)
+            if (!m.frustumCulled || (m as THREE.InstancedMesh).isInstancedMesh || fr.intersectsSphere(sph)) {
+              const g = groups.get(key) ?? { draws: 0, tris: 0, shadow: 0, kids: [] as string[] }
+              if (g.kids.length < 4) g.kids.push(`${m.geometry.type.replace('Geometry', '')}/${Array.isArray(m.material) ? `${m.material.length}mats` : (m.material as THREE.Material).type.replace('Mesh', '').replace('Material', '')}${m.name ? `:${m.name}` : ''}@${sph.center.x.toFixed(0)},${sph.center.z.toFixed(0)}`)
+              const mats = Array.isArray(m.material) ? m.material.length : 1
+              g.draws += mats; g.tris += ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position')?.count ?? 0) / 3) * ((m as THREE.InstancedMesh).count ?? 1)
+              if (m.castShadow) g.shadow += mats
+              groups.set(key, g)
+            }
+          }
+          for (const c of o.children) walk(c)
+        }
+        walk(top)
+      }
+      return [...groups.entries()].sort((a, b) => b[1].draws - a[1].draws).slice(0, limit).map(([k, v]) => `${v.draws}d ${v.shadow}s ${Math.round(v.tris / 1000)}k ${k} | ${v.kids.join(' ')}`)
+    },
+    __rayCost: () => { const rc = new THREE.Raycaster(); const o = new THREE.Vector3(pos.x, 1.6, pos.z); camRays.hits(rc); const t0 = performance.now(); let n = 0; for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; rc.set(o, new THREE.Vector3(Math.sin(a), 0.25, Math.cos(a))); rc.far = 8; n += camRays.hits(rc).length } return { msPerRay: +((performance.now() - t0) / 40).toFixed(3), n } },
+    __perf: () => { const r = { frames: perfStat.n, fps: perfStat.dt ? +(perfStat.n / perfStat.dt).toFixed(1) : 0, updMs: +(perfStat.upd / Math.max(1, perfStat.n)).toFixed(2), renMs: +(perfStat.ren / Math.max(1, perfStat.n)).toFixed(2) }; perfStat.n = perfStat.upd = perfStat.ren = perfStat.dt = 0; return r },
+    __blankCheck: () => { blankStage = 0; blankAt = 0 },
+    __drawStats: () => { const i = renderer.info; i.autoReset = false; i.reset(); post.render(); const r = { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, progs: i.programs?.length ?? 0, ratio: +renderer.getPixelRatio().toFixed(2) }; i.autoReset = true; return r },
+  })
+  let clearAir = 1
+  if (import.meta.env.DEV && location.search.includes('debugmap')) Object.assign(window, { __view: (p?: number[], t?: number[]) => { debugView = p && t ? [p, t] : null; introT = 1 }, __clearAir: (k: number) => { clearAir = k }, __skyline: (on: boolean) => skyline.show(on), __hide: (name: string, on = false) => { const o = scene.getObjectByName(name); if (o) o.visible = on; return !!o }, __res: () => +renderer.getPixelRatio().toFixed(3), __scene: () => scene, __facing: () => { const p = (avatar.object.userData.person as THREE.Object3D | undefined) ?? avatar.object; const v = new THREE.Vector3(0, 0, 1).applyQuaternion(p.getWorldQuaternion(new THREE.Quaternion())); return { root: +avatar.object.rotation.y.toFixed(3), body: +Math.atan2(v.x, v.z).toFixed(3), move: Math.hypot(vel.x, vel.z) > 0.3 ? +Math.atan2(vel.x, vel.z).toFixed(3) : null, speed: +Math.hypot(vel.x, vel.z).toFixed(2) } }, __setGraphics: (g: Graphics) => { setGraphics(g); applyGraphics() }, __npcs: () => crowd.debug(), __tapNpc: (i: number) => { const n = crowd.debug()[i]; if (!n) return null; const rc = new THREE.Raycaster(new THREE.Vector3(n.x + 3, 1.1, n.z), new THREE.Vector3(-1, 0, 0)); const hit = crowd.pick(rc); if (hit) openResident(hit); return hit?.name ?? null }, __info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), __open: (p: string) => ui.open(p as Parameters<typeof ui.open>[0]), __pick: (sx: number, sy: number) => {
+    const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1), camera)
+    return rc.intersectObjects(scene.children, true).slice(0, 4).map((h) => { const o = h.object as THREE.Mesh; const chain: string[] = []; for (let n: THREE.Object3D | null = o; n; n = n.parent) chain.push(n.name || n.type)
+      const m = (Array.isArray(o.material) ? o.material[0] : o.material) as THREE.MeshStandardMaterial | undefined
+      return { d: +h.distance.toFixed(2), p: h.point.toArray().map((v) => +v.toFixed(2)), geo: o.geometry?.type, params: (o.geometry as unknown as { parameters?: unknown })?.parameters, col: m?.color?.getHexString?.(), chain: chain.join('<') } })
+  }, __give: (n: number) => { getSave().ledger += n }, __swim: () => ({ swimming, swimMove: +swimMove.toFixed(2), tilt: +(((avatar.object.userData.person as THREE.Object3D | undefined)?.rotation.x ?? 0).toFixed(2)), top: (avatar.object.userData.look as { top?: number } | undefined)?.top, saved: !!swimSaved }), __traffic: () => traffic.debug(), __portraitHi: () => portraitShot(0, undefined, true), __sit: () => seating.sit({ x: pos.x, z: pos.z, yaw: 0, y: 0.45 } as Parameters<typeof seating.sit>[0], avatar.object), __tax: () => { getSave().taxOpen = true }, __use: (id: string) => { const u = (interiors.uses() as Array<{ id: string; use?: () => void }>).find((x) => x.id === id); u?.use?.(); return !!u }, __cam: (y: number, pi: number, d: number) => { camYaw = y; camPitch = pi; camDist = camDistGoal = d }, __camDist: () => camDist, __tp: (x: number, z: number) => { pos.x = x; pos.z = z }, __find: (t: string) => findSpot(t)?.id ?? null, __blockers: () => blockers.slice(), __bounds: () => interiors.bounds() ?? (homes?.inside ? homes.bounds() : null), __THREE: THREE, __travel: (t: string, enter = false) => travelHook(t, enter), __goSpot: (id: string) => { const h = streetSpots.find((x) => x.id === id) ?? world.hotspots.find((x) => x.id === id); if (h) travelTo(h); return !!h }, __spotTitles: () => world.hotspots.map((h) => h.title), __rooms: () => world.hotspots.filter((h) => interiors.roomFor(h.id)).map((h) => h.id), __enter: (q: string) => { const h = world.hotspots.find((x) => (x.id === q || x.action === q) && interiors.roomFor(x.id)); return h ? enterRoom(h) : false }, __pos: () => ({ x: pos.x, z: pos.z, y: +levelY.toFixed(2), sitting: !!seating.sitting }), __near: () => (interiors.inside ? (interiors.uses() as Hotspot[]) : streetSpots).map((u) => ({ id: u.id, enter: u.enter, d: +Math.hypot(u.x - pos.x, u.z - pos.z).toFixed(2) })).filter((u) => u.d < 2.5), __sat: () => { bakeSatellite(renderer, scene, 1024); return satelliteUrl() }, __obs: () => world.obstacles, __area: (id: string) => { void enterHome(id as Parameters<typeof enterHome>[0], true) }, __spots: (q: string) => streetSpots.filter((s) => s.id.includes(q)).map((s) => ({ id: s.id, x: +s.x.toFixed(1), z: +s.z.toFixed(1) })), __campos: () => [camera.position.x, camera.position.y, camera.position.z, camDist, camDistGoal], __crowdObs: () => crowdObstacles, __mk: () => { const r = avatar.object; const hd = r.getObjectByName("Head"); return { has: typeof r.userData.setMakeup, kids: hd ? hd.children.map((c) => c.type + ":" + c.children.length) : null, female: r.userData.person?.getObjectByName("Female") ? 1 : 0 } }, __shot: (a: number[], t: number[]) => {
     const c = new THREE.PerspectiveCamera(70, 0.6, 0.05, 200); c.position.set(a[0]!, a[1]!, a[2]!); c.lookAt(t[0]!, t[1]!, t[2]!)
     const W = 360, H = 600, rt = new THREE.WebGLRenderTarget(W, H); rt.texture.colorSpace = THREE.SRGBColorSpace
     renderer.setRenderTarget(rt); renderer.render(scene, c); renderer.setRenderTarget(null)
