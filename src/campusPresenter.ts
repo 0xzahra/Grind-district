@@ -1,8 +1,8 @@
 import { isEnglish } from './i18n.ts'
-import { narration } from './studioVideo.ts'
+import { narration, readingTime } from './studioVideo.ts'
 import './campusPresenter.css'
 
-export type VisualClock = (time:number,running:boolean,rate:number)=>void
+export type VisualClock = (time:number,running:boolean,rate:number,duration?:number)=>void
 
 const desks = new Set(['spot','risk','marketCaps','flowRead','topDown','cycleRisk','tradeFoundations','tradeCandles','tradeLabRisk','tradeAdvancedPatterns','tradeSmcStructure','tradeSmcZones','stockTokens','memes'])
 const safety = new Set(['wallets','custody','explorer','solCheck','records','scams','redFlags','p2pSharks','w2Boss','challenge'])
@@ -30,12 +30,41 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  name.className='st-campus-host-name'
  const voiced=!!narration(line)
  name.textContent=voiced?'Zahra Usman · Campus mentor':'Illustrated lesson · captions only'
- host.append(actor,name);stage.append(host,illustration)
+ // Keep the words on their own dedicated strip, never on the mentor or the
+ // instructional diagram. The full transcript remains below the stage.
+ const caption=document.createElement('p')
+ caption.className='st-campus-kinetic'
+ caption.setAttribute('aria-hidden','true')
+ const phrases:string[]=[]
+ for(const sentence of line.split(/(?<=[.!?;]|[.!?;][”’"])\s+/u)){
+  const words=sentence.trim().split(/\s+/).filter(Boolean)
+  const chunkSize=Math.ceil(words.length/Math.max(1,Math.ceil(words.length/7)))
+  for(let i=0;i<words.length;i+=chunkSize)phrases.push(words.slice(i,i+chunkSize).join(' '))
+ }
+ const ends:number[]=[]
+ let wordCount=0
+ for(const chunk of phrases){wordCount+=chunk.split(/\s+/).length;ends.push(wordCount)}
+ const phrase=document.createElement('span')
+ caption.append(phrase)
+ let lastPhrase=-1
+ const showPhrase=(seconds:number,duration=readingTime(line))=>{
+  const readWords=Math.max(0,seconds)/Math.max(.1,duration)*wordCount
+  const found=ends.findIndex(end=>readWords<end)
+  const index=found<0?phrases.length-1:found
+  if(index===lastPhrase)return
+  lastPhrase=index;phrase.textContent=phrases[index]??line
+  phrase.classList.remove('st-caption-pop')
+  void phrase.offsetWidth
+  phrase.classList.add('st-caption-pop')
+ }
+ showPhrase(0)
+ host.append(actor,name);stage.append(host,caption,illustration)
  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
  let enabled=false,failed=false
  actor.addEventListener('error',()=>{failed=true;actor.removeAttribute('src');actor.load()},{once:true})
- function sync(time:number,running:boolean,rate:number) {
+ function sync(time:number,running:boolean,rate:number,duration?:number) {
+  showPhrase(time,duration)
   if(failed||!voiced||!motion)return
   if(!running){enabled=false;if(!actor.paused)actor.pause();return}
   if(!actor.hasAttribute('src'))actor.src=source+'.mp4'

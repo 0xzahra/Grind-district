@@ -103,39 +103,29 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
     const placements: Point[][] = []
     // Prefer a compact four-key corner around the stick, not a large empty ring.
-    // Every square touch area remains at least 6px from its neighbours and 8px from the well.
+    // Each round 44px touch target stays separate, with at least 8px radial clearance from the well.
     const half = Math.max(w, h) / 2
     const separated = (slots: Point[]) => slots.every((a,i) => slots.every((b,j) =>
-      i === j || Math.abs(a.x - b.x) >= KEY + 6 || Math.abs(a.y - b.y) >= KEY + 6))
+      i === j || Math.hypot(a.x - b.x, a.y - b.y) >= KEY + 8))
     const clearStick = (slots: Point[]) => slots.every(a => {
       const dx = Math.max(0, Math.abs(a.x - cx) - HALF_KEY)
       const dy = Math.max(0, Math.abs(a.y - cy) - HALF_KEY)
       return Math.hypot(dx, dy) >= half + 8 &&
         (Math.abs(a.x - cx) >= HALF_KEY + 23 + 5 || a.y + HALF_KEY <= cy + h / 2 - 30 || a.y - HALF_KEY >= cy + h / 2 + 19)
     })
-    for (const gap of [8, 6]) for (const vertical of [1, -1]) for (const side of [1, -1]) {
-      const step = KEY + gap, outer = half + HALF_KEY + 10
-      const near = half - HALF_KEY - 2
-      const lateral = Math.max(outer, step * 2 - near)
-      for (const nudge of [0, -4, 4, -8, 8, -12, 12]) {
-        const first = -outer + 10 + nudge
-        const offsets = [[near,-outer],[near-step,-outer],[-lateral,first],[-lateral,first+step]]
-        const slots = offsets.map(([dx,dy]) => ({x:cx+side*dx!,y:cy+vertical*dy!}))
-        if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
-      }
-    }
-    // Equal angles and a shared radius keep every tap target equally far from its neighbours.
-    // The radius and step leave a clear gap between the square editorial keys on narrow phones.
-    // Keep the usual upper arc. If the player drags the joystick near the
-    // top, mirror the arc below it rather than cover the first-lesson card.
-    for (const space of [91, 85, 79, 73.5]) for (const vertical of [1, -1]) for (const side of [1, -1]) {
-      for (const stepAngle of [29, 28, 27.5]) for (const rotate of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -9, 9, -12, 12]) {
-        const radius = Math.max(w, h) / 2 + space
-        const slots = shortcuts.map((_, i) => {
-          const angle = (-77.5 - i * stepAngle + rotate) * Math.PI / 180
-          return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
-        })
-        if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
+    // Four evenly spaced satellites on a shared radius. Prefer the compact
+    // upper-left arc (mirrored for a left-hand stick); use a lower arc only
+    // when the player moves the stick close to the top of the screen.
+    for (const vertical of [1, -1]) for (const side of [1, -1]) {
+      for (const space of [38, 40, 42, 44, 46, 48, 52, 58, 64, 70, 76, 82, 88, 94]) {
+        for (const stepAngle of [40, 41, 42, 39, 38, 43, 36, 34, 32]) for (const rotate of [0, -3, 3, -6, 6, -9, 9, -12, 12]) {
+          const radius = half + space
+          const slots = shortcuts.map((_, i) => {
+            const angle = (-74 - i * stepAngle + rotate) * Math.PI / 180
+            return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
+          })
+          if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
+        }
       }
     }
     // A short landscape viewport may not fit a tall arc. Keep a single row above

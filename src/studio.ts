@@ -83,7 +83,7 @@ export function filmFor(id:string): Film | null {
    : biteCards(key === 'wallets' ? course.paragraphs.slice(0,4) : course.paragraphs).map(text => ({text, heading:title}))
  const beats=beatInputs.map(({text:t,heading},i)=> {
    const text=key==='agents' ? t : corrections[key]?.[i]??t
-   const [mode,names]=direction(text,scene,labels,i)
+   const [mode,names]=key==='chainTraits'&&i===0 ? ['network','Independent node A|Independent node B|Independent node C'] as const : direction(text,scene,labels,i)
    return intro(heading,mode,names,text,pillar+' · Basics')
  })
  beats.push({...intro('Try it on campus',scene,labels,example,pillar+' · Applied'),ha,yo},intro('Look closer',scene,labels,deeper,pillar+' · Advanced'))

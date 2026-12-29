@@ -222,6 +222,21 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
    box(x,y,232,133,18,i===Math.floor(p*4)?mint:'#0a1a2eab');txt(s,x+116,y+68,27,i===Math.floor(p*4)?dark:white,213)})
   txt(budget?'NOW':'LOW',231,49,21,gold);txt(budget?'LATER':'HIGH',480,49,21,gold)
   if(budget){txt('Need',63,150,20,white,99);txt('Want',63,286,20,white,99)}
+ }else if(scene==='network'){
+  // Peer-to-peer topology: no central controller, each node stores a copy.
+  const points=[[360,98],[185,323],[535,323]] as const
+  for(let j=0;j<3;j++){
+   const [x,y]=points[j]!,[u,v]=points[(j+1)%3]!
+   line(x,y,u,v,'#d4b475',6)
+   const q=(p+j/3)%1;dot(x+(u-x)*q,y+(v-y)*q,9,mint)
+  }
+  for(let j=0;j<3;j++){
+   const [x,y]=points[j]!
+   box(x-66,y-43,132,86,14,'#0d3025')
+   for(let k=0;k<3;k++){box(x-45,y-23+k*18,90,13,3,'#b4d7ba');dot(x+32,y-17+k*18,3,'#0f553d')}
+   txt('Node '+['A','B','C'][j],x,y+64,24,white,132)
+  }
+  txt('Shared copies · no central controller',360,422,24,white,620)
  }else if(scene==='venn'){
   const dx=100+Math.cos(p*6.28)*28
   dot(360-dx,204,140,mint+'a8');dot(360+dx,204,140,gold+'bd')
@@ -262,6 +277,7 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
   }
  }
  g.restore()
- ;[a,b,c].forEach((s,i)=>{const x=23+i*227;box(x,440,218,65,23,turn===i?mint:'#06121fb0');txt(s,x+109,473,25,turn===i?dark:white,191)})
+ // Venn labels already appear inside the diagram; avoid a redundant second row.
+ if(!studio||!['venn','network'].includes(scene)) [a,b,c].forEach((s,i)=>{const x=23+i*227;box(x,440,218,65,23,turn===i?mint:'#06121fb0');txt(s,x+109,473,25,turn===i?dark:white,191)})
  g.restore()
 }

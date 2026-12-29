@@ -64,12 +64,12 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
   }
   const transport=clipControls(seek,rate=>{speed=rate;audio.playbackRate=rate})
   let speed=transport.rate
-  releaseVisual=()=>visual?.(elapsed,false,speed)
+  releaseVisual=()=>visual?.(elapsed,false,speed,duration())
   const duration=()=>Math.max(readingTime(text),sound&&src&&isFinite(audio.duration)?audio.duration+.35:0)
   function draw(){
    const length=duration()
    paint(elapsed)
-   visual?.(elapsed,!paused,speed)
+   visual?.(elapsed,!paused,speed,duration())
    transport.update(elapsed,length)
    meter.style.setProperty('--at',Math.min(100,elapsed/length*100)+'%')
   }
@@ -105,7 +105,7 @@ export function clipPlayback(root: HTMLElement, status: HTMLElement) {
    }
    last=performance.now()
    cancelAnimationFrame(raf)
-   visual?.(elapsed,!paused,speed)
+   visual?.(elapsed,!paused,speed,duration())
    if(!paused)raf=requestAnimationFrame(tick)
   }
   const pause=()=>{paused=true;sync()}
