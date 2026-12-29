@@ -3,9 +3,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Current release revision, 28 December 2026; earlier notes retained as history</b><br>
+<p align="center"><b>Current release revision, 29 December 2026; earlier notes retained as history</b><br>
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
+
+## 29 December 2026 — Celestial sky (v5.2)
+
+Founder-approved Studio preview `007c44fd8e9c`. The outdoor sky now follows the city’s day, dusk and night settings: sun and visible moon by day and dusk, stars, Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky. This procedural visual layer adds no dynamic lights and preserves gameplay, ownership and lessons. Tested actual compiled guest gameplay at 390 × 844 and 1280 × 844 across day, dusk and night without page or shader errors or horizontal overflow. Actual world rendering preserved the original 18 lights. Physical Android Firefox and signed-in credential delivery remain separate QA; the NPC routine expansion is not part of this release.
 
 ## 28 December 2026 — Natural terrain and mountain scenery (v5.1)
 

@@ -3898,7 +3898,7 @@ const apiAgents = createRemoteAgents(scene)
       // Night: let the street lamps do the lighting (deeper blue between the warm pools).
       warmAmbient.intensity = (__STUDIO_TITLE__ ? 0.22 : 0.3) * (1 - nightLevel) + 0.035 * nightLevel
       renderer.toneMappingExposure = THREE.MathUtils.lerp(__STUDIO_TITLE__ ? .94 : .84, document.documentElement.dataset.gfx === 'high' ? .70 : .78, nightLevel)
-      physSky.sky.visible = nightLevel < 0.85
+      // Keep the real sky at night; the rocket alone switches to outer space.
   phoneFill.intensity = phoneFill.visible ? 0.15 * (1 - nightLevel) + 0.06 : 0
     }
     world.tick(elapsed, focus.set(pos.x, 0, pos.z))
@@ -3922,7 +3922,9 @@ const apiAgents = createRemoteAgents(scene)
     if (frame.lookX !== 0 || frame.lookY !== 0) lookIdle = 0
     else lookIdle += dt
     if(!overview){camYaw -= frame.lookX * 0.0052
-    camPitch = THREE.MathUtils.clamp(camPitch - frame.lookY * 0.0036, 0.18, 1.05)}
+    // Outdoors, dragging upward can look at the sky without moving the boom underground.
+    const canLookUp = !interiors.inside && !homes?.inside && !ride?.driving && !metro?.riding && !homes?.flying
+    camPitch = THREE.MathUtils.clamp(camPitch - frame.lookY * 0.0036, glassCam ? -1.6 : canLookUp ? -1.22 : 0.18, 1.05)}
     // Wheel/pinch moves a goal; the camera eases to it (no jumps, no runaway trackpad zoom).
     // Zoom out further outdoors (the city, the park, the airport) to see the whole place and tap anywhere to walk;
     // rooms and homes keep the close limit so the camera never leaves the walls.
@@ -4390,8 +4392,10 @@ const apiAgents = createRemoteAgents(scene)
     const indoors = Boolean(interiors.inside)
     if (!indoors && cutHidden.size) restoreCut()
     const useDist = homes?.rideCam ?? (indoors ? Math.min(camDist, 4.6) : camDist) // walls between camera and player are cut away indoors
-    const horiz = useDist * Math.cos(camPitch)
-    desiredCam.set(pos.x + Math.sin(camYaw) * horiz, 1.15 + levelY + useDist * Math.sin(camPitch), pos.z + Math.cos(camYaw) * horiz)
+    const skyLook = !indoors && !homes?.inside && !ride?.driving && !metro?.riding && !flying && camPitch < 0.18
+    const boomPitch = skyLook ? 0.18 : camPitch
+    const horiz = useDist * Math.cos(boomPitch)
+    desiredCam.set(pos.x + Math.sin(camYaw) * horiz, 1.15 + levelY + useDist * Math.sin(boomPitch), pos.z + Math.cos(camYaw) * horiz)
     // The over-the-shoulder offset must not put the look point inside a wall (player hugging a building).
     headPt.set(pos.x, 1.45 + levelY, pos.z)
     rayDirection.subVectors(lookTarget, headPt)
@@ -4509,6 +4513,9 @@ const apiAgents = createRemoteAgents(scene)
       arrivalCamera.v3.copy(safe)
       arrivalAim.v3.copy(lookTarget)
       drawStudioCamera()
+    } else if (skyLook) {
+      const span = Math.hypot(lookTarget.x - camera.position.x, lookTarget.z - camera.position.z)
+      camera.lookAt(lookTarget.x, lookTarget.y + Math.tan(0.18 - camPitch) * Math.max(0.5, span), lookTarget.z)
     } else camera.lookAt(lookTarget)
     // Flights: see to the horizon, and keep the sky box round the camera at 150 m up.
     // A rocket: much further still, and in space a black sky with no haze.
@@ -4518,7 +4525,7 @@ const apiAgents = createRemoteAgents(scene)
     // between the city paving and the scenery below it, even at long range.
     const wantNear = overview?.wide ? 2 : 0.1
     if (camera.far !== wantFar || camera.near !== wantNear) { camera.far = wantFar; camera.near = wantNear; camera.updateProjectionMatrix() }
-    if (flying) physSky.sky.position.copy(camera.position)
+    physSky.sky.visible = space < 1
     // High up (the skydive's climb, the rocket's first minute) the air is thin: the ground 1-2 km below stays clear.
     if (space > 0 && scene.fog instanceof THREE.FogExp2) scene.fog.density = space >= 1 ? 0 : 0.00025
     if (space >= 1) { physSky.sky.visible = false; if (scene.background instanceof THREE.Color) scene.background.setHex(0x000004) }
@@ -4576,6 +4583,8 @@ const apiAgents = createRemoteAgents(scene)
       camera.position.set(pos.x + Math.sin(a) * selfie.dist, base + 1.62 + (selfie.dist - 1.2) * 0.1, pos.z + Math.cos(a) * selfie.dist)
       camera.lookAt(pos.x, lookY, pos.z)
     }
+    // Celestial bodies are infinitely distant, even in overview or on a moving train.
+    physSky.sky.position.copy(camera.position)
     camera.updateMatrixWorld()
     setMixerViewer(camera)
     const baseFov = (window.innerWidth < 800 ? 57 : 50) + (new URLSearchParams(location.search).has('widefov') ? 6 : 0)

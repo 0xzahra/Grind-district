@@ -1277,6 +1277,7 @@ export function createWorld(options: {
   const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xd7efe4, toneMapped: false }))
   moon.position.set(-28, 32, -24)
   moon.userData.ghost = true
+  moon.userData.legacyCelestial = true
   scene.add(moon)
   const starPositions = new Float32Array(80 * 3)
   const starRand = mulberry32(8)
@@ -1292,6 +1293,7 @@ export function createWorld(options: {
     new THREE.PointsMaterial({ color: 0xe7fff4, size: 0.16, toneMapped: false, sizeAttenuation: true }),
   )
   stars.userData.ghost = true
+  stars.userData.legacyCelestial = true
   scene.add(stars)
 
   const drawScreen = (screen: (typeof screens)[number], values: number[]) => {

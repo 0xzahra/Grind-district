@@ -1,5 +1,11 @@
 # Changelog
 
+## Celestial sky — 2026-12-29
+
+- Day and dusk sun/moon; night stars, Milky Way and aurora.
+- Outdoor camera can tilt upward. Procedural sky adds zero dynamic lights.
+- Actual phone and desktop browser phase-switching tests passed.
+
 ## Natural soil, roads and mountain terrain — 2026-12-28
 
 - Continuous natural terrain replaces repeating square plot graphics; less uniform branch roads and natural lawns.

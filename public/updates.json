@@ -1871,6 +1871,13 @@
       "body": "The city surroundings now use continuous natural soil, more varied roads and a distant mountain range. Open City overview and choose Surroundings; drag to orbit for a mountain view. The playable city and your existing homes remain unchanged.",
       "push": true,
       "email": true
+    },
+    {
+      "id": "u1228-celestial-sky",
+      "title": "Look up: a new city sky",
+      "body": "See the sun and moon by day and at dusk, and stars, the Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky.",
+      "push": true,
+      "email": true
     }
   ]
 }

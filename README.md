@@ -19,6 +19,14 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 </div>
 
+## Celestial sky update
+
+The outdoor sky now follows the city’s day, dusk and night settings: sun and visible moon by day and dusk, stars, Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky. This procedural visual layer adds no dynamic lights and preserves gameplay, ownership and lessons.
+
+| PC night sky | Mobile night sky |
+| --- | --- |
+| ![Actual desktop gameplay night sky](public/screens/studio/city-celestial-pc.webp) | ![Actual mobile gameplay night sky](public/screens/studio/city-celestial-mobile.webp) |
+
 ## Latest city terrain and transport update
 
 The expanded city surroundings contain up to 224 scenic structures on high graphics and 201 on low graphics in the verified browser scenes. Residential, commercial, civic and service blocks, parks, crossing markings and street fixtures extend the view without adding dynamic lights. Open City overview and choose Surroundings; Whole city returns to the central view. These are scenic structures, not new enterable or player-owned homes. Raceway adds responsive steering, handbrake and practice recovery; recovery does not qualify for records or rewards. Metro and street traffic use smoother, bounded speeds. Both hoodie rigs and local NPC/furniture collision handling were refined. The original course, economy, EAS and ownership rules are unchanged.
