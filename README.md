@@ -19,6 +19,14 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 </div>
 
+## Opening slideshow refresh
+
+The opening rotates through 14 actual-game captures, preserving the original ten populated venues and adding the wider city and mountains, daytime moon, sunset, and aurora with the Milky Way. It uses independent 1920 × 1080 landscape and 1080 × 1920 portrait WebP files, sequential lazy loading and the existing pause, Data Saver and reduced-motion behavior. The 3D engine does not start until the player enters the city.
+
+| Desktop opening scenery | Mobile opening scenery |
+| --- | --- |
+| ![Actual wide city with mountains](public/screens/studio/hd/current-terrain-l.webp) | ![Actual portrait night sky](public/screens/studio/hd/current-aurora-p.webp) |
+
 ## Celestial sky update
 
 The outdoor sky now follows the city’s day, dusk and night settings: sun and visible moon by day and dusk, stars, Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky. This procedural visual layer adds no dynamic lights and preserves gameplay, ownership and lessons.

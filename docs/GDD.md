@@ -7,6 +7,10 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## 29 December 2026 — Opening slideshow (v5.3)
+
+Founder-approved Studio preview `fa6fc1ac6d3b`. The opening rotates through 14 actual-game captures, preserving the original ten populated venues and adding the wider city and mountains, daytime moon, sunset, and aurora with the Milky Way. It uses independent 1920 × 1080 landscape and 1080 × 1920 portrait WebP files, sequential lazy loading and the existing pause, Data Saver and reduced-motion behavior. The 3D engine does not start until the player enters the city. Actual phone (390 × 844) and desktop (1280 × 800) browser tests confirmed all 14 scenes decode, rotate, and pause/resume; no page errors, horizontal overflow, startup WebGL or opposite-size downloads. All 28 preview assets decoded at native sizes, and the eight new files matched their exact approved Git blobs. No gameplay or account changes. Physical Android and signed-in credential delivery remain separate.
+
 ## 29 December 2026 — Celestial sky (v5.2)
 
 Founder-approved Studio preview `007c44fd8e9c`. The outdoor sky now follows the city’s day, dusk and night settings: sun and visible moon by day and dusk, stars, Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky. This procedural visual layer adds no dynamic lights and preserves gameplay, ownership and lessons. Tested actual compiled guest gameplay at 390 × 844 and 1280 × 844 across day, dusk and night without page or shader errors or horizontal overflow. Actual world rendering preserved the original 18 lights. Physical Android Firefox and signed-in credential delivery remain separate QA; the NPC routine expansion is not part of this release.

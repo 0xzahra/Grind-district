@@ -1,5 +1,11 @@
 # Changelog
 
+## Opening slideshow — 2026-12-29
+
+- Retain the original ten scenes and add four real game terrain, daytime moon, sunset and aurora captures.
+- 28 native-size WebP assets; verified all 14 rotate on phone and desktop without starting WebGL or pulling opposite-orientation files.
+- No progression, learning, credential or economy changes.
+
 ## Celestial sky — 2026-12-29
 
 - Day and dusk sun/moon; night stars, Milky Way and aurora.
