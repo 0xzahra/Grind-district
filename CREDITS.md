@@ -69,3 +69,14 @@ is artwork and the certificate keeps its own lettering.
 
 Buildings: brick and limestone facades reuse the photographs already listed above (red_brick_03 and the stone
 surface set, Poly Haven, CC0), laid into the painted facades by src/architecture.ts.
+
+## Campus narration
+
+The English synthetic Campus mentor narration is produced with the existing
+`scripts/gen-zahra-voice.py` workflow (Kokoro v1.0, `af_heart`, en-us).
+It is the in-game synthetic character voice, not a recording of the founder.
+The [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) wrapper is MIT;
+the [Kokoro model and voices](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)
+are identified by the upstream project as Apache-2.0. The synthesis runtime,
+model weights and voice embeddings are not bundled with the game; only the
+rendered narration clips are distributed. The original game licence is unchanged.

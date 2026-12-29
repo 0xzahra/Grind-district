@@ -1,4 +1,4 @@
-.st-campus-presenter{display:grid;grid-template-rows:auto auto;min-inline-size:0;background:#102a22;overflow:hidden}
+.st-campus-presenter{display:grid;grid-template-rows:auto auto auto;min-inline-size:0;background:#102a22;overflow:hidden}
 .st-campus-host{position:relative;overflow:hidden;aspect-ratio:768/344;min-inline-size:0;background:#1b372e}
 .st-campus-host video{display:block;width:100%;height:100%;object-fit:cover}
 .st-campus-host-name{position:absolute;inset:auto auto 5% 3%;padding:.35em .65em;color:#f8f4e8;background:rgba(9,30,23,.91);border:1px solid #bd9c5b;border-radius:.45em;font:650 clamp(.6rem,2vw,.8rem)/1.2 system-ui,sans-serif}
@@ -8,8 +8,34 @@
 
 /* True portrait presentation of dynamic Watch lessons: the shot and complete untouched 4:3 diagram stack vertically.
    Cropping applies to the scenic host only, never the instructional figure. */
-.studio.gd-studio-starter .st-story .st-campus-presenter {aspect-ratio:9/16;grid-template-rows:1fr .778fr;width:min(100%,36dvh);margin-inline:auto;justify-self:center}
+.studio.gd-studio-starter .st-story .st-campus-presenter {grid-template-rows:auto auto auto;width:min(100%,42dvh);margin-inline:auto;justify-self:center}
 .studio.gd-studio-starter .st-campus-presenter .st-campus-host {aspect-ratio:1;min-height:0}
 .studio.gd-studio-starter .st-campus-presenter .st-campus-host video {object-fit:cover;object-position:42% center}
-.studio.gd-studio-starter .st-story .st-campus-presenter :is(.st-art,.st-canvas) {width:100%;height:100%;object-fit:contain;min-height:0;background:#f8f4e8}
-@media(min-width:760px){.studio.gd-studio-starter .st-story .st-campus-presenter{width:min(100%,38dvh)}}
+.studio.gd-studio-starter .st-story .st-campus-presenter :is(.st-art,.st-canvas) {width:100%;height:auto;object-fit:contain;min-height:0;background:#f8f4e8}
+@media(min-width:760px){.studio.gd-studio-starter .st-story .st-campus-presenter{width:min(100%,44dvh)}}
+
+/* The caption is readable in a separate, fixed-height band; it never
+   obscures the actor, chart or diagram and does not shift the lesson layout. */
+.st-campus-kinetic{margin:0!important;box-sizing:border-box;min-height:3.5em;padding:.45em .6em;display:grid;place-items:center;text-align:center;background:#102a22;color:#fff9ec;border-block:1px solid #bd9c5b;font:750 clamp(.92rem,3vw,1.25rem)/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+.st-campus-kinetic span{display:block;max-width:100%}
+.st-caption-pop{animation:st-caption-pop .32s cubic-bezier(.2,.8,.25,1) both}
+@keyframes st-caption-pop{from{opacity:.6;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.st-caption-pop{animation:none}}
+/* Study Theme's general paragraph color must not recolor this always-dark band. */
+.studio.gd-studio-starter .st-story .st-campus-kinetic,
+.studio.gd-studio-starter .st-story .st-campus-kinetic span{color:#fff9ec!important;-webkit-text-fill-color:#fff9ec!important}
+.studio.gd-studio-starter .st-campus-presenter .st-campus-host{aspect-ratio:4/3}
+
+/* New on-location mentor shots are recorded at the complete 4:3 frame. Never
+   enlarge or crop the original illustration to fit the actor's movement. */
+.st-campus-presenter[data-campus-shot="seated"] .st-campus-host,
+.st-campus-presenter[data-campus-shot="walking"] .st-campus-host {aspect-ratio:4/3}
+.st-campus-presenter[data-campus-shot="seated"] .st-campus-host video,
+.st-campus-presenter[data-campus-shot="walking"] .st-campus-host video {object-fit:contain;object-position:center}
+.st-campus-kinetic strong{color:#bdf7cb;font-size:1.09em;font-weight:850;display:inline;transition:font-size .16s ease}
+.st-campus-kinetic:active strong{font-size:1.22em}
+.studio.gd-studio-starter .st-story .st-campus-kinetic strong{color:#bdf7cb!important;-webkit-text-fill-color:#bdf7cb!important}
+@media(prefers-reduced-motion:reduce){.st-campus-kinetic strong{transition:none}}
+/* Studio's portrait-wide override must not crop seated or moving performances. */
+.studio.gd-studio-starter .st-campus-presenter:is([data-campus-shot="seated"],[data-campus-shot="walking"]) .st-campus-host{aspect-ratio:4/3}
+.studio.gd-studio-starter .st-campus-presenter:is([data-campus-shot="seated"],[data-campus-shot="walking"]) .st-campus-host video{object-fit:contain;object-position:center}

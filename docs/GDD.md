@@ -7,6 +7,10 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## 29 December 2026 — Campus narration and presentation (v5.5)
+
+Founder-approved lesson-only revision: the English recording manifest covers all 862 authored Watch beats across 70 lessons. Illustrated lessons use subject-specific standing, seated and walking Campus mentor cutaways with spoken keyword emphasis positioned independently of the diagrams. All 32 recorded masterclass films, existing lesson checks, progress, guest paths, wallet and credential behavior remain intact. This is not a set of 70 individually rendered films. Physical Android and cross-device real account verification remain separate.
+
 ## 29 December 2026 — Sunset-first slideshow (v5.4)
 
 Founder-approved revision: remove Campus entrance close-up and wide terrain from the rotation, with actual sunset first on both aspect ratios. Twelve unique actual city scenes verified in compiled 390 × 844 and 1280 × 800 browsers. Initial CSS paint and orientation-specific preloads match the same sunset scene. Nine remaining original populated venues, daylight moon and night aurora are preserved. The other images stay as historical assets; no gameplay, progression or account change. Current phone and desktop title captures refresh the demo, guide and README. Five guest first-lesson entry routes (demo, guide, Discover, title and public watch-to-play) also passed locally: actual Internet mission, exactly $40 play-money credit, CV receipt and persistence after reload. Physical Android and actual signed-in credential delivery still require verification.

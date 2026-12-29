@@ -3,7 +3,7 @@ import type { SkillId } from './logic.ts'
 
 // Each decision points back to its teaching beat, in original paragraph order.
 // Scene captions, worked example, deeper case and short local-language takeaways.
-export type Scene = 'school'|'calendar'|'desk'|'energy'|'timer'|'signal'|'podium'|'wire'|'scale'|'bars'|'chat'|'chain'|'venn'|'matrix'|'line'|'pie'|'candle'|'steps'|'shield'
+export type Scene = 'school'|'calendar'|'desk'|'energy'|'timer'|'signal'|'podium'|'wire'|'scale'|'bars'|'chat'|'chain'|'venn'|'matrix'|'line'|'pie'|'candle'|'steps'|'shield'|'network'
 type Notes = [number[], 'BUILD'|'EARN'|'OWN', Scene, string, string, string, string, string]
 export const notes: Record<Exclude<SkillId,'w1Boss'|'marketing'>, Notes> = {
  corporateRecords:[[3,13,14,16,24],'EARN','desk','Registry|Statements|Evidence','In the fictional file: profit is 15 but cash is 2. Read the receivable increase, actual cash flows and payment dates.','Do not accuse or commit money without support. Compare dated filings and seek authorised evidence about collection, loan terms, related parties and audit qualifications.','',''],

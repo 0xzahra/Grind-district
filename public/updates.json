@@ -1878,6 +1878,13 @@
       "body": "See the sun and moon by day and at dusk, and stars, the Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky.",
       "push": true,
       "email": true
+    },
+    {
+      "id": "u1229-campus-mentor-scenes",
+      "title": "More Campus narration and varied mentor scenes",
+      "body": "Watch lessons now have a complete recorded English narration inventory, with new seated and walking mentor cutaways in illustrated lessons and emphasized spoken keywords. The 32 existing masterclass films and all lesson checks and progress are preserved.",
+      "push": false,
+      "email": false
     }
   ]
 }

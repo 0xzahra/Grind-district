@@ -1,5 +1,11 @@
 # Changelog
 
+## Campus narration and mentor presentation — 2026-12-29
+
+- Complete English narration inventory for Watch teaching beats; add seated and walking mentor cutaways and timed keyword emphasis to illustrated lessons.
+- Preserve original 32 masterclass films, quizzes, progression and all city, wallet and credential behavior.
+- Add narration inventory and phone/desktop presenter regression tests.
+
 ## Opening slideshow — 2026-12-29
 
 - Retain the original ten scenes and add four real game terrain, daytime moon, sunset and aurora captures.
