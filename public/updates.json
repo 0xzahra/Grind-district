@@ -1844,6 +1844,13 @@
       "go": "panel:profile",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1229-campus-mentor-scenes",
+      "title": "Campus mentor scenes and animated keywords",
+      "body": "Watch the mentor teach at subject-specific desks, sit in the workshop and walk through the Campus arcade. Key words are emphasized without covering the lesson illustration.",
+      "push": false,
+      "email": false
     }
   ]
 }

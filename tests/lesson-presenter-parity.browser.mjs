@@ -12,11 +12,13 @@ try {
    const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<600,hasTouch:w<600,serviceWorkers:'block',reducedMotion:'reduce'})
    await ctx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===origin&&r.request().method()==='GET'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
    const p=await ctx.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message))
-   for(const lesson of ['chainTraits','tradeFoundations','aiReview','corporateRecords','listening']){
+   for(const lesson of ['chainBlocks','chainTraits','tradeFoundations','aiReview','corporateRecords','listening']){
     await p.goto(origin+'/watch.html?lesson='+lesson+'&lessonOpening=0',{waitUntil:'domcontentloaded'})
     const cap=p.locator('.st-campus-kinetic');await cap.waitFor()
-    const info=await p.evaluate(()=>{const q=s=>document.querySelector(s);const box=s=>{const r=q(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}};return {actor:box('.st-campus-host'),cap:box('.st-campus-kinetic'),art:box('.st-campus-presenter .st-art'),text:q('.st-campus-kinetic').textContent,transcript:q('.st-copy p').textContent,ink:getComputedStyle(q('.st-campus-kinetic span')).color,scroll:document.documentElement.scrollWidth}})
-    assert.equal(info.ink,'rgb(255, 249, 236)');assert(info.text.length>0&&info.transcript.includes(info.text))
+    const info=await p.evaluate(()=>{const q=s=>document.querySelector(s);const box=s=>{const r=q(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}};return {shot:q('.st-campus-presenter').dataset.campusShot,poster:q('.st-campus-host video').getAttribute('poster'),fit:getComputedStyle(q('.st-campus-host video')).objectFit,actor:box('.st-campus-host'),cap:box('.st-campus-kinetic'),art:box('.st-campus-presenter .st-art'),text:q('.st-campus-kinetic').textContent,transcript:q('.st-copy p').textContent,ink:getComputedStyle(q('.st-campus-kinetic span')).color,scroll:document.documentElement.scrollWidth}})
+    assert.equal(info.ink,'rgb(255, 249, 236)');
+    const expected=lesson==='chainBlocks'?'walking':['chainTraits','tradeFoundations'].includes(lesson)?'standing':'seated'
+    assert.equal(info.shot,expected);if(expected!=='standing')assert.equal(info.fit,'contain');if(expected==='seated')assert.match(info.poster,/mentor-seated\.webp$/);if(expected==='walking')assert.match(info.poster,/mentor-walk\.webp$/); assert(info.text.length>0&&info.transcript.includes(info.text))
     assert(info.actor.bottom<=info.cap.top+1&&info.cap.bottom<=info.art.top+1,'Caption must never overlap mentor or diagram')
     assert(info.scroll===w&&info.cap.left>=0&&info.cap.right<=w+1,'No horizontal clipping')
     console.log('PASS',w,lesson,info.text)

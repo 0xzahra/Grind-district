@@ -25,3 +25,17 @@
 .studio.gd-studio-starter .st-story .st-campus-kinetic,
 .studio.gd-studio-starter .st-story .st-campus-kinetic span{color:#fff9ec!important;-webkit-text-fill-color:#fff9ec!important}
 .studio.gd-studio-starter .st-campus-presenter .st-campus-host{aspect-ratio:4/3}
+
+/* New on-location mentor shots are recorded at the complete 4:3 frame. Never
+   enlarge or crop the original illustration to fit the actor's movement. */
+.st-campus-presenter[data-campus-shot="seated"] .st-campus-host,
+.st-campus-presenter[data-campus-shot="walking"] .st-campus-host {aspect-ratio:4/3}
+.st-campus-presenter[data-campus-shot="seated"] .st-campus-host video,
+.st-campus-presenter[data-campus-shot="walking"] .st-campus-host video {object-fit:contain;object-position:center}
+.st-campus-kinetic strong{color:#bdf7cb;font-size:1.09em;font-weight:850;display:inline;transition:font-size .16s ease}
+.st-campus-kinetic:active strong{font-size:1.22em}
+.studio.gd-studio-starter .st-story .st-campus-kinetic strong{color:#bdf7cb!important;-webkit-text-fill-color:#bdf7cb!important}
+@media(prefers-reduced-motion:reduce){.st-campus-kinetic strong{transition:none}}
+/* Studio's portrait-wide override must not crop seated or moving performances. */
+.studio.gd-studio-starter .st-campus-presenter:is([data-campus-shot="seated"],[data-campus-shot="walking"]) .st-campus-host{aspect-ratio:4/3}
+.studio.gd-studio-starter .st-campus-presenter:is([data-campus-shot="seated"],[data-campus-shot="walking"]) .st-campus-host video{object-fit:contain;object-position:center}

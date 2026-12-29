@@ -7,9 +7,12 @@ import {upgradeToHuman} from '../../src/humans.ts'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {pbrSet} from '../../src/pbrTex.ts'
 import {ZAHRA_CAST} from '../../src/livePortraits.ts'
+import {createSeating} from '../../src/seating.ts'
 if(ZAHRA_CAST.m!=='zahra-mentor-official')throw Error('Render in studio-redesign Preview mode.')
 const hd=new URLSearchParams(location.search).get('hd')==='1'
-const width=hd?1080:768,height=hd?1080:344
+const shot=new URLSearchParams(location.search).get('shot')??'host'
+const editorial=shot==='seated'||shot==='walking'
+const width=hd?1080:768,height=hd?1080:editorial?576:344
 // Native 1080 square plate; avoid costly 4x default-buffer sampling in software rendering.
 const r=new T.WebGLRenderer({antialias:!hd,preserveDrawingBuffer:true})
 r.setSize(width,height);r.setPixelRatio(1);document.body.append(r.domElement)
@@ -153,12 +156,25 @@ if(hd){
    for(const [o,g] of a){o.removeFromParent();o.geometry.dispose();g.dispose()}
  }
 }
-const avatar=createShrimp();avatar.object.position.set(-.28,.075,0);avatar.object.rotation.y=Math.PI+.14;s.add(avatar.object)
+if(shot==='seated'){
+ // An actual chair beneath the posed mentor, facing the camera.
+ block(-.42,.46,-.12,.64,.10,.60,emerald)
+ block(-.42,.79,-.43,.63,.62,.095,emerald)
+ for(const x of [-.66,-.18])for(const z of [-.34,.1])block(x,.23,z,.055,.46,.055,brass)
+}
+const avatar=createShrimp();avatar.object.position.set(shot==='seated'?-.42:-.28,.075,0);avatar.object.rotation.y=Math.PI+.14;s.add(avatar.object)
 Math.random=(()=>{let seed=843;return()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)})()
 await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('Official NPC did not load')),25000);upgradeToHuman(avatar,ZAHRA_CAST.m,{height:ZAHRA_CAST.h,extras:ZAHRA_CAST.extras,appearanceReady:()=>{clearTimeout(timer);resolve()}})})
 if(locationSet!=='released')avatar.object.traverse(o=>{if(o.isMesh)o.castShadow=true})
-avatar.object.userData.chat=true
-for(let k=0;k<8;k++)avatar.step(1/24,false,0)
-globalThis.filmAdvance=(t,mouth)=>{if(hd){avatar.object.userData.speechExpected=true;avatar.object.userData.speechActive=mouth>.045;avatar.object.userData.speechMouth=()=>mouth||0;}avatar.step(1/24,false,0);}
-globalThis.filmFrame=(t,mouth)=>{filmAdvance(t,mouth);cam.position.set(.48+.14*Math.sin(t*.28),1.41+.025*Math.sin(t*.32),(hd?1.98:2.04)+.10*Math.cos(t*.27));cam.lookAt(hd?-.23:(locationSet==='released'?-.12:.0),hd?1.24:1.28,-.04);if(hd&&Math.round(t*24)%3===0)r.shadowMap.needsUpdate=true;r.render(s,cam);return r.domElement.toDataURL('image/jpeg',hd?.96:.91).split(',')[1]}
+avatar.object.userData.chat=!editorial
+const seating=shot==='seated'?createSeating():null
+if(seating)seating.sit({x:-.42,z:0,yaw:0,y:.45},avatar.object)
+for(let k=0;k<(editorial?30:8);k++){avatar.step(1/24,false,0);seating?.apply(avatar.object,1/24)}
+globalThis.filmAdvance=(t,mouth)=>{if(hd||editorial){avatar.object.userData.speechExpected=true;avatar.object.userData.speechActive=!editorial&&mouth>.045;avatar.object.userData.speechMouth=()=>mouth||0;}
+ if(shot==='walking'){const phase=Math.min(1,t/4.5),dx=.62,dz=.18;avatar.object.position.set(-1.43+phase*4.5*dx,.075,.02+phase*4.5*dz);avatar.object.rotation.y=Math.atan2(dx,dz)+Math.PI;avatar.step(1/24,true,Math.hypot(dx,dz))}else {avatar.step(1/24,false,0);seating?.apply(avatar.object,1/24)}
+}
+globalThis.filmFrame=(t,mouth)=>{filmAdvance(t,mouth);cam.position.set(.48+.14*Math.sin(t*.28),1.41+.025*Math.sin(t*.32),(hd?1.98:2.04)+.10*Math.cos(t*.27));cam.lookAt(hd?-.23:(locationSet==='released'?-.12:.0),hd?1.24:1.28,-.04);
+ if(shot==='seated'){cam.position.set(.90+.12*Math.sin(t*.5),1.20,3.06+.06*Math.cos(t*.42));cam.lookAt(-.38,1.01,-.03)}
+ if(shot==='walking'){const x=avatar.object.position.x,z=avatar.object.position.z;cam.position.set(x+.88,1.43,z+3.90);cam.lookAt(x,.91,z)}
+ if(hd&&Math.round(t*24)%3===0)r.shadowMap.needsUpdate=true;r.render(s,cam);return r.domElement.toDataURL('image/jpeg',hd?.96:.91).split(',')[1]}
 globalThis.filmReady=true
