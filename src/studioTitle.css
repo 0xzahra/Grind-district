@@ -1,6 +1,6 @@
 /* Step 1. Stage a title screen over the city, not inside a full-screen card. */
 #menu.entry-on:has(#entry.en-studio) > #menu-poster {
-  background: #365044 url('/screens/studio/hd/populated-campus-entrance-premium-p.webp') center / cover no-repeat !important;
+  background: #365044 url('/screens/studio/hd/current-dusk-p.webp') center / cover no-repeat !important;
 }
 #menu.entry-on.studio-loading > #menu-poster {
   opacity: 1 !important;
@@ -15,7 +15,7 @@
 }
 @media (min-aspect-ratio: 1/1) {
   #menu.entry-on:has(#entry.en-studio) > #menu-poster {
-    background-image: url('/screens/studio/hd/populated-campus-entrance-premium-l.webp') !important;
+    background-image: url('/screens/studio/hd/current-dusk-l.webp') !important;
   }
 }
 

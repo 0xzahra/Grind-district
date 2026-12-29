@@ -28,7 +28,7 @@ function startReplay(root) {
   const steps = [
     ['enter', [20,710,147,44], 'Enter', 'Enter the 3D learning city',
       'A free 3D learning city in your browser. Start the first lesson without an account.',
-      'The opening view over Campus, with Enter the City highlighted.'],
+      'The sunset over Campus, with Enter the City highlighted.'],
     ['path', [39,368,312,172], 'Pick a path', 'Choose your path',
       'Pick your age group in the game. This replay follows the full city. Younger players start in Junior or Teen Campus.',
       'The age picker offers Junior Campus, Teen Campus and the full city.'],
@@ -92,8 +92,8 @@ function startReplay(root) {
   }
   // For the Studio title only, measured from the two actual capture viewports.
   const studioOpen = () => wide.matches
-    ? { size: [1280,800], city: [76.8,682,162.5,54], image: '/screens/studio/editorial-opening-desktop.webp' }
-    : { size: [390,844], city: [20,716,162.5,52], image: '/screens/studio/editorial-opening-phone.webp' }
+    ? { size: [1280,800], city: [76.8,682,162.5,54], image: '/screens/studio/sunset-opening-desktop.webp' }
+    : { size: [390,844], city: [20,716,162.5,52], image: '/screens/studio/sunset-opening-phone.webp' }
   const currentOpening = n => studio && steps[n][0] === 'enter'
   // These screens were captured at the same sizes as the Studio opening. Keep the
   // original replay intact on production; only Studio builds choose this set.

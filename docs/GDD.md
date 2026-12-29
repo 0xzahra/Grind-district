@@ -7,7 +7,11 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
-## 29 December 2026 — Opening slideshow (v5.3)
+## 29 December 2026 — Sunset-first slideshow (v5.4)
+
+Founder-approved revision: remove Campus entrance close-up and wide terrain from the rotation, with actual sunset first on both aspect ratios. Twelve unique actual city scenes verified in compiled 390 × 844 and 1280 × 800 browsers. Initial CSS paint and orientation-specific preloads match the same sunset scene. Nine remaining original populated venues, daylight moon and night aurora are preserved. The other images stay as historical assets; no gameplay, progression or account change. Current phone and desktop title captures refresh the demo, guide and README. Five guest first-lesson entry routes (demo, guide, Discover, title and public watch-to-play) also passed locally: actual Internet mission, exactly $40 play-money credit, CV receipt and persistence after reload. Physical Android and actual signed-in credential delivery still require verification.
+
+## 29 December 2026 — Opening slideshow (v5.3, historical)
 
 Founder-approved Studio preview `fa6fc1ac6d3b`. The opening rotates through 14 actual-game captures, preserving the original ten populated venues and adding the wider city and mountains, daytime moon, sunset, and aurora with the Milky Way. It uses independent 1920 × 1080 landscape and 1080 × 1920 portrait WebP files, sequential lazy loading and the existing pause, Data Saver and reduced-motion behavior. The 3D engine does not start until the player enters the city. Actual phone (390 × 844) and desktop (1280 × 800) browser tests confirmed all 14 scenes decode, rotate, and pause/resume; no page errors, horizontal overflow, startup WebGL or opposite-size downloads. All 28 preview assets decoded at native sizes, and the eight new files matched their exact approved Git blobs. No gameplay or account changes. Physical Android and signed-in credential delivery remain separate.
 
