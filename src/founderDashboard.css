@@ -1,0 +1,16 @@
+#founder-dashboard{background:#f8f4e8;color:#183d31;border:1px solid #b3bca9;border-radius:18px;width:min(680px,calc(100vw - 24px));max-height:88dvh;padding:0;box-shadow:0 22px 80px #001e16aa;font:inherit;overflow:auto;z-index:10000}
+#founder-dashboard::backdrop{background:#071b16b8}
+#founder-dashboard header{position:sticky;top:0;background:#f8f4e8;padding:18px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #ccd2c4;z-index:1}
+#founder-dashboard header small{letter-spacing:.1em;font-size:10px;font-weight:700}
+#founder-dashboard h2,#founder-dashboard h3{margin:6px 0;font-size:clamp(18px,4vw,24px)}
+#founder-dashboard h3{margin-top:20px;font-size:16px}
+#founder-dashboard section{padding:0 18px 18px}
+#founder-dashboard header button{background:#fffdf5;border:1px solid #9cae9f;border-radius:9px;color:#183d31;min-height:44px;padding:8px 14px;font:inherit;cursor:pointer}
+.founder-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.founder-cards>div{background:#fffdf5;border:1px solid #cdd5c4;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.founder-cards strong{font-size:clamp(15px,4vw,25px);font-variant-numeric:tabular-nums}
+.founder-cards small{font-size:12px;color:#476456}
+.founder-step{display:grid;grid-template-columns:1fr auto;gap:5px;padding:8px 0;font-size:13px}
+.founder-step progress{grid-column:1/-1;width:100%;accent-color:#008d52;height:8px}
+#founder-dashboard p{font-size:12px;line-height:1.5;color:#476456}
+@media(max-width:600px){.founder-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

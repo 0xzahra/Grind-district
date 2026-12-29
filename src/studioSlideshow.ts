@@ -6,10 +6,8 @@ const hd=(key:string,title:string)=>({
   title,
 })
 export const studioScenes = [
-  hd('populated-campus-entrance-premium','Campus and the city'),
-  hd('current-terrain','The wider city and mountains'),
-  hd('current-day-moon','Daylight and the moon'),
   hd('current-dusk','Sunset over Campus'),
+  hd('current-day-moon','Daylight and the moon'),
   hd('current-aurora','Milky Way and aurora after dark'),
   hd('populated-campus-interior','Inside Campus'),
   hd('populated-mcgrind-facade','McGrind'),

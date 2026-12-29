@@ -51,10 +51,10 @@ assert.ok(hdMoney.clips.every(c=>c.video.src.includes(packReady?'studio-mastercl
 assert.deepEqual(Object.keys(studioMasterclassInventory).sort(),Object.keys(studioFilmInventory).sort())
 console.log('PASS verified Masterclass and preserved original HD assets, Data Saver policy and consistent offline edition:',Object.keys(studioHDFilmInventory).length)
 
-// Preserve the ten approved populated subjects and add four new real city captures.
+// Keep the nine approved populated subjects and three sky captures; sunset first.
 const {studioScenes}=await import('../src/studioSlideshow.ts')
 const originalKeys=['populated-campus-entrance-premium','populated-campus-interior','populated-mcgrind-facade','populated-chain-gallery','populated-meme-gallery','populated-park-rides','populated-park-zoo','populated-beach','populated-metro-station','metro-cabin-resting']
-const openingKeys=[originalKeys[0], 'current-terrain','current-day-moon','current-dusk','current-aurora', ...originalKeys.slice(1)]
+const openingKeys=['current-dusk','current-day-moon','current-aurora', ...originalKeys.slice(1)]
 const previousKeys=['furnished-campus-entrance-premium','furnished-campus-interior','clear-mcgrind-facade','clear-chain-gallery','clear-meme-gallery','park-rides','park-zoo','beach','metro-station','metro-cabin-resting']
 assert.equal(studioScenes.length,openingKeys.length)
 for(const [i,scene] of studioScenes.entries())for(const [source,orientation] of [[scene.src,'l'],[scene.portrait,'p']] as const){
@@ -74,4 +74,4 @@ for(const src of [studioScenes[0]!.src,studioScenes[0]!.portrait]){
  assert.ok(titleCss.includes(src))
  assert.ok(viteConfig.includes(src))
 }
-console.log('PASS 14-view opening order, all 28 WebP files, original 10 subjects preserved, orientation-specific first paint and preloads in sync.')
+console.log('PASS 12-view opening order, all 24 WebP files, nine other original subjects preserved, orientation-specific first paint and preloads in sync.')

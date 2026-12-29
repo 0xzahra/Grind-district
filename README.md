@@ -19,6 +19,32 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 </div>
 
+## Opening slideshow refresh
+
+The opening rotates through 12 actual-game captures: sunset first with the sun visible, daylight moon, Milky Way and aurora, followed by nine populated venues. The former Campus entrance close-up and wide terrain views remain historical assets, not part of the current rotation. It uses independent 1920 × 1080 landscape and 1080 × 1920 portrait WebP files, sequential lazy loading and the existing pause, Data Saver and reduced-motion behavior. The 3D engine does not start until the player enters the city.
+
+| Desktop opening scenery | Mobile opening scenery |
+| --- | --- |
+| ![Actual sunset-first desktop opening](public/screens/studio/sunset-opening-desktop.webp) | ![Actual sunset-first portrait opening](public/screens/studio/sunset-opening-phone.webp) |
+
+## Celestial sky update
+
+The outdoor sky now follows the city’s day, dusk and night settings: sun and visible moon by day and dusk, stars, Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky. This procedural visual layer adds no dynamic lights and preserves gameplay, ownership and lessons.
+
+| PC night sky | Mobile night sky |
+| --- | --- |
+| ![Actual desktop gameplay night sky](public/screens/studio/city-celestial-pc.webp) | ![Actual mobile gameplay night sky](public/screens/studio/city-celestial-mobile.webp) |
+
+## Latest city terrain and transport update
+
+The expanded city surroundings contain up to 224 scenic structures on high graphics and 201 on low graphics in the verified browser scenes. Residential, commercial, civic and service blocks, parks, crossing markings and street fixtures extend the view without adding dynamic lights. Open City overview and choose Surroundings; Whole city returns to the central view. These are scenic structures, not new enterable or player-owned homes. Raceway adds responsive steering, handbrake and practice recovery; recovery does not qualify for records or rewards. Metro and street traffic use smoother, bounded speeds. Both hoodie rigs and local NPC/furniture collision handling were refined. The original course, economy, EAS and ownership rules are unchanged.
+
+Natural soil and grass now form one continuous terrain, with irregular local road branches, natural lawns and a distant mountain range beyond the existing city. The surrounding land remains scenic; playable terrain, shoreline, player homes, training, and ownership rules are unchanged. Wide camera depth precision was corrected to prevent striped paving at long range.
+
+| PC mountain surroundings | Mobile natural soil |
+| --- | --- |
+| ![Actual desktop city surroundings](public/screens/studio/city-mountains-pc.webp) | ![Actual mobile city surroundings](public/screens/studio/city-natural-soil-mobile.webp) |
+
 ## 🎮 Explore the game
 
 | **Campus** | **Playground & Chart Lab** |
@@ -30,6 +56,16 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 No wallet, sign-in or download is needed to start the first guest lesson. Practice credits cannot be withdrawn. This is a game for learning, not a promise of profit.
 
 ## 🖥️ Real game screenshots
+
+| Three-level Art Gallery | Sky House rooftop infinity pool |
+| --- | --- |
+| ![Actual engine render of glazed waterfront Art Gallery with visible collection displays](public/screens/studio/art-gallery-waterfront.webp) | ![Actual engine render of the Sky House rooftop, infinity pool and glass elevator](public/screens/studio/sky-house-rooftop.webp) |
+
+Chain and Meme Gallery contain physical pageable CoinGecko exhibits. The NFT Art Gallery keeps its original 18 curated works and adds an indexed collection directory with representative imagery where available. Real collection names and artwork are not evidence that a community is active or safe. The Sky House is an in-game property; Notes is now accessible in Campus. Find the NFT Art Gallery by opening the in-game map and searching **NFT** for direct free entry; the same map offers Players & home invites. Graduation remains in Campus. The glass entrances now physically open as you approach; high graphics uses restrained bloom and the Meme Gallery floor aligns with player movement.
+
+| NFT discovery in the actual PC map | Meme Gallery automatic glass entry (actual renderer) |
+| --- | --- |
+| ![NFT search returns a direct museum entry](public/screens/studio/nft-map-search.webp) | ![Automatic glass entrance rendered on High](public/screens/studio/meme-sliding-door.webp) |
 
 | Populated Campus arrival (landscape) | McGrind restaurant (landscape) |
 | --- | --- |
@@ -49,11 +85,11 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 
 <div align="center">
 <img width="29%" src="public/screens/studio/clear-walk-phone.webp" alt="Mobile gameplay" />
-<img width="29%" src="public/campus/films/hd-mentor-intro.webp" alt="Updated opening lesson mentor frame" />
+<img width="29%" src="public/campus/films/masterclass-mentor-intro.webp" alt="Updated opening lesson mentor frame" />
 <img width="29%" src="public/screens/studio/replay-cv-phone.webp" alt="Sample player CV" />
 </div>
 
-<p align="center"><sub>Actual game captures. City and CV examples from the December Studio release; the centre image is the refreshed opening lesson mentor still from 25 December. CV uses sample progress.</sub></p>
+<p align="center"><sub>Actual game captures. City and CV examples from the December Studio release; the centre image is the refreshed 28 December masterclass opening still. CV uses sample progress.</sub></p>
 
 ## 🛠️ Tech stack
 
@@ -109,7 +145,15 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 
 ## 📌 Current release · 28 December 2026
 
-**28 December overnight fixes:** Founder-approved release [bb4fc19b90e4](https://github.com/0xzahra/Grind-district/commit/bb4fc19b90e4e690a83ef5803fb2f06e4853eaa2). A successful 3D city reveal now resumes on same-tab reload for the same player slot; new visits, account changes and explicit lesson URLs retain their existing entry flow. Four existing civic routines use real venue thresholds, and nearby static geometry is respected. The Metro cabin now reveals the actual passing city through its side windows; beach seating and residents improve the original views. Four updated Full-HD landscape/portrait captures retain the ten opening scenes. The privacy page uses a responsive design with unchanged legal wording; captions are positioned above the scrubber, and the next-day Scam Inbox follow-up is explicit. The local-only cohort planner validates aggregate attendance, learning and practice counts and exports CSV; it is not a signed-in cohort administration system, payment flow or live registration. Local exact build and 242 certificate checks passed. Actual WebGL guest entry and reload passed at 1280×800 and 390×844 without page errors; five live guest mission routes, $40 earned receipt and CV entry were previously verified, including one-time stipend persistence. The complete private masterclass review video has not replaced the live lesson. Both production domains were verified on 28 December at release bb4fc19b90e4: 12 public routes per domain returned HTTP 200 (including the legacy privacy redirect), the 20 opening stills and seven brand-kit files matched the approved Studio preview byte-for-byte, and the existing game link image was retained. The public aggregate snapshot was 2,982 all-time visitors, 119 registered players, 56 learners, 115 lesson passes, 48 certificates and 0 active today. These are live aggregate counters, not a unique-user cohort or proof of signed-in journeys. Physical Android, signed-in device sync, push delivery, actual credential issuance and broader NPC/interior continuity remain pending.
+**Studio city and controls:** Cream stone skyline and softly graduated white interior lighting, smaller circular joystick shortcuts, expanded Menu with Metas, compact Profile Settings gear, and slow-city recovery that keeps the original pending load alive. The new [Career Reality Lab](https://www.grinddistrict.app/?practice=careerReality) offers four fictional cases and twelve decisions (promoter incentives, venture funding, perpetual risk, fintech runway). Existing learning progress, credentials, and play-money economy are unchanged.
+
+| Actual 390×844 guest controls | Actual expanded mobile Menu |
+| --- | --- |
+| ![Four circular joystick keys in the 3D city](docs/readme/phone-round-controls.webp) | ![Expanded menu with Metas](docs/readme/phone-expanded-menu.webp) |
+
+**Mentor masterclass release (lesson-only):** 32 standalone English films are refreshed with original mentor voice, animated keyword captions, clean illustrations and varied scenery. Film options offers 720p HD, Data Saver, optional full spoken captions below the frame, and the preserved original film. This film-only release preserved the city, economy, account rules and certificate gates. The subsequent city changes are documented above.
+
+**28 December overnight fixes:** Founder-approved release [bb4fc19b90e4](https://github.com/0xzahra/Grind-district/commit/bb4fc19b90e4e690a83ef5803fb2f06e4853eaa2). A successful 3D city reveal now resumes on same-tab reload for the same player slot; new visits, account changes and explicit lesson URLs retain their existing entry flow. Four existing civic routines use real venue thresholds, and nearby static geometry is respected. The Metro cabin now reveals the actual passing city through its side windows; beach seating and residents improve the original views. Four updated Full-HD landscape/portrait captures retain the ten opening scenes. The privacy page uses a responsive design with unchanged legal wording; captions are positioned above the scrubber, and the next-day Scam Inbox follow-up is explicit. The local-only cohort planner validates aggregate attendance, learning and practice counts and exports CSV; it is not a signed-in cohort administration system, payment flow or live registration. Local exact build and 242 certificate checks passed. Actual WebGL guest entry and reload passed at 1280×800 and 390×844 without page errors; five live guest mission routes, $40 earned receipt and CV entry were previously verified, including one-time stipend persistence. The complete private review cut is historical; the separate 32-film production lesson upgrade is documented below. Both production domains were verified on 28 December at release bb4fc19b90e4: 12 public routes per domain returned HTTP 200 (including the legacy privacy redirect), the 20 opening stills and seven brand-kit files matched the approved Studio preview byte-for-byte, and the existing game link image was retained. The public aggregate snapshot was 2,982 all-time visitors, 119 registered players, 56 learners, 115 lesson passes, 48 certificates and 0 active today. These are live aggregate counters, not a unique-user cohort or proof of signed-in journeys. Physical Android, signed-in device sync, push delivery, actual credential issuance and broader NPC/interior continuity remain pending.
 
 | Updated Metro cabin | Updated beach |
 | --- | --- |
@@ -117,7 +161,7 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 
 [Metro portrait](public/screens/studio/hd/metro-cabin-resting-p.webp) · [Beach portrait](public/screens/studio/hd/populated-beach-p.webp)
 
-The preceding approved night release was [d0e403af8d1b](https://github.com/0xzahra/Grind-district/commit/d0e403af8d1b48f743d83dc3d345187ca31499b6), verified live on 27 December. The [current live manifest](https://www.grinddistrict.app/release.json) reports the overnight release above. The preceding approved Studio release [3b02909d50d0](https://github.com/0xzahra/Grind-district/commit/3b02909d50d0eb36f0abacfd766591e4d7ec318e) restored the original ten opening views in portrait and landscape: nine populated Full-HD recaptures and the retained Metro cabin. Public glass reveals interior lighting and furnishing while homes preserve privacy. The release includes grouped Profile, return navigation, climate contrast, owned wardrobe filtering, six earned financial independence milestones, clearer Internet mission routes and receipts, conference foyer and directional guidance, and targeted defensive quality changes. The exact Studio build passed the full build, 242 certificate checks and local phone/desktop slideshow rotation; all twenty production slideshow image files matched the reviewed originals byte-for-byte. Follow-up recovery removes the blanket Data Saver/reduced-motion freeze and adds a pause/resume control. Live desktop browser visibly advanced through successive scenes and entered the city as an adult guest, then opened the playable Internet mission. Both production domains report the same release.
+The preceding approved night release was [d0e403af8d1b](https://github.com/0xzahra/Grind-district/commit/d0e403af8d1b48f743d83dc3d345187ca31499b6), verified live on 27 December. The [current live manifest](https://www.grinddistrict.app/release.json) identifies the running release. The preceding approved Studio release [3b02909d50d0](https://github.com/0xzahra/Grind-district/commit/3b02909d50d0eb36f0abacfd766591e4d7ec318e) restored the original ten opening views in portrait and landscape: nine populated Full-HD recaptures and the retained Metro cabin. Public glass reveals interior lighting and furnishing while homes preserve privacy. The release includes grouped Profile, return navigation, climate contrast, owned wardrobe filtering, six earned financial independence milestones, clearer Internet mission routes and receipts, conference foyer and directional guidance, and targeted defensive quality changes. The exact Studio build passed the full build, 242 certificate checks and local phone/desktop slideshow rotation; all twenty production slideshow image files matched the reviewed originals byte-for-byte. Follow-up recovery removes the blanket Data Saver/reduced-motion freeze and adds a pause/resume control. Live desktop browser visibly advanced through successive scenes and entered the city as an adult guest, then opened the playable Internet mission. Both production domains report the same release.
 
 **White-lit night city:** The founder-approved night release adds 14 collision-screened verge streetlamps (44 total), with bright white light pools, more legible civic/commercial windows and a lit McGrind terrace. Public glazing remains transparent; private residential windows stay opaque. The fixed active point-light budget is unchanged; light performance still uses one pooled point light. Daytime and separately loaded indoor reflection/bloom settings are preserved. Settings → GN time → GN night. The full exact Studio build, 242 certificate checks and verge/room lighting regressions passed. The new screenshots use the actual Studio world renderer, not generated concept art or a physical-device benchmark.
 

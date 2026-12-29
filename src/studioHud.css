@@ -109,6 +109,9 @@ html[data-ui='light'] body.studio-hud-mounted .studio-first-step button:focus-vi
     background: var(--studio-dock-face);
     box-shadow: var(--studio-dock-shadow);
   }
+  #studio-hud-dock.has-founder { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #studio-hud-dock.has-founder button { font-size: clamp(9px,2.8vw,12px); gap: 2px; padding: 3px!important; }
+  @media (max-width: 385px) { #studio-hud-dock.has-founder button svg { display:none; } }
   :is(#studio-hud-top,#studio-hud-dock) button, #hud #city-quick-dock #rail-toggle {
     position: relative;
     min-height: 44px;

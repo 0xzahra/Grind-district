@@ -11,10 +11,14 @@ import { collectFunnel, funnelAllowed } from './_funnel.js'
 
 // Accepts batched client events and inserts them with the service role. 202 no-op until env vars exist.
 const NAMES = new Set<string>(STATS_EVENT_NAMES)
-type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: { events?: Array<Record<string, unknown>>; consent?: unknown } }
+type Req = { headers?: Record<string, string | string[] | undefined>; method?: string; query?: Record<string, string | string[] | undefined>; body?: { events?: Array<Record<string, unknown>>; consent?: unknown } }
 type Res = { status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
+  if (req.query?.op === 'founder-access' || req.query?.op === 'founder-summary') {
+    const { founderHandler } = await import('./_founder.js')
+    return founderHandler(req.query.op, req, res)
+  }
   // The tokenized stock list for the Stockholders' Club (/api/stocks rewrites here; see _stocks.ts).
   if (req.query?.op === 'stocks') return stocksHandler(req, res)
   // Live market and crypto news for the TVs in the game (see _news.ts).

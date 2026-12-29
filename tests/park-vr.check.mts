@@ -24,3 +24,6 @@ assert.equal(streetHeight(p.x,p.z+p.d/2+2),f.approach+.005)
 assert.equal(vrGroundHeight(p.x+p.w/2+1,p.z),null)
 assert.equal(streetHeight(0,8),.04)
 console.log('Grind Immersion grounding: floor, plinth, approach and outside support agree with meshes')
+
+// Check actual animated animal bounds against species-specific shelter roof heights.
+await import("./zoo-clearance.check.mts")

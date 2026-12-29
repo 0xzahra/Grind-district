@@ -94,18 +94,20 @@ export function wheelLattice(r:number,n:number) {
   for(let j=0;j<n;j++){const a=j*2*Math.PI/n;s.rod(bronze,p(-1.2,a,r-.35),p(1.2,a,r-.35),.055)}
   return s.finish('Twin trussed rims')
 }
+// Roof centres are measured against the actual species mesh, not generic human height.
+export const HABITAT_SHELTERS = [{x:-272,z:124.3,w:4.6,d:2.8,roofY:6.55}, {x:-248,z:106.5,w:4.5,d:3.0,roofY:4.65}] as const
 export function habitatFurnishings() {
   const s=new Sculpture()
-  const pavilion=(x:number,z:number,w:number,d:number)=>{
+  const pavilion=(x:number,z:number,w:number,d:number,roofY:number)=>{
     for(const sx of [-1,1])for(const sz of [-1,1]){
       const X=x+sx*(w/2-.24),Z=z+sz*(d/2-.24)
-      s.box(stone,[X,.26,Z],[.55,.52,.55]);s.rod(emerald,[X,.44,Z],[X,3.0,Z],.135,.10)
+      s.box(stone,[X,.26,Z],[.55,.52,.55]);s.rod(emerald,[X,.44,Z],[X,roofY-.01,Z],.135,.10)
     }
-    s.box(emerald,[x,3.01,z],[w+.42,.21,d+.55]);s.box(brass,[x,3.14,z],[w+.49,.08,d+.59])
-    for(let j=0;j<9;j++)s.box(ivory,[x+(j/8-.5)*w,3.23,z],[w*.079,.13,d+.54])
+    s.box(emerald,[x,roofY,z],[w+.42,.21,d+.55]);s.box(brass,[x,roofY+.13,z],[w+.49,.08,d+.59])
+    for(let j=0;j<9;j++)s.box(ivory,[x+(j/8-.5)*w,roofY+.22,z],[w*.079,.13,d+.54])
   }
   // Shaded overlooks on the enclosure side, clear of the central safari track.
-  pavilion(-272,124.3,4.6,2.8);pavilion(-248,106.5,4.5,3.0)
+  for(const {x,z,w,d,roofY} of HABITAT_SHELTERS) pavilion(x,z,w,d,roofY)
   // Broken rock outcrops and reed/grass margins; every permanent detail shares this one draw.
   let seed=17;const rand=()=>((seed=seed*16807%2147483647)/2147483647)
   for(const [x,z,sx,sz,count,wet] of ([[-295,109,5,4,32,0],[-269,120,4,3,25,0],[-231,117.6,7.3,5.8,40,1],[-237,141.5,9.9,6.4,45,1],[-287,145,5.8,2.3,27,0],[-202.5,196,3.6,4.2,20,1],[-185,186,2.9,2.9,18,1],[-167.5,200,2.5,2.4,17,0]] as const)){
