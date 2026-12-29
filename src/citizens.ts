@@ -19,6 +19,8 @@ export type CitizenSpec = {
   stay?: boolean
   /** A real nearby venue threshold, rather than an arbitrary street point. */
   entrance?: { x: number; z: number; title: string }
+  /** Fictional resident visit windows in the in-game clock; not venue access rules. */
+  visitHours?: ReadonlyArray<readonly [number, number]>
 }
 
 export type CitizenSim = {
@@ -39,6 +41,9 @@ export type CitizenSim = {
   travelSpeed?: number
   /** Gone into a building for this many seconds (hidden; only while the player is not close). -1: going in. */
   inside?: number
+  /** True once a clock-controlled local venue window has started. */
+  visitWindow?: boolean
+  visitDue?: boolean
 }
 
 /** A round body people walk around: the player, the robot. */
@@ -106,17 +111,39 @@ export const CITIZENS: CitizenSpec[] = [
 
 for (const c of CITIZENS) for (const pt of c.points) { const r = Math.hypot(pt.x, pt.z); if (r < 3.2 && r > 1e-3) { pt.x *= 3.2 / r; pt.z *= 3.2 / r } }
 
-/** Give a handful of existing street residents genuine destinations at the venues
- * their original local routes already approach. Never add a new NPC or enter a blocked shell. */
+/** Time windows govern the resident's intent, never the player's access to a venue. */
+const CIVIC_WINDOWS: Record<string, ReadonlyArray<readonly [number,number]>> = {
+  learn: [[7,12],[13,17]], trade: [[8,16]], 'meme-gallery': [[12,21]],
+  conference: [[9,17]], gym: [[6,9],[17,21]], mcgrind: [[7,10],[12,14],[17,22]],
+  market: [[8,18]], grocer: [[8,20]], bakery: [[6,12],[16,19]], laundromat: [[8,17]],
+  net: [[8,19]], builders: [[9,17]],
+}
+/** No new paths through blocked buildings, furniture or a private/player home. */
+function clearApproach(a: {x:number;z:number}, b: {x:number;z:number}, obstacles: readonly Obstacle[]): boolean {
+  const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.5))
+  const nearby=obstacles.filter(o=>{
+    const hx=(o.kind==='circle'?o.r:o.hx)+.45, hz=(o.kind==='circle'?o.r:o.hz)+.45
+    return o.x+hx>=Math.min(a.x,b.x)&&o.x-hx<=Math.max(a.x,b.x)&&o.z+hz>=Math.min(a.z,b.z)&&o.z-hz<=Math.max(a.z,b.z)
+  })
+  for(let i=1;i<=n;i++){const t=i/n;if(blocked(nearby,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,.45))return false}
+  return true
+}
 export function civicCitizenSpec(spec: CitizenSpec, index: number, obstacles: readonly Obstacle[], venues: readonly { id: string; x: number; z: number; title: string }[]): CitizenSpec {
+  if(spec.stay || spec.pause || spec.points.length<2) return spec
   const destinations: Record<number,string> = {0:'learn',1:'trade',2:'meme-gallery',5:'learn'}
-  const id=destinations[index], door=venues.find(v=>v.id===id)
-  if(!door || spec.stay || spec.pause || blocked(obstacles,door.x,door.z,.45)) return spec
+  const end=spec.points[spec.points.length-1]!
+  const candidates=venues.filter(v=>Object.hasOwn(CIVIC_WINDOWS,v.id) && Math.hypot(end.x-v.x,end.z-v.z)<=22 && clearApproach(end,v,obstacles))
+  // Prefer the original nearby civic assignment; other walkers can choose a genuine local public venue only.
+  const door=candidates.find(v=>v.id===destinations[index]) ?? candidates.filter(v=>Math.hypot(end.x-v.x,end.z-v.z)<=16).sort((a,b)=>Math.hypot(end.x-a.x,end.z-a.z)-Math.hypot(end.x-b.x,end.z-b.z))[0]
+  if(!door) return spec
   const points=spec.points.map(p=>({...p}))
-  const end=points[points.length-1]
-  if(!end || Math.hypot(end.x-door.x,end.z-door.z)>22) return spec
   points.push({x:door.x,z:door.z})
-  return {...spec,points,entrance:{x:door.x,z:door.z,title:door.title}}
+  return {...spec,points,entrance:{x:door.x,z:door.z,title:door.title},visitHours:CIVIC_WINDOWS[door.id]}
+}
+export function residentVisitWindow(spec:CitizenSpec, hour:number):boolean {
+  if(!spec.entrance || !spec.visitHours || !Number.isFinite(hour))return false
+  const h=((hour%24)+24)%24
+  return spec.visitHours.some(([start,end])=>h>=start&&h<end)
 }
 
 export function bootCitizens(): CitizenSim[] {
@@ -148,13 +175,17 @@ function along(pts: { x: number; z: number }[], t: number): { x: number; z: numb
  * pavement (a little to either side), at its own pace; some stop a while, and now and then one goes into a
  * building at the end of the street and comes back out later (only while the player is not close by).
  */
-function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
+function nextLeg(person: CitizenSim, focus?: { x: number; z: number }, hour?: number): void {
   const pts = person.spec.points
   for (let tries = 0; tries < 6; tries++) {
-    const visit = !!person.spec.entrance && Math.random() < .36
+    const timed = hour!==undefined && !!person.spec.visitHours
+    const active = !timed || residentVisitWindow(person.spec,hour!)
+    const visit = !!person.spec.entrance && active && (timed ? person.visitDue===true || Math.random()<.15 : Math.random()<.36)
     const end = Math.random() < 0.3
+    // Clock-controlled walkers do not randomly target their reserved venue threshold after hours.
+    const streetPoints=timed ? pts.slice(0,-1) : pts
     const t = visit ? 1 : end ? (Math.random() < 0.5 ? 0 : 1) : Math.random()
-    const p = along(pts, t)
+    const p = along(visit ? pts : streetPoints, t)
     const side = visit ? 0 : (Math.random() - 0.5) * 1.2
     const x = p.x - p.dz * side, z = p.z + p.dx * side
     if (Math.hypot(x - person.x, z - person.z) < 2.5 && tries < 5) continue
@@ -162,6 +193,7 @@ function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
     person.pace = person.spec.speed * (0.8 + Math.random() * 0.45)
     // Only genuine venue thresholds may trigger an off-camera visit; no arbitrary sidewalk disappearance.
     person.inside = visit && focus ? -1 : undefined
+    if(visit)person.visitDue=false
     return
   }
 }
@@ -170,31 +202,42 @@ function nextLeg(person: CitizenSim, focus?: { x: number; z: number }): void {
  * Move everyone one step. `solids` (the player, the robot) are walked round, never into, and people keep
  * apart from each other. A coarse grid keeps the neighbour checks local.
  */
-export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }, easeStops=false, streetObstacles: readonly Obstacle[]=[]): void {
+export function stepCitizens(people: CitizenSim[], dt: number, solids: Solid[] = [], focus?: { x: number; z: number }, easeStops=false, streetObstacles: readonly Obstacle[]=[], cityHour?:number): void {
   for (const person of people) {
     if (person.spec.points.length < 2) continue
+    if(cityHour!==undefined&&person.spec.visitHours){
+      const window=residentVisitWindow(person.spec,cityHour)
+      if(person.visitWindow!==window){
+        person.visitWindow=window
+        person.visitDue=window
+        // On a clock switch, finish a visit safely if already away, but do not keep walking
+        // toward an after-hours venue. A fresh street leg is selected without teleporting.
+        if(!window&&person.inside===-1){person.inside=undefined;person.tx=undefined;person.tz=undefined}
+      }
+    }
     if (person.inside !== undefined && person.inside > 0) {
       if(easeStops) person.travelSpeed=0
       person.inside -= dt
       if (person.inside <= 0) {
         // Come back out only while the player is not standing right there.
         if (focus && Math.hypot(person.x - focus.x, person.z - focus.z) < 12) person.inside = 3
-        else { person.inside = undefined; nextLeg(person, focus) }
+        else { person.inside = undefined; nextLeg(person, focus, cityHour) }
       }
       continue
     }
     if ((person.wait ?? 0) > 0) { person.wait! -= dt; if(easeStops) person.travelSpeed=0; continue }
     let dx: number, dz: number, dist: number, speed = person.spec.speed
     if (!person.spec.pause) {
-      if (person.tx === undefined || person.tz === undefined) nextLeg(person, focus)
+      if (person.tx === undefined || person.tz === undefined) nextLeg(person, focus, cityHour)
       dx = person.tx! - person.x; dz = person.tz! - person.z; dist = Math.hypot(dx, dz)
       if (dist < 0.3) {
         if (person.inside === -1) {
           person.inside = focus && Math.hypot(person.x - focus.x, person.z - focus.z) > 14 ? 8 + Math.random() * 20 : undefined
           if (person.inside !== undefined) continue
+          if(cityHour!==undefined){person.wait=2.5+Math.random()*2;nextLeg(person,focus,cityHour);continue}
         }
         if (Math.random() < 0.3) person.wait = 1 + Math.random() * 3.5
-        nextLeg(person, focus)
+        nextLeg(person, focus, cityHour)
         continue
       }
       speed = person.pace ?? speed

@@ -247,7 +247,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
     if(__STUDIO_TITLE__ && poseClock>0 && lastPlayer && posed.some(q=>Math.hypot(q.seat.x-lastPlayer!.x,q.seat.z-lastPlayer!.z)<18))return
     for (const q of posed) q.seating.stand()
     posed.length = 0
-    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !p.sim.spec.stay && !(p.sim.inside ?? 0) && (!__STUDIO_TITLE__ || !poseClock || !lastPlayer || Math.hypot(p.sim.x-lastPlayer.x,p.sim.z-lastPlayer.z)>18))
+    const walkers = people.filter((p) => p.sim.spec.points.length > 1 && !p.sim.spec.stay && !p.sim.visitDue && !(p.sim.inside ?? 0) && (!__STUDIO_TITLE__ || !poseClock || !lastPlayer || Math.hypot(p.sim.x-lastPlayer.x,p.sim.z-lastPlayer.z)>18))
     const women = walkers.filter((p) => p.sim.spec.body === 'zuri')
     poseSeats.forEach((seat, k) => {
       if (lastPlayer && Math.hypot(lastPlayer.x - seat.x, lastPlayer.z - seat.z) < 0.45) return
@@ -321,9 +321,10 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
   const doing = (p: Person, i: number): string => {
     const tgt = p.sim.tx!==undefined&&p.sim.tz!==undefined ? {x:p.sim.tx,z:p.sim.tz} : p.sim.spec.points[p.sim.index]
     const partner = people.find((o, j) => j !== i && still.has(j) && Math.hypot(o.sim.x - p.sim.x, o.sim.z - p.sim.z) < 2.6)
-    const now = !still.has(i) && tgt ? `Heading to ${p.sim.spec.entrance && Math.hypot(tgt.x-p.sim.spec.entrance.x,tgt.z-p.sim.spec.entrance.z)<.7 ? p.sim.spec.entrance.title : placeName(tgt.x,tgt.z)}`
+    const seat = posed.find(q=>q.p===p)?.seat
+    const now = seat ? (seat.pose==='workout' ? 'Working out' : `Sitting at ${placeName(seat.x,seat.z)}`)
+      : !still.has(i) && tgt ? `Heading to ${p.sim.spec.entrance && Math.hypot(tgt.x-p.sim.spec.entrance.x,tgt.z-p.sim.spec.entrance.z)<.7 ? p.sim.spec.entrance.title : placeName(tgt.x,tgt.z)}`
       : partner ? `Chatting with ${persona(partner).name}`
-      : freeWill ? routineNow(i)
       : `Hanging out at ${placeName(p.sim.x, p.sim.z)}`
     return freeWill ? `${moodOf(i)[0]!.toUpperCase()}${moodOf(i).slice(1)} · ${now}` : now
   }
@@ -425,7 +426,7 @@ export function createCrowd(scene: THREE.Scene, placeName: (x: number, z: number
       const solids: Solid[] = [{ x: robotX, z: robotZ, r: 0.45 }, ...posed.map((q) => ({ x: q.seat.x, z: q.seat.z, r: 0.35 }))]
       if (listener) solids.push({ x: listener.x, z: listener.z, r: 0.42 })
       solids.push(...vehicleSolids)
-      stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player, __STUDIO_TITLE__, __STUDIO_TITLE__ ? streetObstacles : [])
+      stepCitizens(people.filter((person) => !posed.some((q) => q.p === person)).map((person) => person.sim), dt, solids, player, __STUDIO_TITLE__, __STUDIO_TITLE__ ? streetObstacles : [], __STUDIO_TITLE__ ? cityHour() : undefined)
       for (const q of posed) { q.p.sim.x = q.seat.x; q.p.sim.z = q.seat.z }
       people.forEach((person, index) => {
         const prior = before[index]

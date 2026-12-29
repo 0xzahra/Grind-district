@@ -1059,7 +1059,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     let floorAt: Floor | null = null
     if (id === 'campus' || id === 'conference' || id === 'mcgrind' || id === 'market' || id === 'bank' || id === 'barakah' || id === 'wellness') {
       const ctx = { group, ox: o.x, oz: o.z, w, d, H, wallMat, trim, std, box, add, use, seat, obstacles, sit: hooks.sit, busy: hooks.busy, toast: hooks.toast,
-        openLearn: () => hooks.openPanel('learn'), openConference: () => hooks.openPanel('conference'), canvasTex, cap: crowdCap(), onTick: (f: (dt: number) => void) => { ticks.push(f) } }
+        openLearn: () => hooks.openPanel('learn'), openConference: () => hooks.openPanel('conference'), canvasTex, cap: crowdCap(), player: hooks.player, onTick: (f: (dt: number) => void) => { ticks.push(f) } }
       const none = () => hooks.toast('Not open yet.')
       if (id === 'campus') floorAt = buildCampus(ctx)
       else if (id === 'conference') floorAt = buildConference(ctx, paintSchedule)
