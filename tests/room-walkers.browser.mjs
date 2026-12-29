@@ -24,14 +24,14 @@ window.run=async(room)=>{
  const list=live.map(w=>({w,collider:obs.find(o=>o.kind==='circle'&&Math.abs(o.x-origin.x-w.position.x)<.001&&Math.abs(o.z-origin.z-w.position.z)<.001)}))
  const others=obs.filter(o=>!list.some(w=>w.collider===o)).map(o=>localRoomObstacle(o,origin))
  setCityPhase(.42);player={x:entry.x,z:entry.z}
- const init=live.map(w=>[w.position.x,w.position.z]);let collisions=0,colliderMismatch=0,maxStep=0
- for(let step=0;step<180;step++){const prev=live.map(w=>({x:w.position.x,z:w.position.z}));rooms.tick(.05);for(let i=0;i<live.length;i++){const w=live[i];if(blocked(others,w.position.x,w.position.z,.34))collisions++;const c=list[i].collider;if(!c||Math.hypot(c.x-origin.x-w.position.x,c.z-origin.z-w.position.z)>.001)colliderMismatch++;maxStep=Math.max(maxStep,Math.hypot(w.position.x-prev[i].x,w.position.z-prev[i].z))}}
+ const init=live.map(w=>[w.position.x,w.position.z]);let collisions=0,colliderMismatch=0,maxStep=0;const travelled=live.map(()=>0);let pairCollisions=0
+ for(let step=0;step<180;step++){const prev=live.map(w=>({x:w.position.x,z:w.position.z}));rooms.tick(.05);for(let i=0;i<live.length;i++){const w=live[i];if(blocked(others,w.position.x,w.position.z,.34))collisions++;const c=list[i].collider;if(!c||Math.hypot(c.x-origin.x-w.position.x,c.z-origin.z-w.position.z)>.001)colliderMismatch++;const stride=Math.hypot(w.position.x-prev[i].x,w.position.z-prev[i].z);travelled[i]+=stride;maxStep=Math.max(maxStep,stride);for(let j=0;j<i;j++)if(w.position.distanceTo(live[j].position)<.72-1e-5)pairCollisions++}}
  const after=live.map(w=>[w.position.x,w.position.z]);setCityPhase(.98)
  for(let i=0;i<40;i++)rooms.tick(.05)
  const movement=after.map((p,i)=>Math.hypot(p[0]-init[i][0],p[1]-init[i][1]))
- const front=live[0].position;camera.position.set(origin.x+front.x+2,2.55,origin.z+front.z+2.5);camera.lookAt(origin.x+front.x,1.1,origin.z+front.z)
+ const front=live[0]?.position??new THREE.Vector3();camera.position.set(origin.x+front.x+2,2.55,origin.z+front.z+2.5);camera.lookAt(origin.x+front.x,1.1,origin.z+front.z)
  renderer.render(scene,camera)
- const result={room,walkers:live.length,loaded:live.filter(w=>w.userData.person).length,collisions,colliderMismatch,maxStep,movement,calls:renderer.info.render.calls,origin,init,after,obstacles:obs.length}
+ const result={room,walkers:live.length,loaded:live.filter(w=>w.userData.person).length,collisions,colliderMismatch,maxStep,movement,travelled,pairCollisions,calls:renderer.info.render.calls,origin,init,after,obstacles:obs.length}
  rooms.exit(0,0);return result
 }
 </script>`
@@ -49,7 +49,7 @@ try{
   await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin||u.pathname.startsWith('/api/'))return r.abort();return r.continue()})
   await p.goto(origin+'/'+fixture,{waitUntil:'domcontentloaded'})
   await p.waitForFunction(()=>typeof window.run==='function',undefined,{timeout:120000})
-  for(const room of ['campus','conference']){const r=await p.evaluate(room=>window.run(room),room);console.log(width,JSON.stringify(r));assert.equal(r.walkers,width<600?1:2);assert.equal(r.loaded,r.walkers);assert.equal(r.collisions,0);assert.equal(r.colliderMismatch,0);assert.ok(r.maxStep<.13&&r.calls>0&&r.movement.some(d=>d>.8))}
+  for(const room of ['campus','conference','trading','mcgrind','bank','gym','boutique','studio','lounge','hospital','wellness','barakah']){const r=await p.evaluate(room=>window.run(room),room);console.log(width,JSON.stringify(r));assert.equal(r.walkers,width<600?1:2,room+' required resident count');assert.equal(r.loaded,r.walkers);assert.equal(r.collisions,0);assert.equal(r.colliderMismatch,0);assert.equal(r.pairCollisions,0);assert.ok(r.maxStep<.13&&r.calls>0&&r.travelled.every(d=>d>.8))}
   assert.deepEqual(errors,[]);console.log('PASS actual interior walkway & collider',width)
   }finally{await browser.close();browser=undefined}
  }

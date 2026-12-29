@@ -4,16 +4,16 @@ import './campusPresenter.css'
 
 export type VisualClock = (time:number,running:boolean,rate:number,duration?:number)=>void
 
-const desks = new Set(['spot','risk','marketCaps','flowRead','topDown','cycleRisk','tradeFoundations','tradeCandles','tradeLabRisk','tradeAdvancedPatterns','tradeSmcStructure','tradeSmcZones','stockTokens','memes'])
-const safety = new Set(['wallets','custody','explorer','solCheck','records','scams','redFlags','p2pSharks','w2Boss','challenge'])
-const teams = new Set(['marketing','growth','discipline','consistency','psychology','procrastination','listening','conversation','speaking','temperament','ethics','community','content','web2Skill'])
+const desks = new Set(['spot','risk','marketCaps','flowRead','topDown','cycleRisk','tradeFoundations','tradeCandles','tradeLabRisk','tradeAdvancedPatterns','tradeSmcStructure','tradeSmcZones','stockTokens','memes','staking','stables','liquidity','swapFees','defi','money','moneyPaths'])
+const safety = new Set(['wallets','custody','explorer','solCheck','records','scams','redFlags','p2pSharks','w2Boss','challenge','quantumKeys','airdrops','chainTraits','trilemma','aiEvidence'])
+const teams = new Set(['marketing','growth','discipline','consistency','psychology','procrastination','listening','conversation','speaking','temperament','ethics','community','content','web2Skill','corporateRecords','building','agents','aiReview','aiAgentReview','timePaths','builderPaths','earnWays','w5Boss','daos','carbon'])
 export function campusSet(lesson:string) {
  return desks.has(lesson) ? 'trading' : safety.has(lesson) ? 'safety' : teams.has(lesson) ? 'workshop' : 'arcade'
 }
 
 /** Silent, shot-on-location game performance alongside the existing beat-specific art.
  * The lesson player is the only narrator and owns playback, captions and grading. */
-export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false) {
+export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false, beatIndex=0) {
  if (!__STUDIO_TITLE__ || junior || !isEnglish() || new URLSearchParams(location.search).get('mentorClipPilot')==='0') return
  const set=campusSet(lesson)
  const stage=document.createElement('div')
@@ -68,7 +68,13 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   if(failed||!voiced||!motion)return
   if(!running){enabled=false;if(!actor.paused)actor.pause();return}
   if(!actor.hasAttribute('src'))actor.src=source+'.mp4'
-  if(actor.duration>0 && Math.abs(actor.currentTime-time%actor.duration)>.55)actor.currentTime=time%actor.duration
+  // Alternate the editorial start within the actual scene rather than replaying the same opening pose on every card.
+  const sceneDuration=actor.duration
+  if(Number.isFinite(sceneDuration)&&sceneDuration>0){
+   const offset=(beatIndex*.73)%sceneDuration,target=(time+offset)%sceneDuration
+   const distance=Math.abs(actor.currentTime-target)
+   if(Math.min(distance,sceneDuration-distance)>.55)actor.currentTime=target
+  }
   if(actor.playbackRate!==rate)actor.playbackRate=rate
   if(!enabled){enabled=true;void actor.play().catch(()=>{ /* Keep the poster if the device blocks motion. */ })}
  }

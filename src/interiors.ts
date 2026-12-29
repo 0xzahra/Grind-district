@@ -21,6 +21,8 @@ import { MEN, posedHuman } from './humans.ts'
 import { houseplantMaterial, houseplantGeometry } from './trees.ts'
 import type { PrayMode } from './congregation.ts'
 import { buildCampus, buildConference, type Floor } from './halls.ts'
+import { mountRoomWalkers } from './roomWalkerView.ts'
+import type { RoomRoute } from './roomWalkers.ts'
 import { buildBank, buildClub, type BankTab } from './bankClub.ts'
 import { buildMarket, buildMcGrind } from './workplaces.ts'
 import { buildWellness, type WellnessRoom } from './wellnessRoom.ts'
@@ -821,6 +823,25 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       faces.forEach((list, k) => inst(new THREE.PlaneGeometry(0.54, 0.32), screenOf(432, 256, (g) => paintCandles(g, 432, 256, { pair: mini[k]![0], price: mini[k]![1], seed: mini[k]![2], bars: 48, coin: mini[k]![3] })), list))
       inst(new THREE.BoxGeometry(0.42, 0.02, 0.14), std(0x2a2d31, 0.5), desks.map(([x, z]) => [x, 0.762, z + 0.18]))
       inst(new THREE.BoxGeometry(0.06, 0.025, 0.1), std(0x2a2d31, 0.5), desks.map(([x, z]) => [x + 0.34, 0.764, z + 0.2]))
+      if (__STUDIO_TITLE__) {
+        // Furnish the actual workstations, not their walking lanes. Batch the
+        // felt pads, notebooks and mugs; nothing new occupies floor space.
+        const felt = std(0x27463b, .94)
+        const paper = std(0xeee6d3, .92)
+        const binding = std(0x386447, .68)
+        inst(new THREE.BoxGeometry(.70,.012,.31),felt,desks.map(([x,z])=>[x-.12,.756,z+.29]))
+        inst(new THREE.BoxGeometry(.19,.028,.26),binding,desks.map(([x,z])=>[x-.72,.767,z+.21]))
+        inst(new THREE.BoxGeometry(.175,.014,.24),paper,desks.map(([x,z])=>[x-.72,.786,z+.21]))
+        inst(new THREE.CylinderGeometry(.041,.036,.083,12),paper,desks.map(([x,z])=>[x+.75,.80,z+.24]))
+        // One wall sign clearly distinguishes learning from real-money dealing.
+        const label=canvasTex(768,160,g=>{
+          g.fillStyle='#153b30';g.fillRect(0,0,768,160)
+          g.strokeStyle='#bda16c';g.lineWidth=6;g.strokeRect(8,8,752,144)
+          g.textAlign='center';g.fillStyle='#f8f4e8';g.font='bold 42px system-ui';g.fillText('GRIND TRADING FLOOR',384,66)
+          g.font='24px system-ui';g.fillText('SIMULATED BALANCES · PRACTICE RISK FIRST',384,114)
+        })
+        add(new THREE.PlaneGeometry(3.9,.82),new THREE.MeshBasicMaterial({map:label}),0,2.25,d/2-.035,false,Math.PI)
+      }
       // Ergonomic chairs: mesh back with lumbar pad and headrest, arms, gas lift, five-star base.
       const chairSpots: Array<[number, number, number, number?]> = desks.map(([x, z]) => [x, 0, z + 0.82])
       chairSpots.push([w / 2 - 1.6, 0, d / 2 - 0.72])
@@ -1073,6 +1094,25 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       const z=publicLiftZ(id)
       const lift=studioLiftDoor('Lift',STUDIO_UPPER[id].length===1?'Floor 2':'Floors 2 & 3');lift.rotation.y=Math.PI/2;lift.scale.x=.70;lift.position.set(-w/2+.12,0,z);group.add(lift)
       use({id:'public-floor-up',x:-w/2+1.55,z,r:1.65,title:'Lift',body:'Visit '+STUDIO_UPPER[id][0]!.title+'.',enter:'Floor 2',run:()=>goPublicFloor(id,1)})
+    }
+    // Public aisle visitors use existing flat floors and furniture colliders.
+    // Keep entrance/lift and service hotspots free; never send visitors through staff-only areas.
+    if (__STUDIO_TITLE__) {
+      const routes: Partial<Record<RoomId, readonly RoomRoute[]>> = {
+        trading: [[{x:-7.5,z:-1.6},{x:-7.5,z:-4.9}], [{x:-7.5,z:1.7},{x:-7.5,z:4.9}]],
+        mcgrind: [[{x:-2.0,z:-1.1},{x:-2.0,z:-5.9}], [{x:-1.9,z:3.8},{x:-1.9,z:6.6}]],
+        bank: [[{x:.3,z:-3.7},{x:.3,z:3.7}], [{x:2.0,z:-3.7},{x:2.0,z:3.7}]],
+        gym: [[{x:3.2,z:-1.0},{x:3.2,z:2.5}], [{x:0,z:-.5},{x:0,z:1.4}]],
+        boutique: [[{x:-2.6,z:-2.5},{x:-2.6,z:1.8}], [{x:3.5,z:-2.0},{x:3.5,z:2.0}], [{x:-1.2,z:-2.7},{x:-1.2,z:1.6}]],
+        studio: [[{x:-5.0,z:-2.4},{x:-5.0,z:1.0}], [{x:5.2,z:-1.6},{x:5.2,z:2.0}], [{x:-1.4,z:2.5},{x:1.4,z:2.5}]],
+        lounge: [[{x:-6.4,z:2},{x:-6.4,z:5.5}], [{x:6.4,z:2},{x:6.4,z:5.5}], [{x:-3.9,z:2.6},{x:-3.9,z:5.9}]],
+        hospital: [[{x:-5.1,z:-4.4},{x:-5.1,z:-1.2}], [{x:5.2,z:1.2},{x:5.2,z:4.2}], [{x:0,z:-2},{x:0,z:1.5}]],
+        wellness: [[{x:-7.5,z:-2.7},{x:-7.5,z:1.3}], [{x:-2.5,z:-2.7},{x:-2.5,z:1.3}], [{x:-5,z:2.8},{x:-3,z:2.8}]],
+        barakah: [[{x:-7.0,z:-3.3},{x:-7.0,z:3.2}], [{x:3.6,z:-3.3},{x:3.6,z:3.2}], [{x:-1.2,z:-3.3},{x:-1.2,z:3.2}]],
+
+      }
+      const route = routes[id]
+      if (route) mountRoomWalkers({group,ox:o.x,oz:o.z,cap:crowdCap(),obstacles,player:hooks.player,onTick:f=>ticks.push(f)},route)
     }
     scene.add(group)
     const entry = { group, obstacles, uses, floor: floorAt, tick: ticks.length ? (dt: number) => { for (const f of ticks) f(dt) } : null }

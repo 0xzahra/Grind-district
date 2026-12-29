@@ -56,6 +56,14 @@ export async function verifiedCredentialCompletion(db: SupabaseClient, userId: s
   return missing.length ? {ok:false,status:403,error:'confirm your earlier lesson results before issuing this credential',missing} : {ok:true}
 }
 
+/** Account-owned issued records are independent of the current device's save. The caller has
+ * already authenticated the account; no client-supplied username or course is trusted. */
+export async function ownedCertificates(db: SupabaseClient, userId: string): Promise<{ok:true; certificates: {course_id:string;serial:string;course_title:string}[]} | {ok:false}> {
+  const result = await db.from('certificates').select('course_id,serial,course_title').eq('privy_user_id',userId).order('issued_ms',{ascending:false}).limit(100)
+  if (result.error) return {ok:false}
+  return {ok:true,certificates:(result.data ?? []).filter(r=>SERIAL.test(r.serial)).map(r=>({course_id:r.course_id,serial:r.serial,course_title:r.course_title}))}
+}
+
 /** The certificate for this player and course: the existing record, or a new one issued from the synced save. */
 export async function issueCert(db: SupabaseClient, userId: string, username: string, course: string, hintId = '', legacyIssue = false): Promise<{ ok: true; row: CertRow } | { ok: false; status: number; error: string; exam?: boolean; missing?: string[] }> {
   const u = username.toLowerCase()

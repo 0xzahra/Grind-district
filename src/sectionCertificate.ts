@@ -2,6 +2,7 @@ import './sectionCertificate.css'
 import { missingSectionLessons, sectionCredential } from './campusSections.ts'
 import { getSave, isAccountBound, slotKey } from './state.ts'
 import { SKILL_META, type SkillId } from './logic.ts'
+import { shareLink, shareOrCopy } from './share.ts'
 
 const node = <K extends keyof HTMLElementTagNameMap>(tag:K,text='') => {
   const n = document.createElement(tag); n.textContent=text; return n
@@ -9,14 +10,21 @@ const node = <K extends keyof HTMLElementTagNameMap>(tag:K,text='') => {
 const key = (text:string,onClick:()=>void, cls='ghost') => {
   const b=node('button',text); b.type='button'; b.className=cls; b.onclick=onClick; return b
 }
-async function request(op:string, body:Record<string,unknown>, sync=false) {
+type CertResponse={certId?:string;serial?:string;error?:string;missing?:string[];certificates?:OwnedRow[]}
+async function request(op:string, body:Record<string,unknown>, sync=false):Promise<CertResponse|null> {
+  const owner=getSave(),slot=slotKey()
+  const current=()=>getSave()===owner&&slotKey()===slot&&isAccountBound()
   const {accessToken,syncProgress}=await import('./login.ts')
   const token=await accessToken()
   const near=token ? undefined : (await import('./state.ts')).heldNearProof()
-  if (!token && !near) return null
+  if (!current()) return null
+  if (!token && !near) return {error:'Sign in again to open your account certificates.'}
   if (token && sync) await syncProgress(token).catch(()=>false)
-  const r=await fetch('/api/profile?op='+op,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...body,...(near?{near}:{})})})
-  return await r.json() as {certId?:string;serial?:string;error?:string;missing?:string[];certificates?:{course_id:string;serial:string;course_title:string}[]}
+  if (!current()) return null
+  const r=await fetch('/api/profile?op='+op,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...body,...(near?{near}:{})})})
+  const result=await r.json() as CertResponse
+  if (!r.ok) return {error:result.error ?? 'Certificate service unavailable. Try again.',missing:result.missing}
+  return result
 }
 export async function openSectionCertificate(id:string, verify?:Promise<boolean>) {
   const section=sectionCredential(id), owner=getSave(), slot=slotKey()
@@ -48,7 +56,9 @@ export async function openSectionCertificate(id:string, verify?:Promise<boolean>
         const img=node('img');img.alt=section.title+' certificate';img.src=url+'/image.png'
         const publicLink=node('a','View or share verified certificate');publicLink.href=url;publicLink.target='_blank';publicLink.rel='noopener noreferrer'
         const download=node('a','Download PNG');download.href=img.src;download.download='grind-district-'+id+'.png'
-        content.append(img,publicLink,download)
+        const share=key('Share certificate',()=>{if(current())void shareOrCopy(section.title+' certificate',shareLink(url,'cert',owner.username),'cert').then(r=>{if(current())share.textContent=r==='copied'?'Link copied':r==='shared'?'Shared':'Could not share; open or copy the link.'})},'primary')
+        img.addEventListener('error',()=>{if(current())status.textContent='Certificate issued · '+result.serial+'. The image did not load; use the verified link or try image download again.'},{once:true})
+        content.append(img,publicLink,download,share)
         // Mint as NFT on Base (optional), the same panel the earlier lesson certificates use.
         const mint=node('div'); mint.className='cert-mint'
         content.append(mint)
@@ -63,19 +73,39 @@ export async function openSectionCertificate(id:string, verify?:Promise<boolean>
   }
   await issue()
 }
+type OwnedRow={course_id:string;serial:string;course_title:string}
+/** Account history includes current sections and older credentials even on a fresh device. */
 export function earlierCertificates(): HTMLElement {
-  const box=node('details');box.append(node('summary','Previously issued certificates'))
-  const list=node('ul');box.append(list)
+  const box=node('details');box.append(node('summary','Issued certificates · synced to your account'))
+  const list=node('ul'), status=node('p','Your issued certificates are stored on your account, not just this device.')
+  status.setAttribute('role','status')
+  box.append(status,list)
   const owner=getSave(),slot=slotKey()
-  box.addEventListener('toggle',()=>{
-    if(!box.open || box.dataset.loaded) return
-    box.dataset.loaded='1';list.replaceChildren(node('li','Loading…'))
-    void request('cert-owned',{}).then(result=>{
-      if (!box.isConnected||getSave()!==owner||slotKey()!==slot) return
-      const rows=(result?.certificates??[]).filter(r=>(sectionCredential(r.course_id)?.retired ?? true)&&/^GD-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(r.serial))
-      list.replaceChildren(...rows.map(r=>{const item=node('li'),a=node('a',r.course_title);a.href='/cert/'+r.serial;a.target='_blank';a.rel='noopener noreferrer';item.append(a);return item}))
-      if(!rows.length)list.append(node('li',result?.error ?? 'No earlier certificates found.'))
-    }).catch(()=>{delete box.dataset.loaded;list.replaceChildren(node('li','Unavailable. Reopen this list to try again.'))})
-  })
+  const current=()=>box.isConnected&&getSave()===owner&&slotKey()===slot&&isAccountBound()
+  let running=false
+  const load=async()=>{
+    if(running || !current())return
+    running=true
+    status.textContent='Loading your account certificates…';list.replaceChildren()
+    try{
+      const result=await request('cert-owned',{})
+      if(!current())return
+      if(!result || result.error || !Array.isArray(result.certificates))throw Error(result?.error??'Certificate service unavailable.')
+      const rows=result.certificates.filter((r:OwnedRow)=>typeof r.course_title==='string'&&/^GD-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(r.serial))
+      status.textContent=rows.length?rows.length+' issued certificate'+(rows.length===1?'':'s')+' · available on every signed-in device.':'No issued certificates yet. Complete and verify a Campus section to earn one.'
+      for(const r of rows){
+        const item=node('li'),link=node('a',r.course_title),url='/cert/'+r.serial
+        link.href=url;link.target='_blank';link.rel='noopener noreferrer'
+        const serial=node('span',' · '+r.serial)
+        const download=node('a','Download PNG');download.href=url+'/image.png';download.download='grind-district-'+r.serial+'.png'
+        const share=key('Share',()=>{if(current())void shareOrCopy(r.course_title+' certificate',shareLink(url,'cert',owner.username),'cert').then(result=>{if(current())share.textContent=result==='copied'?'Copied':result==='shared'?'Shared':'Try again'})})
+        item.append(link,serial,node('br'),download,node('span',' · '),share);list.append(item)
+      }
+    }catch(e){
+      if(current())status.textContent=(e instanceof Error?e.message:'Certificate service unavailable.')+' Use Refresh certificates to retry.'
+    }finally{running=false}
+  }
+  box.append(key('Refresh certificates',()=>void load()))
+  box.addEventListener('toggle',()=>{if(box.open)void load()})
   return box
 }

@@ -4,7 +4,7 @@ import { hashTypedData, recoverTypedDataAddress } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { encodeCertId, decodeCertId, certSerial, issuedWat, issuedIso, certMetadata, certImageUrl, CERT_W, CERT_H } from '../api/_certArt.ts'
 import { CERT_COURSES, CERT_RANKS } from '../api/_certCourses.ts'
-import { setCertDbForTests, issueCert, findCert, recordExamPass, hasExamPass } from '../api/_certStore.ts'
+import { setCertDbForTests, issueCert, findCert, recordExamPass, hasExamPass, ownedCertificates } from '../api/_certStore.ts'
 import { canonicalCert, baseVoucher, signBaseVoucher, VOUCHER_TYPES, certDomain, b58decode, b58encode } from '../api/_certVoucher.ts'
 import { renderCertPng } from '../api/_certRender.ts'
 import { SKILL_ORDER, SKILL_META, RANKS } from '../src/logic.ts'
@@ -257,6 +257,20 @@ ok(section.ok && repeatSection.ok && section.row.cert_id===repeatSection.row.cer
 if (section.ok) ok((await call({kind:'cert',id:section.row.serial})).code===200,'issued section serial verifies on the public page')
 ok(!(await issueCert(memDb,'did:privy:other','ada','section-1')).ok,'another account cannot fetch an owned section credential')
 ok((await issueCert(memDb,'did:privy:amina','amina','spot')).ok,'earlier issued lesson still retrievable')
+// A second browser may not have recovered its local lessons yet. The verified account's
+// saved certificate must still be available, without writing or changing its progress.
+const ownedBefore = JSON.stringify(tables.certificates)
+const savedDeviceProgress = tables.player_progress.findIndex(r=>r.privy_user_id===ada)
+const [oldProgress] = tables.player_progress.splice(savedDeviceProgress,1)
+const deviceTwo = await ownedCertificates(memDb, ada)
+const otherDevice = await ownedCertificates(memDb, 'did:privy:other')
+const olderAccount = await ownedCertificates(memDb, 'did:privy:amina')
+ok(deviceTwo.ok && deviceTwo.certificates.length===1 && section.ok && deviceTwo.certificates[0]?.serial===section.row.serial, 'fresh device recovers current section from the same account without local progress')
+ok(otherDevice.ok && otherDevice.certificates.length===0, 'different signed-in account sees only its own certificates')
+ok(olderAccount.ok && olderAccount.certificates.some(c=>c.course_id==='spot'), 'legacy issued lesson stays in owned history')
+ok(JSON.stringify(tables.certificates)===ownedBefore, 'account history is read-only')
+tables.player_progress.push(oldProgress)
+
 
 // Completion-authorized certificate flow. Isolated read-only RPC response; no real chain calls or transaction.
 const originalFetch = globalThis.fetch

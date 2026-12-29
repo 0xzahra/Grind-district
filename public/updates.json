@@ -1836,6 +1836,14 @@
       "body": "See the sun and moon by day and at dusk, and stars, the Milky Way and soft aurora at night. Drag the outdoor camera upward to look at the sky.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1229-account-certificate-history",
+      "title": "Find your issued certificates on every device",
+      "body": "Open Profile, then CV & certificates and Issued certificates to view, share or download awards stored on your account. Refresh the list if the connection is interrupted.",
+      "go": "panel:profile",
+      "push": false,
+      "email": false
     }
   ]
 }

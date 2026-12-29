@@ -7,7 +7,7 @@ import { issueNearChallenge, nearUserId, verifyNearAuth, type NearAuth } from '.
 import { certVoucher,certEasTest } from './_certMint.js'
 import { startExam, gradeExam, renewPass, consumePaper, tooManyFailedPapers } from './_certExam.js'
 import { BUCKET as DM_BUCKET } from './_dmMedia.js'
-import { issueCert, recordExamPass } from './_certStore.js'
+import { issueCert, ownedCertificates, recordExamPass } from './_certStore.js'
 import { bustStatsCache, insertAnalyticsEvent } from './_stats.js'
 import { publicFields } from './_publicFields.js'
 import { buildBoard, claimBoard } from './_leaderboard.js'
@@ -18,6 +18,7 @@ type Req = { method?: string; query?: Record<string, string | string[] | undefin
 type Res = { setHeader(name: string, value: string): void; status(n: number): { json(b: unknown): void } }
 
 export default async function handler(req: Req, res: Res) {
+  if (typeof req.query?.op === 'string' && req.query.op.startsWith('cert-')) res.setHeader('Cache-Control', 'private, no-store')
   if (req.query?.op === 'reward-wallet') return rewardWallet(req, res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
   // NEAR sign-in: a one-time challenge to sign, then the signed login is swapped for a game session token.
@@ -128,9 +129,9 @@ export default async function handler(req: Req, res: Res) {
     return res.status(200).json({ ok: true })
   }
   if (req.query?.op === 'cert-owned') {
-    const result = await db.from('certificates').select('course_id,serial,course_title').eq('privy_user_id',userId).order('issued_ms',{ascending:false}).limit(100)
-    if (result.error) return res.status(503).json({error:'certificates unavailable'})
-    return res.status(200).json({certificates:result.data ?? []})
+    const result = await ownedCertificates(db,userId)
+    if (!result.ok) return res.status(503).json({error:'certificates unavailable'})
+    return res.status(200).json({certificates:result.certificates})
   }
   if (req.query?.op === 'cert-issue') {
     // The player's certificate for a passed course: the server record (issued from the synced save on first ask).

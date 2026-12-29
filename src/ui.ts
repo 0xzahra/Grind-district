@@ -624,7 +624,7 @@ export function mountUi(
       nums.append(stat(Number(save.reputation) || 0, 'reputation'), stat(earnedSections.length, earnedSections.length === 1 ? 'section completed' : 'sections completed'), stat(worldsDone, worldsDone === 1 ? 'topic finished' : 'topics finished'))
       proof.append(nums)
       const acts = document.createElement('div'); acts.className = 'proof-acts'
-      if (certIds.length) {
+      if (certIds.length || signedIn) {
         acts.append(profileKey(button('View my CV', 'primary', () => {
           if (getSave() !== save) return
           cvFold.open = true

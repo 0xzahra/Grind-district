@@ -156,7 +156,7 @@ export function studio(f:Film,o:Options){
   if(intro)shownOpening=true
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?describeCutaway(beat.cutaway,beat.cutawayStage):beat.labels.replaceAll('|',', '))
   const g=scene.getContext('2d',{alpha:false})!
-  const presenter=campusPresenter(f.id,beat.text,scene,o.junior)
+  const presenter=campusPresenter(f.id,beat.text,scene,o.junior,i)
   const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))

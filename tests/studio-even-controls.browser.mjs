@@ -44,6 +44,21 @@ try{
    await p.screenshot({path:'../gd-round-'+w+'.png',timeout:120000})
    }
    await checkArc(w,h)
+   if(process.env.MIRROR==='1'){
+     const before=await p.locator('#stick').boundingBox()
+     const handle=await p.locator('#studio-stick-handle').boundingBox()
+     const dock=await p.locator('#studio-hud-dock').boundingBox()
+     assert(before && handle && dock)
+     const x=handle.x+handle.width/2,y=handle.y+handle.height/2
+     await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dock.x-before.x,y,{steps:12});await p.mouse.up()
+     await p.waitForFunction(()=>document.querySelector('#stick').classList.contains('studio-stick-custom'))
+     const after=await p.locator('#stick').boundingBox()
+     assert(after.x+after.width/2<w/2,'Move must reach left-hand side')
+     await checkArc(w,h)
+     const menu=await p.locator('#rail-toggle').boundingBox(),mentor=await p.locator('#ask-zahra').boundingBox()
+     assert(mentor.x+mentor.width/2>after.x+after.width/2,'Satellite arc mirrors beside left-hand joystick')
+     console.log('PASS MIRROR',w,before,after,menu,mentor)
+   }
    if(process.env.RESIZE==='1'){
     for(const [nw,nh] of [[360,800],[412,915]]){await p.setViewportSize({width:nw,height:nh});await checkArc(nw,nh)}
     await p.setViewportSize({width:w,height:h});await checkArc(w,h)
