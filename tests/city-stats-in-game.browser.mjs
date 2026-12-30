@@ -28,7 +28,7 @@ try {
     console.log('Starting',width)
     await page.goto(origin+'/',{waitUntil:'domcontentloaded'})
     await hit(page.locator('#play'))
-    await hit(page.getByRole('button',{name:/18\+.*Full city/}))
+    const guest=page.getByRole('button',{name:'Continue as guest',exact:true}),age=page.getByRole('button',{name:/18\+.*Full city/}); await Promise.any([guest.waitFor(),age.waitFor()]); if(await guest.isVisible()) await hit(guest); await hit(age)
     await page.locator('#menu').waitFor({state:'hidden'})
     assert(await page.evaluate(()=>!document.body.classList.contains('flat')&&!!document.getElementById('view')?.getContext('webgl2')))
     console.log('City ready',width)

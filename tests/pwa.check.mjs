@@ -79,6 +79,15 @@ assert.equal(stores.get('gd-pwa-v1-assets').size,24)
 await lifecycle('push',{data:{json:()=>({title:'Test',body:'Body',url:'/demo'})}})
 assert.equal(notification[0],'Test')
 assert.equal(notification[1].data.url,'/demo')
+assert.equal(notification[1].icon,'https://game.test/icons/notification-logo-v2.png')
+assert.equal(notification[1].badge,'https://game.test/icons/badge-96.png')
+for(const icon of ['https://elsewhere.test/w.png','/notify/zahra-studio-icon.png','/icons/icon-192.png']){
+ await lifecycle('push',{data:{json:()=>({title:'Reminder',body:'Body',icon,image:'https://game.test/image.png',tag:'reminder',cta:'Try Playground',url:'/demo'})}})
+ assert.equal(notification[1].icon,'https://game.test/icons/notification-logo-v2.png')
+ assert.equal(notification[1].image,'https://game.test/image.png');assert.equal(notification[1].actions[0].title,'Try Playground');assert.equal(notification[1].tag,'reminder')
+}
+const logo=readFileSync(new URL('public/icons/notification-logo-v2.png',root));assert.equal(logo.readUInt32BE(16),256);assert.equal(logo.readUInt32BE(20),256);
+const notifications=readFileSync(new URL('api/_notify.ts',root),'utf8');assert.equal((notifications.match(/icon:\s*PUSH_ICON/g)||[]).length,4);assert(!notifications.includes("icon: ORIGIN + '/notify/zahra-studio-icon.png'"))
 await lifecycle('notificationclick',{notification:{close:()=>{},data:{url:'/demo'}},action:'open'})
 assert.equal(focused,true);assert.equal(opened,undefined)
 console.log('PWA tests: manifest, offline navigation, bounded cache, private routes, push and click handlers passed.')

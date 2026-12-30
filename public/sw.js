@@ -1,5 +1,5 @@
 // Grind District service worker: Web Push plus a public offline recovery screen and bounded static cache.
-// A notification carries Zahra's portrait (icon), the white shrimp for the status bar (badge), and for reminders
+// A notification carries the actual Grind District logo (icon), the white shrimp for the status bar (badge), and for reminders
 // and updates a big picture (Zahra beside the message, drawn by /api/og?kind=note) with Open / Later keys.
 const CACHE_PREFIX = 'gd-pwa-'
 const CACHE_VERSION = CACHE_PREFIX + 'v1'
@@ -93,8 +93,10 @@ self.addEventListener('push', (e) => {
   try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data ? e.data.text() : '' } }
   const options = {
     body: d.body || '',
-    icon: d.icon || '/notify/zahra-studio-icon.png',
-    badge: '/icons/badge-96.png',
+    // Resolve locally so both www and alternate/preview origins load the real logo.
+    // Ignore obsolete portrait or cross-origin payload icons; Android otherwise falls back to the site initial.
+    icon: new URL('/icons/notification-logo-v2.png', self.location.origin).href,
+    badge: new URL('/icons/badge-96.png', self.location.origin).href,
     tag: d.tag || 'gd',
     renotify: d.tag !== 'reminder',
     timestamp: Date.now(),

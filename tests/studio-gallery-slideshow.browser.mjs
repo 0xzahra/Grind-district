@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {studioScenes} from '../src/studioSlideshow.ts'
 import {createRequire} from 'node:module';const req=createRequire(import.meta.url),dir=process.env.STUDIO_BROWSER_DIR||process.cwd()+'/gd-browser-persist/node_modules',pw=req(dir+'/playwright-core')
 const chromium=(await import(dir+'/@sparticuz/chromium/build/index.js')).default
 const b=await pw.chromium.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--disable-dev-shm-usage'],headless:true})
@@ -17,7 +18,7 @@ try{
  assert.equal(seen.width,suf==='p'?1080:1920)
  assert.equal(seen.height,suf==='p'?1920:1080)
  await p.waitForFunction(()=>Array.from(document.querySelectorAll('#menu-poster img.is-current')).some(e=>e.getAttribute('src')?.includes('metro-cabin-resting')),undefined,{timeout:45000})
- for(const name of ['inhabited-mcgrind','inhabited-campus','inhabited-conference','populated-mcgrind-facade-street','metro-cabin-resting'])assert.ok(pics.some(x=>x.includes(name+'-'+suf+'.webp')),name)
+ for(const scene of studioScenes.slice(1)){const path=suf==='p'?scene.portrait:scene.src;assert.ok(pics.includes(path),path)}
  assert.ok(!pics.some(x=>x.includes('mcgrind-hatch')||x.includes('mcgrind-window-interior')))
  assert.equal(await p.evaluate(()=>window.webgl),0);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);assert.deepEqual(errors,[])
  assert.equal(new Set(pics.filter(x=>x.endsWith('-'+(suf==='p'?'l':'p')+'.webp'))).size,0)
