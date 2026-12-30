@@ -1,3 +1,4 @@
+import {marketCredit,marketCreditUrl} from './marketProviderUI.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 // Pocket-size training hardware and a hot wallet, for practice only.
 // No wallet provider, wallet keys, signing library, persistent data or city ledger. Read-only public market quotes.
@@ -333,7 +334,7 @@ export function mountWalletPractice(
     }
     box.append(big, sub)
     const source = node('div', '', 'hw-price-source')
-    const link = node('a', 'CoinGecko market prices'); link.href = 'https://www.coingecko.com/en/api'; link.target = '_blank'; link.rel = 'noopener noreferrer'
+    const link = node('a', marketCredit); link.href = marketCreditUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'
     const refresh = action('Refresh prices', () => { refresh.disabled = true; refresh.textContent = 'Refreshing…'; void refreshQuotes() })
     refresh.disabled = quoteBusy
     source.append(marketCatalogButton('Browse all coins'), link, node('span', quoteAt ? 'Retrieved ' + new Date(quoteAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : quoteBusy ? 'Loading…' : 'Unavailable'), refresh)

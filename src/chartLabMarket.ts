@@ -1,3 +1,4 @@
+import {marketContinuity,marketSource} from './marketProviderUI.ts'
 // Realistic OHLCV candle loader for Chart Lab.
 // Fetches real exchange candles (/api/track?op=candles -> Coinbase -> Binance Vision)
 // across all timeframes (1m, 5m, 15m, 1h, 4h, 1D, 1W, 1M, YTD), with a genuinely
@@ -142,7 +143,7 @@ function mulberry32(seed: number) {
 /** Realistic multi-regime OHLCV fallback (trends, pullbacks, consolidations, volatility clusters,
  *  and correlated volume spikes) used immediately while live data loads or when offline. */
 export function realisticFallbackSeries(pair: MarketChartPair, tf: LabTimeframe, count = 120): MarketSeries {
-  if (isCatalogPair(pair)) return {candles:[],source:'fallback',venue:'CoinGecko data unavailable / loading'}
+  if (isCatalogPair(pair)) return {candles:[],source:'fallback',venue:marketSource+' data unavailable / loading'}
   const step = TF_SECONDS[tf]
   const seedStr = pair.symbol + ':' + tf
   let seed = 2166136261
@@ -235,6 +236,14 @@ export async function fetchMarketCandles(pair: MarketChartPair, tf: LabTimeframe
   }
 
   if (isCatalogPair(pair)) {
+    if(marketContinuity){
+      if(tf!=='1D')return realisticFallbackSeries(pair,tf)
+      try{const r=await fetch('/api/track?op=cg-ohlc&id='+encodeURIComponent(pair.cgId)+'&days=30&interval=1D',{signal:AbortSignal.timeout(12000)});if(r.ok){const j=await r.json() as {interval?:string;timeBasis?:string;rows?:unknown[][]};if(j.interval==='1D'&&j.timeBasis==='open'){
+        const candles=(j.rows??[]).flatMap(row=>{const [ms,o,h,l,c]=row.map(Number);const vol=row[5]===null?null:Number(row[5]);return [ms,o,h,l,c].every(x=>Number.isFinite(x)&&x>0)&&h>=Math.max(o,c)&&l<=Math.min(o,c)&&h>=l?[{time:Math.floor(ms/1000),open:o,high:h,low:l,close:c,volume:vol!==null&&Number.isFinite(vol)&&vol>=0?vol:null,complete:true}]:[]}).sort((a,b)=>a.time-b.time)
+        if(candles.length)return save({candles,source:'live',venue:'CoinLore · native 1D OHLCV'})
+      }}}catch{/* explicitly unavailable */}
+      return realisticFallbackSeries(pair,tf)
+    }
     // Demo OHLC 30-day data is four-hour bars. Never invent one-minute bars
     // or exchange volume, or substitute another same-symbol asset.
     if (tf !== '4h' && tf !== '30m' && tf !== '1D') return realisticFallbackSeries(pair,tf)

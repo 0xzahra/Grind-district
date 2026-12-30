@@ -13,7 +13,8 @@ const preview = process.env.VERCEL_ENV === 'preview'
 const branch = process.env.VERCEL_GIT_COMMIT_REF
 // Studio is the same artwork and gameplay on the preview and the eventual main build.
 // Test-only features must still separately require __PREVIEW__ and their server flags.
-const studioTitle = (preview && branch === 'studio-redesign') || (process.env.VERCEL_ENV === 'production' && branch === 'main')
+const studioTitle = (preview && (branch === 'studio-redesign' || branch === 'market-continuity')) || (process.env.VERCEL_ENV === 'production' && branch === 'main')
+const marketContinuity=process.env.GD_MARKET_PROVIDER==='coinlore'||(preview&&branch==='market-continuity')
 const clips = new Set<string>()
 const publicPages = [
   'demo.html', 'how-it-works.html', 'certificates.html', 'shipped.html', 'vs-courses.html',
@@ -43,7 +44,7 @@ const previewLinks = (html: string) => {
 }
 export default defineConfig({
   build: { copyPublicDir: !preview, rollupOptions: { input: ['index.html','watch.html','marketing.html'] } },
-  define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview), __STUDIO_TITLE__: JSON.stringify(studioTitle) },
+  define: { __BUILD__: JSON.stringify(BUILD), __PREVIEW__: JSON.stringify(preview), __STUDIO_TITLE__: JSON.stringify(studioTitle), __MARKET_CONTINUITY__: JSON.stringify(marketContinuity) },
   plugins: [
     preview && {
       name: 'preview-media',

@@ -1,3 +1,4 @@
+import {marketSource,marketCredit,marketCreditUrl} from './marketProviderUI.ts'
 // Shared read-only CoinGecko catalog. No wallet, keys, orders or transactions.
 import './marketCatalog.css'
 import { ID, parseCatalog, searchCatalog, type MarketAsset, type MarketQuote } from './marketCatalogData.ts'
@@ -40,15 +41,15 @@ export function marketCatalogButton(label='All coins', onPick?:(asset:MarketAsse
 }
 export function openMarketCatalog(onPick?:(asset:MarketAsset,quote:MarketQuote)=>void) {
   const focus=document.activeElement instanceof HTMLElement?document.activeElement:null
-  const dlg=el('dialog');dlg.className='gd-market-catalog';dlg.setAttribute('aria-label','CoinGecko market catalog')
+  const dlg=el('dialog');dlg.className='gd-market-catalog';dlg.setAttribute('aria-label',marketSource+' market catalog')
   dlg.addEventListener('keydown',e=>e.stopPropagation())
   const head=el('header'),title=el('h2','Market catalog'),close=el('button','Close');close.type='button';close.onclick=()=>dlg.close();head.append(title,close)
-  const description=el('p','Browse CoinGecko-listed coins and tokens. All game balances and trades are practice only.')
-  const input=el('input');input.type='search';input.placeholder='Search name, symbol or CoinGecko ID';input.setAttribute('aria-label','Search coins and tokens')
+  const description=el('p','Browse '+marketSource+'-listed coins and tokens. All game balances and trades are practice only.')
+  const input=el('input');input.type='search';input.placeholder='Search name, symbol or provider ID';input.setAttribute('aria-label','Search coins and tokens')
   const info=el('p','Loading market catalog…');info.setAttribute('role','status')
   const list=el('div');list.className='gd-market-list'
   const detail=el('section');detail.hidden=true
-  const credit=el('a','Data by CoinGecko API');credit.href='https://www.coingecko.com/en/api';credit.target='_blank';credit.rel='noopener noreferrer'
+  const credit=el('a',marketCredit);credit.href=marketCreditUrl;credit.target='_blank';credit.rel='noopener noreferrer'
   dlg.append(head,description,input,info,list,detail,credit)
   let coins:MarketAsset[]=[],page=0,seq=0
   const paint=()=>{

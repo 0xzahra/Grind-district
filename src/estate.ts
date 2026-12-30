@@ -1,3 +1,4 @@
+import {marketContinuity} from './marketProviderUI.ts'
 // Estate quarter: architect-style villas, a penthouse tower, waterfront marina with promenade + yacht deck,
 // a members' lounge, a plaza and a classic stone quad for the campus. Generic designs, no real buildings.
 // Geometry is merged per material (about a dozen draw calls); pools and yacht detail only on medium/high.
@@ -111,7 +112,8 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     const opal=new THREE.MeshBasicMaterial({color:0xfffbef,toneMapped:false})
     // Six representative NFT collection covers, identified by exact CoinGecko IDs.
     // One texture and one merged draw call across all visible window displays.
-    const coverEntries=gallerySnapshot.nfts.filter((n)=>'image' in n&&typeof n.image==='string').slice(0,6)
+    const curatedCovers=[{id:'punk-5822',name:'CryptoPunks'},{id:'bayc-8817',name:'Bored Ape Yacht Club'},{id:'mayc-2',name:'Mutant Ape Yacht Club'},{id:'pudgy-6873',name:'Pudgy Penguins'},{id:'azuki-9605',name:'Azuki'},{id:'doodles-1',name:'Doodles'}]
+    const coverEntries=marketContinuity?curatedCovers:gallerySnapshot.nfts.filter((n)=>'image' in n&&typeof n.image==='string').slice(0,6)
     const cv=document.createElement('canvas');cv.width=768;cv.height=512;const c2=cv.getContext('2d')!
     const coverMap=new THREE.CanvasTexture(cv);coverMap.colorSpace=THREE.SRGBColorSpace
     const coverGeos:THREE.BufferGeometry[]=[]
@@ -123,6 +125,22 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
     let requested=false
     function requestCovers(){
       if(requested)return;requested=true
+      if(marketContinuity){
+        void fetch('/api/track?op=gallery',{signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).then(j=>{
+          if(!Array.isArray(j?.items))return
+          curatedCovers.forEach((entry,i)=>{
+            const item=j.items.find((v:{id?:string})=>v.id===entry.id)
+            if(!item)return
+            let source=''
+            if(typeof item.svg==='string'&&item.svg.startsWith('data:image/svg+xml')&&item.svg.length<2_000_000){
+             const comma=item.svg.indexOf(',');source=comma>=0?(/;base64,/.test(item.svg)||!/[#<]/.test(item.svg.slice(comma+1))?item.svg:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(item.svg.slice(comma+1))):''
+            }else if(typeof item.img==='string'){try{const u=new URL(item.img);if(u.protocol==='https:'&&u.hostname==='wsrv.nl'&&!u.username&&!u.password&&!u.port)source=u.href}catch{/* no verified artwork */}}
+            if(!source)return
+            const img=new Image();if(!source.startsWith('data:'))img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>{const cx=(i%3)*256,cz=Math.floor(i/3)*256,k=Math.min(220/img.naturalWidth,220/img.naturalHeight);const iw=img.naturalWidth*k,ih=img.naturalHeight*k;c2.drawImage(img,cx+(256-iw)/2,cz+8+(220-ih)/2,iw,ih);coverMap.needsUpdate=true};img.src=source
+          })
+        }).catch(()=>{/* display names when genuine art is unavailable */})
+        return
+      }
       coverEntries.forEach((entry,i)=>{
         if(!('image' in entry)||typeof entry.image!=='string')return
         let u:URL;try{u=new URL(entry.image)}catch{return}

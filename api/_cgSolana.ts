@@ -10,7 +10,9 @@
 // says "too many requests" the last good answer is served. Read-only: nothing is signed or sent on-chain, and
 // trades in the game stay practice trades with in-game money.
 
-export const SOL_CREDIT = 'Data by CoinGecko API · read from Solana mainnet'
+import { useCoinLore, LORE_CREDIT } from './_marketProvider.js'
+import { loreUsdPrice } from './_coinlore.js'
+export const SOL_CREDIT = useCoinLore()?'Read from Solana mainnet; market data unavailable':'Data by CoinGecko API · read from Solana mainnet'
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 const SOL_MINT = 'So11111111111111111111111111111111111111112'
 /** Base's wrapped ETH and the main dollar tokens: the quote side of most pools, never a long-tail token. */
@@ -31,6 +33,7 @@ export function coreApi(): { url: string; headers: Record<string, string> } {
 }
 /** A coin's dollar price (CoinGecko id, e.g. 'solana'), cached for a minute. */
 export function usdPrice(id: string): Promise<number | null> {
+  if(useCoinLore())return loreUsdPrice(id)
   return cached(`usd:${id}`, 60_000, async () => {
     const c = coreApi()
     const j = await getJson(`${c.url}/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=usd`, c.headers) as Record<string, { usd?: number }> | null
@@ -60,7 +63,7 @@ export async function getJson(url: string, headers: Record<string, string>, ms =
     return r.ok ? await r.json() : null
   } catch { return null } finally { clearTimeout(t) }
 }
-export const on = (path: string, ttl: number) => cached(`on:${path}`, ttl, () => { const b = onchain(); return getJson(`${b.url}${path}`, b.headers) })
+export const on = (path: string, ttl: number) => useCoinLore()?Promise.resolve(null):cached(`on:${path}`, ttl, () => { const b = onchain(); return getJson(`${b.url}${path}`, b.headers) })
 async function rpc(method: string, params: unknown[], ttl: number): Promise<unknown | null> {
   return cached(`rpc:${method}:${JSON.stringify(params)}`, ttl, async () => {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000)
@@ -130,7 +133,7 @@ export type SolCheck = {
   closes: number[]; holders: number | null; top10: number | null; gtScore: number | null
   chain: { program: 'spl-token' | 'spl-token-2022' | 'unknown'; mintAuthority: string | null; freezeAuthority: string | null; supply: string; decimals: number; transferFeeBps: number; extensions: string[]; slot: number } | null
   networkFeeUsd: number | null; solUsd: number | null
-  checks: Check[]; score: number; verdict: 'Lower risk' | 'Take care' | 'High risk'
+  checks: Check[]; score: number|null; verdict: 'Lower risk' | 'Take care' | 'High risk'
   links: { explorer: string; solscan: string; coingecko: string }
   at: string; credit: string; via: string
 }
@@ -227,7 +230,8 @@ export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
     else if (chain.program === 'spl-token-2022') add({ id: 'ext', label: 'Token-2022, no risky extras', status: 'ok', says: 'A newer Solana token standard, with no transfer fee, delegate or hook switched on.', source: 'solana' })
   } else add({ id: 'chain', label: 'Chain check unavailable', status: 'unknown', says: 'The Solana network did not answer just now, so the mint could not be read. Try again in a moment.', source: 'solana' })
   checks.push(...marketChecks({ liq, lockedPct, hours, top10, ia, learn: 'solCheck' }))
-  const { score, verdict } = scoreOf(checks)
+  if(useCoinLore())checks.push({id:'market-unavailable',label:'Market checks unavailable',status:'warn',says:'Live pool, liquidity and holder data are not available from the current market source. Contract-only information cannot establish lower risk.',source:'solana'})
+  const { score, verdict:rawVerdict } = scoreOf(checks);const verdict=useCoinLore()&&rawVerdict==='Lower risk'?'Take care':rawVerdict
   const gt = ia.gt_score == null ? null : Math.round(num(ia.gt_score))
   return {
     mint, sym: str(ta?.symbol ?? ia.symbol, 16).toUpperCase(), name: str(ta?.name ?? ia.name, 60), image: pic(ta?.image_url ?? (ia.image as { small?: string } | undefined)?.small ?? ia.image_url),
@@ -235,9 +239,9 @@ export async function solTokenCheck(mint: string): Promise<SolCheck | null> {
     pool: poolId ? { address: poolId, name: str(pd.name, 60), dex: dexName, created, feePct, lockedPct, quote: str(String(pd.name ?? '').split(' / ')[1], 16) } : null,
     closes, holders: holders?.count != null ? num(holders.count) : null, top10, gtScore: gt,
     chain, networkFeeUsd, solUsd,
-    checks, score, verdict,
+    checks, score:useCoinLore()?null:score, verdict,
     links: { explorer: `https://explorer.solana.com/address/${mint}`, solscan: `https://solscan.io/token/${mint}`, coingecko: `https://www.geckoterminal.com/solana/tokens/${mint}` },
-    at: new Date().toISOString(), credit: SOL_CREDIT, via: onchain().via,
+    at: new Date().toISOString(), credit: useCoinLore()?LORE_CREDIT+' · read from Solana mainnet · market checks unavailable':SOL_CREDIT, via: useCoinLore()?'public':onchain().via,
   }
 }
 

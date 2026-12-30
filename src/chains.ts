@@ -1,3 +1,4 @@
+import {marketCredit} from './marketProviderUI.ts'
 // The Chain Atlas: the big blockchains in one place, in plain words. For each: what it is, how it works (consensus,
 // speed, fees), what people build and do there, how people earn there, the risks, and a live demo: its newest block
 // number ticking up as blocks arrive (api/_chains.ts), so a player sees ten-minute Bitcoin blocks next to Solana's
@@ -168,7 +169,7 @@ export function openChainAtlas(): void {
     b.onclick = () => openChain(c.id)
     grid.append(b); cells.set(c.id, { price, tvl })
   }
-  body.append(galleryDirectory('networks'), grid, el('p', 'Prices: data by CoinGecko API · value locked in apps (TVL): DefiLlama · blocks read live from each chain. Education, not financial advice.', 'an-foot'))
+  body.append(galleryDirectory('networks'), grid, el('p', 'Prices: '+marketCredit+' · value locked in apps (TVL): DefiLlama · blocks read live from each chain. Education, not financial advice.', 'an-foot'))
   const ids = [...new Set(CHAINS.map((c) => c.cg).filter(Boolean))]
   void get<{ prices?: Record<string, { usd: number; chg: number }> }>(`op=cg-prices&ids=${ids.join(',')}`).then((j) => {
     for (const c of CHAINS) { const p = j?.prices?.[c.cg]; const cell = cells.get(c.id); if (p && cell) { cell.price.textContent = `${c.coin.split(' ')[0]} ${usd(p.usd)} · ${p.chg >= 0 ? '+' : ''}${p.chg.toFixed(1)}%`; cell.price.dataset.dir = p.chg < 0 ? 'down' : 'up' } }
@@ -222,7 +223,7 @@ export function openChain(id: string): void {
   const site = el('a', `Official site: ${c.site.replace(/^https:\/\/(www\.)?/, '')}`, 'ch-site'); site.href = c.site; site.target = '_blank'; site.rel = 'noopener'
   hero.after(learn)
   if (keys.childElementCount) hero.after(keys)
-  body.append(site, el('p', 'Blocks read live from the chain · prices: data by CoinGecko API · TVL: DefiLlama. Education, not financial advice.', 'an-foot'))
+  body.append(site, el('p', 'Blocks read live from the chain · prices: '+marketCredit+' · TVL: DefiLlama. Education, not financial advice.', 'an-foot'))
   // Lesson keys show the lesson's title.
   void import('./logic.ts').then((m) => { for (const b of learn.querySelectorAll<HTMLButtonElement>("[data-lesson]")) { const meta = m.SKILL_META[b.dataset.lesson as SkillId]; if (meta) b.textContent = `Learn: ${meta.title}  ›` } })
 }

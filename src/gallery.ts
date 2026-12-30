@@ -1,3 +1,4 @@
+import {marketContinuity} from './marketProviderUI.ts'
 // Grind Art Gallery: "ON-CHAIN", an exhibition of NFTs read live from Ethereum (api/_gallery.ts resolves each
 // token's metadata, image and current owner from the chain). A white-walled hall with a warm oak floor and track
 // lights: Beeple on the north wall (EVERYDAYS: THE FIRST 5000 DAYS as the centrepiece, HUMAN ONE beside it), Yuga
@@ -144,7 +145,7 @@ function openGuide(): void {
   head.append(t, x)
   const ul = el('ul', '', 'gm-brief')
   for (const l of [
-    'The ground-floor curated works are read from Ethereum. Upper-floor collection plaques are indexed by CoinGecko across supported networks; a listing does not establish current community activity.',
+    marketContinuity?'The original curated works are read from Ethereum. The full external collection index is temporarily unavailable; curated examples remain on display.':'The ground-floor curated works are read from Ethereum. Upper-floor collection plaques are indexed by CoinGecko across supported networks; a listing does not establish current community activity.',
     'An NFT is a record on a blockchain that says who owns a token. The picture is usually stored elsewhere (IPFS or the creator’s server) and linked from the token.',
     'Some works keep the picture itself on-chain: the CryptoPunks on the west wall are drawn from data inside an Ethereum contract.',
     'Art Blocks works are generative: code stored on-chain draws each piece from the token’s own random hash.',

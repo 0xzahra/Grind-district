@@ -1,3 +1,4 @@
+import {marketCredit} from './marketProviderUI.ts'
 import { createZahraGuide } from './zahraGuide.ts'
 // The Rug Radar: the reason to come back tomorrow. Every day, three brand-new Solana tokens (CoinGecko on-chain
 // data, minted in the last hours). The player reads each one's safety check and calls it: "Rug coming", "Will drop"
@@ -155,7 +156,7 @@ async function showToday(body: HTMLElement, finish: (m: string) => void): Promis
       row.append(calls); nodes.push(row)
     }
     if (done) nodes.push(el('p', `⏳ Results in ${untilReveal()} (after midnight UTC). Come back tomorrow to see if you were right.`, 'rr-wait'))
-    nodes.push(statsBox(), el('p', 'Practice only: no money, no stakes. Data by CoinGecko API · read from Solana mainnet.', 'an-foot'))
+    nodes.push(statsBox(), el('p', 'Practice only: no money, no stakes. '+marketCredit+' · read from Solana mainnet; market checks may be unavailable.', 'an-foot'))
     body.replaceChildren(...nodes)
   }
   // After reading a token's check (its own window), come back to the Radar.

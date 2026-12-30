@@ -1,3 +1,4 @@
+import {marketSource} from './marketProviderUI.ts'
 import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 import { bindTradingTheme } from './tradingTheme.ts'
@@ -100,7 +101,7 @@ export function openTokenResearchPractice(onClose?: () => void): void {
     const rules = node('p', 'Market cap = price × circulating supply. Here FDV = price × known maximum supply.', 'tr-rule')
     const next = node('button', 'Inspect the evidence', 'tr-primary')
     next.onclick = () => open('evidence')
-    main.append(table, rules, worked, glossary, next, marketCatalogButton('Browse real CoinGecko quotes separately'))
+    main.append(table, rules, worked, glossary, next, marketCatalogButton('Browse real '+marketSource+' quotes separately'))
     return heading
   }
 

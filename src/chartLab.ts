@@ -1,3 +1,4 @@
+import {marketContinuity,marketSource} from './marketProviderUI.ts'
 import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 // Grind District Chart Lab — Realistic OHLCV candlestick chart, full step-by-step
 // Bar Replay, candlestick & chart pattern labels, optional indicators, and paper positions.
@@ -320,14 +321,14 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
   }
 
   function selectTimeframe(next: LabTimeframe) {
-    if(isCatalogPair(pair)&&!['4h','30m','1D'].includes(next))return
+    if(isCatalogPair(pair)&&!(marketContinuity?['1D']:['4h','30m','1D']).includes(next))return
     tf = next
     loadPairAndTf()
   }
 
   pairSelect.onchange = () => {
     pair = catalogPairs.get(pairSelect.value) ?? chartPairs.find(p => p.symbol === pairSelect.value) ?? chartPairs[0]
-    if(isCatalogPair(pair)){tf='4h';showVolume=false}
+    if(isCatalogPair(pair)){tf=marketContinuity?'1D':'4h';showVolume=marketContinuity}
     loadPairAndTf()
   }
 
@@ -702,7 +703,7 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
       `<span>H <strong>${fmtPrice(bar.high)}</strong></span>` +
       `<span>L <strong>${fmtPrice(bar.low)}</strong></span>` +
       `<span>C <strong class="${dirCls}">${fmtPrice(bar.close)}</strong></span>` +
-      `<span>Vol <strong>${isCatalogPair(pair)?'N/A':fmtVol(bar.volume)}</strong></span>` +
+      `<span>Vol <strong>${isCatalogPair(pair)&&!marketContinuity?'N/A':fmtVol(bar.volume)}</strong></span>` +
       `<span class="${dirCls}">${dir}</span>` +
       `<span>Body <strong>${fmtPrice(bodyAbs)} (${bodyPct.toFixed(2)}%)</strong></span>`
   }
@@ -737,12 +738,12 @@ export function openChartLab(onClose?: () => void, initial?: { period?: Period; 
 
     const all = activeCandles()
     dialog.classList.toggle('cl-market-catalog-active',isCatalogPair(pair))
-    for(const [frame,b] of tfButtons) b.disabled=isCatalogPair(pair)&&!['4h','30m','1D'].includes(frame)
+    for(const [frame,b] of tfButtons) b.disabled=isCatalogPair(pair)&&!(marketContinuity?['1D']:['4h','30m','1D']).includes(frame)
     const hasVolume = all.some(c=>c.volume !== null)
-    if(isCatalogPair(pair))showVolume=false
+    if(isCatalogPair(pair)&&!marketContinuity)showVolume=false
     volBtn.setAttribute('aria-pressed',String(showVolume))
     volBtn.disabled=!hasVolume
-    if (!all.length) { ohlcHud.replaceChildren();patPop.hidden=true;livePriceEl.textContent='—';liveChgEl.textContent='';feedTag.textContent=series.venue;svgMount.replaceChildren(el('p','No candle data available. CoinGecko catalog assets use its supported OHLC intervals.','cl-pos-empty'));renderDrawer();return }
+    if (!all.length) { ohlcHud.replaceChildren();patPop.hidden=true;livePriceEl.textContent='—';liveChgEl.textContent='';feedTag.textContent=series.venue;svgMount.replaceChildren(el('p','No candle data available. '+marketSource+' catalog assets use its supported OHLC intervals.','cl-pos-empty'));renderDrawer();return }
 
     // Update top market bar
     const latest = all.at(-1)!

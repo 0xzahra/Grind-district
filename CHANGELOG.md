@@ -99,3 +99,7 @@ Test commit [5591fdc](https://github.com/0xzahra/Grind-district/commit/5591fdc1a
 - Local TypeScript/build and automated tests, 390×844 and 1280×800 real WebGL guest-entry tests passed; the hosted preview returned HTTP 200 and all 32 hosted films matched their verified checksums. No physical-device frame rate is claimed. The production branch was not changed; owner review remains required.
 
 See [Studio GDD](docs/GDD.md) and [wallet design constraints](docs/studio-wallet-packs.md).
+
+## Market continuity (isolated preview candidate)
+
+Alternate attributed commercial-use market source, native daily catalog candles, source-specific asset IDs, EVM registry, curated on-chain exhibits, and explicit unavailable states for missing DEX/NFT data. No production activation or key removal.
