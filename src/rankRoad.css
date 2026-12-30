@@ -1,0 +1,29 @@
+/* Rank ladder appears in Profile as well as Wallet. Use the current UI theme
+   on the component itself, not only inside the old command-centre sheet. */
+html body .rk { min-width:0; max-width:100%; container-type:inline-size; overflow:visible; }
+html body .rk .rk-road { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px 4px; overflow:visible; padding:6px 2px 14px; scroll-snap-type:none; }
+html body .rk .rk-road::before { display:none; }
+html body .rk .rk-stop { min-width:0!important; min-height:64px!important; width:100%!important; padding:4px 0!important; text-shadow:none!important; }
+html body .rk .rk-stop small { font-size:12px; line-height:1.25; white-space:nowrap; }
+html body .rk .rk-medal.sm { width:46px; height:46px; }
+html body .rk .rk-medal.sm .rk-glyph { font-size:24px; }
+html body .rk .rk-card { grid-template-columns:auto minmax(0,1fr) auto; min-width:0; }
+html body .rk .rk-card > div { min-width:0; }
+html body .rk .rk-foot { color:#b9bcbd!important; opacity:1; line-height:1.5; }
+html body .rk .rk-buy:disabled { filter:none; opacity:.78; color:#251d0e!important; }
+html[data-ui='light'] body .rk { background:linear-gradient(155deg,#fffdfa,#f3eee1)!important; border:1px solid #d8cdb5!important; color:#1c3028!important; box-shadow:none!important; }
+html[data-ui='light'] body .rk .rk-card { background:#fffdf8!important; border:1px solid #d8cdb5!important; }
+html[data-ui='light'] body .rk :is(.rk-head .rk-note,.rk-card small,.rk-foot,.rk-stop small) { color:#47584d!important; opacity:1!important; text-shadow:none!important; -webkit-text-fill-color:currentColor!important; }
+html[data-ui='light'] body .rk :is(.rk-card b,.rk-head b,.rk-stop.sel small,.rk-stop.now small) { color:#142d23!important; -webkit-text-fill-color:currentColor!important; text-shadow:none!important; }
+html[data-ui='light'] body .rk .rk-bar { background:#e4dac3!important; }
+html[data-ui='light'] body .rk .rk-tag { background:#eee8d8!important; color:#514329!important; }
+html[data-ui='light'] body .rk .rk-medal { box-shadow:0 0 0 2px #fff,inset 0 2px 3px #fff8,inset 0 -3px 5px #0004,0 4px 9px #35281035; }
+html[data-ui='light'] body .rk .rk-stop.now .rk-medal { box-shadow:0 0 0 2px #fff,0 0 0 4px #a5761e,inset 0 2px 3px #fff8,inset 0 -3px 5px #0004; }
+html[data-ui='light'] body .rk .rk-stop.next .rk-medal { animation:none; box-shadow:0 0 0 2px #fff,0 0 0 4px #b3aa93,inset 0 2px 3px #fff8,inset 0 -3px 5px #0004; }
+html[data-ui='light'] body .rk .rk-stop:not(.done):not(.now):not(.next) .rk-medal { filter:grayscale(.5) brightness(.92); }
+@container (max-width:410px) {
+  html body .rk .rk-road { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  html body .rk .rk-medal.sm { width:48px; height:48px; }
+  html body .rk .rk-card { grid-template-columns:auto minmax(0,1fr); }
+  html body .rk :is(.rk-buy,.rk-tag) { grid-column:1/-1; text-align:center; width:100%!important; min-height:42px!important; }
+}

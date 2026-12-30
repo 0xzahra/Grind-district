@@ -82,3 +82,25 @@ main details[open]>summary::after { transform:rotate(225deg); margin-top:4px }
 @media (prefers-reduced-motion:no-preference) {
   main summary::after { transition:transform .16s ease }
 }
+
+/* Clear, aligned disclosure rows on narrow screens. Never rely on the native
+   marker or an inline pseudo-element (which can collapse to a stray bar). */
+#picker > summary, .issue > summary {
+  display:flex; align-items:center; flex-wrap:nowrap; list-style:none; gap:9px;
+}
+#picker > summary::-webkit-details-marker, .issue > summary::-webkit-details-marker { display:none }
+#picker > summary::marker, .issue > summary::marker { content:'' }
+#picker > summary::after, .issue > summary::after {
+  display:block; flex:0 0 8px; width:8px; height:8px; box-sizing:border-box;
+  margin:0 4px 3px 3px; border:solid currentColor; border-width:0 1.8px 1.8px 0;
+}
+#picker[open] > summary::after, .issue[open] > summary::after { margin-top:5px }
+#picker > summary #span { min-width:0; margin-inline-start:auto; text-align:right; line-height:1.3 }
+.issue > summary > :first-child { flex:1 1 auto; min-width:0; line-height:1.35 }
+.issue > summary .badge { flex:0 0 auto; margin-left:auto; padding:4px 9px; border-radius:999px; color:var(--sub); background:color-mix(in srgb,var(--line) 45%,transparent); white-space:nowrap }
+.issue[open] > summary .badge { color:var(--gold) }
+@media(max-width:375px) {
+  #picker > summary,.issue > summary { gap:6px }
+  #picker > summary #span { font-size:11px }
+  .issue > summary .badge { padding:3px 6px; font-size:11px }
+}

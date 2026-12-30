@@ -640,7 +640,7 @@ html body #menu.entry-on #entry.en-studio .en-options .en-account:not([hidden]) 
 }
 
 /* Privacy choices is a button inside the link grid, so it never received the tile styles. */
-html body #menu.entry-on #entry .en-options .en-links .en-privacy-settings {
+html body #menu.entry-on #entry .en-options .en-links :is(.en-privacy-settings, #studio-slideshow-toggle) {
   appearance: none !important;
   -webkit-appearance: none !important;
   display: flex !important;
@@ -664,14 +664,14 @@ html body #menu.entry-on #entry .en-options .en-links .en-privacy-settings {
   box-shadow: inset 0 1px #fff2, 0 2px #031710 !important;
   opacity: 1 !important;
 }
-html[data-ui='light'] body #menu.entry-on #entry .en-options .en-links .en-privacy-settings {
+html[data-ui='light'] body #menu.entry-on #entry .en-options .en-links :is(.en-privacy-settings, #studio-slideshow-toggle) {
   color: #102e25 !important;
   -webkit-text-fill-color: #102e25 !important;
   background: linear-gradient(#ffffff, #eef6f2) !important;
   border: 1px solid #9fbfb2 !important;
   box-shadow: 0 1px 2px #142a2426 !important;
 }
-html body #menu.entry-on #entry .en-options .en-links .en-privacy-settings:focus-visible {
+html body #menu.entry-on #entry .en-options .en-links :is(.en-privacy-settings, #studio-slideshow-toggle):focus-visible {
   outline: 2px solid #00e676 !important;
   outline-offset: 2px;
 }

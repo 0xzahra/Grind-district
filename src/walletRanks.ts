@@ -6,6 +6,7 @@
 //   price, and a tap to the shop that sells it.
 import { RANKS, RANK_START, rankFor, progressToNext } from './logic.ts'
 import { getSave } from './state.ts'
+import './rankRoad.css'
 import { itemPic } from './itemPics.ts'
 
 export const GLYPH = ['🦐', '🦀', '🐟', '🐬', '🦈', '🐋']
@@ -32,7 +33,7 @@ export function renderRankRoad(root: HTMLElement, o: { toppedUp: number; total: 
   head.append(bar, el('small', nextR ? `Next: ${nextR.label}. Learn on Campus, or buy it below.` : 'Top of the ladder.', 'rk-note'))
   const road = el('div', '', 'rk-road')
   RANKS.forEach((r, i) => {
-    const b = el('button', '', `rk-stop${i < now ? ' done' : ''}${i === now ? ' now' : ''}${i === now + 1 ? ' next' : ''}${i === sel ? ' sel' : ''}`); b.type = 'button'
+    const b = el('button', '', `rk-stop${i < now ? ' done' : ''}${i === now ? ' now' : ''}${i === now + 1 ? ' next' : ''}${i === sel ? ' sel' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', String(i === sel)); if(i === now) b.setAttribute('aria-current','true')
     b.append(medal(i, 'sm'), el('small', r.label))
     b.onclick = () => { picked = i; renderRankRoad(root, o) }
     road.append(b)
@@ -53,7 +54,6 @@ export function renderRankRoad(root: HTMLElement, o: { toppedUp: number; total: 
   const foot = el('p', sel === now + 1 && o.toppedUp <= 5 ? 'Top up more than $5 to buy the next rank. Ranks are always free to earn by learning.' : 'Ranks are earned free by learning and showing up.', 'cc-muted rk-foot')
   box.append(head, road, card, foot)
   root.replaceChildren(box)
-  requestAnimationFrame(() => { const on = road.querySelector<HTMLElement>('.sel'); if (on) road.scrollLeft = Math.max(0, on.offsetLeft - (road.clientWidth - on.offsetWidth) / 2) })
 }
 
 export type ShopCard = { title: string; sub: string; price: string; pic?: string; icon?: string; tone: string; go: () => void }
