@@ -145,7 +145,7 @@ export function studio(f:Film,o:Options){
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
  const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:newMentorEdition
  const mentorDownload=()=>offlineManifest?(validatedMentorDownload(classicFilm?offlineManifest:studioDownloadEdition(offlineManifest,preferHD),f)??validatedMentorDownload(studioDownloadEdition(offlineManifest),f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload())}
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat,...(!guided&&__STUDIO_TITLE__?{cinematicDraw:(g:CanvasRenderingContext2D,t:number,k:number)=>drawBeat(g,t,k,true,true),warmVisuals:()=>Promise.all(f.beats.map(warmLessonMarks))}:{})},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload())}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')

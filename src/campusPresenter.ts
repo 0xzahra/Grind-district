@@ -4,47 +4,21 @@ import './campusPresenter.css'
 
 export type VisualClock = (time:number,running:boolean,rate:number,duration?:number)=>void
 
-const desks = new Set(['spot','risk','marketCaps','flowRead','topDown','cycleRisk','tradeFoundations','tradeCandles','tradeLabRisk','tradeAdvancedPatterns','tradeSmcStructure','tradeSmcZones','stockTokens','memes','staking','stables','liquidity','swapFees','defi','money','moneyPaths'])
-const safety = new Set(['wallets','custody','explorer','solCheck','records','scams','redFlags','p2pSharks','w2Boss','challenge','quantumKeys','airdrops','chainTraits','trilemma','aiEvidence'])
-const teams = new Set(['marketing','growth','discipline','consistency','psychology','procrastination','listening','conversation','speaking','temperament','ethics','community','content','web2Skill','corporateRecords','building','agents','aiReview','aiAgentReview','timePaths','builderPaths','earnWays','w5Boss','daos','carbon'])
-export function campusSet(lesson:string) {
- return desks.has(lesson) ? 'trading' : safety.has(lesson) ? 'safety' : teams.has(lesson) ? 'workshop' : 'arcade'
-}
-
-// People & Stories uses the real city stills, separate from the narrated Campus performance.
-const scenery={
- arcade:['premium-campus-exterior.webp','beach-real.webp','park-rides.webp','campus-interior-real.webp','mcgrind-street-real.webp'],
- trading:['premium-bank-upper.webp','mcgrind-street-real.webp','beach-real.webp','premium-campus-exterior.webp','park-rides.webp'],
- safety:['campus-interior-real.webp','premium-campus-exterior.webp','beach-real.webp','premium-metro-cabin.webp','park-zoo.webp'],
- workshop:['mcgrind-street-real.webp','campus-interior-real.webp','park-rides.webp','beach-real.webp','premium-campus-exterior.webp'],
-} as const
-export function campusScenery(lesson:string,index:number){const list=scenery[campusSet(lesson)];return '/screens/studio/'+list[Math.max(0,Math.floor(index))%list.length]}
-export type CampusShot = 'standing' | 'seated' | 'walking'
-/** Give each subject a recognizable setting. Change B-roll between beats, not in the
- * middle of a diagram: analytical topics open at the trading or safety desk, life
- * and career topics open as a seated discussion; fundamentals can open with a walk.
- * The existing topic-specific narration, chart, illustration and grading stay intact. */
-export function campusShot(lesson:string,beatIndex:number):CampusShot {
- const set=campusSet(lesson),i=Math.max(0,Math.floor(beatIndex))
- if(i===0)return set==='workshop'?'seated':set==='arcade'?'walking':'standing'
- if(i%5===4)return 'walking'
- if(i%3===2)return 'seated'
- return 'standing'
-}
+import {campusLocation,campusVideoSource} from './campusScenePlan.ts'
+export {campusSet,campusShot,campusScenery,campusLocation,campusVideoSource} from './campusScenePlan.ts'
+export type {CampusShot} from './campusScenePlan.ts'
 
 /** Silent, shot-on-location game performance alongside the existing beat-specific art.
  * The lesson player is the only narrator and owns playback, captions and grading. */
 export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false, beatIndex=0, cutout=true) {
  if (!__STUDIO_TITLE__ || junior || !isEnglish() || new URLSearchParams(location.search).get('mentorClipPilot')==='0') return
- const set=campusSet(lesson),originalShot=campusShot(lesson,beatIndex)
- const outdoor = beatIndex%5===1?'campus-plaza':beatIndex%5===2?'park-walk':beatIndex%5===3?'waterfront-walk':undefined
- const shot=outdoor?'walking':originalShot
+ const {set,shot,location:outdoor}=campusLocation(lesson,beatIndex)
+ const source=campusVideoSource(lesson,beatIndex)
  const stage=document.createElement('div')
  stage.className='st-campus-presenter'+(cutout?' st-campus-cutout-scene':'')
  stage.dataset.campusSet=set
  stage.dataset.campusShot=shot
- const source='/campus/presenter/'+(outdoor??(shot==='seated'?'mentor-seated':shot==='walking'?'mentor-walk':set))
- stage.dataset.campusLocation=outdoor??set
+ stage.dataset.campusLocation=outdoor
  const host=document.createElement('div')
  host.className='st-campus-host'
  const actor=document.createElement('video')
@@ -92,7 +66,7 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  if(cutout){
   host.style.backgroundImage=`url('${source}.webp')`
   illustration.classList.add('st-cutout-art')
-  host.append(actor,illustration);stage.append(host,caption)
+  host.append(actor,illustration,caption);stage.append(host)
 
  }else {host.append(actor);stage.append(host,caption,illustration)}
  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection

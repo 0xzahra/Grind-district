@@ -2,6 +2,7 @@ import qrcode from 'qrcode-generator'
 import { nextLesson } from './lessonSequence.ts'
 import { clipKey } from './speech.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
+import { campusVideoSource } from './campusScenePlan.ts'
 
 export const narration = (line:string) => {
  const key=clipKey(line)
@@ -31,6 +32,8 @@ export type ExportFilm = {
  id:string; title:string
  beats:readonly {level:string;heading:string;text:string}[]
  draw:(g:CanvasRenderingContext2D, seconds:number, index:number)=>void
+ cinematicDraw?:(g:CanvasRenderingContext2D, seconds:number,index:number)=>void
+ warmVisuals?:()=>Promise<unknown>
 }
 
 // Recheck after recording, including sessions that expire during long lessons.
@@ -99,12 +102,47 @@ function nextCard(id:string){
  ctx.fillStyle='white';ctx.font='bold 25px Arial';ctx.fillText(link,360,505,650)
  return card
 }
+// Portrait video renderer uses the same actual city performances as Campus.
+type FilmScene={video:HTMLVideoElement;poster:HTMLImageElement;ready:boolean;playing:boolean}
+const drawCover=(g:CanvasRenderingContext2D,img:CanvasImageSource,iw:number,ih:number,x:number,y:number,w:number,h:number)=>{
+ const ratio=Math.max(w/iw,h/ih),sw=w/ratio,sh=h/ratio
+ g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)
+}
+async function filmScene(source:string,signal:AbortSignal):Promise<FilmScene>{
+ const video=document.createElement('video'),poster=new Image()
+ video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto'
+ poster.src=source+'.webp'
+ // Decode the poster before recording. A supported browser can render the
+ // original scene even if autoplay fails; never substitute an invented frame.
+ await poster.decode()
+ const prepared:FilmScene={video,poster,ready:false,playing:false}
+ await new Promise<void>((resolve,reject)=>{
+  const finish=()=>{clearTimeout(timer);video.removeEventListener('loadeddata',loaded);video.removeEventListener('error',finish);signal.removeEventListener('abort',aborted);resolve()}
+  const loaded=()=>{prepared.ready=true;finish()}
+  const aborted=()=>{clearTimeout(timer);reject(signal.reason)}
+  const timer=window.setTimeout(finish,12000)
+  video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('error',finish,{once:true});signal.addEventListener('abort',aborted,{once:true});video.src=source+'.mp4';video.load()
+ })
+ return prepared
+}
+function spokenCaption(g:CanvasRenderingContext2D,text:string,elapsed:number,duration:number){
+ const words=text.trim().split(/\s+/).filter(Boolean),parts:string[][]=[]
+ for(let i=0;i<words.length;i+=7)parts.push(words.slice(i,i+7))
+ const part=parts[Math.min(parts.length-1,Math.floor(Math.max(0,elapsed)/Math.max(.2,duration)*parts.length))]??words
+ const lines:string[]=[];let line='';g.font='800 37px Arial'
+ for(const word of part){if(line&&g.measureText(line+' '+word).width>610){lines.push(line);line=''}line+=(line?' ':'')+word}if(line)lines.push(line)
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#051a13';g.lineWidth=6
+ const y=1130-(lines.length-1)*23
+ lines.forEach((l,i)=>{g.strokeText(l,360,y+i*46,620);g.fillStyle='#fff9ec';g.fillText(l,360,y+i*46,620)})
+}
 export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:string)=>void):Promise<File>{
  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('Video export needs a current version of Safari, Chrome or Firefox.')
  const type=formats.find(t=>MediaRecorder.isTypeSupported(t))
  if(!type)throw Error('This browser cannot record video. Try Safari or Chrome.')
  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280
  const g=canvas.getContext('2d',{alpha:false})!
+ const overlay=document.createElement('canvas');overlay.width=720;overlay.height=540
+ const og=overlay.getContext('2d',{alpha:true})!
  const logo=new Image();logo.src='/brand/logo-new.webp'
  const stream=canvas.captureStream(24)
  const audio=new AudioContext()
@@ -112,13 +150,21 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t))
  const parts:Blob[]=[]
  let recorder:MediaRecorder|undefined,failed=false
+ const scenes=new Map<string,FilmScene>();let activeScene:FilmScene|undefined
  try{
   const [allowed]=await Promise.all([exportAccess(signal),audio.resume(),logo.decode(),document.fonts.ready])
   if(!allowed)throw Error('Please sign in again before downloading.')
   const {track,starts}=await soundtrack(film,signal,progress)
   signal.throwIfAborted()
-  const card=nextCard(film.id)
-  const expected=track.duration
+  const credit=new Image();credit.src='/campus/video-credits.webp';await credit.decode()
+  if(film.cinematicDraw){
+   progress('Preparing the city performances and teaching cutouts')
+   await film.warmVisuals?.()
+   const sources=[...new Set(film.beats.map((_,i)=>campusVideoSource(film.id,i)))]
+   for(const source of sources){signal.throwIfAborted();scenes.set(source,await filmScene(source,signal))}
+  }
+  const expected=track.duration,legacyOutro=film.cinematicDraw?0:3.5,recordDuration=expected+legacyOutro+6
+  const card=legacyOutro?nextCard(film.id):null
   const voice=audio.createBufferSource()
   voice.buffer=track
   voice.connect(destination)
@@ -129,18 +175,35 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   const last=film.beats.length-1
   let i=-1
   const draw=(time:number)=>{
+    if(time>=expected){if(activeScene&&!activeScene.video.paused)activeScene.video.pause();if(card&&time<expected+legacyOutro){g.fillStyle='#07171e';g.fillRect(0,0,720,1280);g.drawImage(card,0,340)}else g.drawImage(credit,0,0,720,1280);return}
     while(i<last&&time>=starts[i+1]!){
      i++
+     if(activeScene){activeScene.video.pause();activeScene.playing=false}
+     activeScene=scenes.get(campusVideoSource(film.id,i))
+     const entering=activeScene
+     if(entering?.ready){entering.video.currentTime=0;void entering.video.play().then(()=>{if(activeScene===entering)entering.playing=true}).catch(()=>{})}
      progress('Recording clip '+(i+1)+' / '+film.beats.length)
     }
     const t=time-starts[i]!,beat=film.beats[i]!
+    if(film.cinematicDraw&&activeScene){
+     const source=activeScene.video,poster=activeScene.poster
+     g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
+     if(source.readyState>=2&&source.videoWidth&&activeScene.playing)drawCover(g,source,source.videoWidth,source.videoHeight,0,0,720,1280)
+     else drawCover(g,poster,poster.naturalWidth,poster.naturalHeight,0,0,720,1280)
+     const shade=g.createLinearGradient(0,510,0,1180);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231ba8');shade.addColorStop(1,'#0a231bf2');g.fillStyle=shade;g.fillRect(0,510,720,770)
+     og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,594,720,448)
+     // A modest topic label and standalone caption, rather than a panel.
+     g.textAlign='left';g.textBaseline='middle';g.fillStyle='#f7f2e4';g.font='750 22px Arial';g.shadowColor='#061310';g.shadowBlur=5;g.fillText(film.title,50,53,620);g.shadowBlur=0
+     const duration=i===last?expected-starts[i]!:starts[i+1]!-starts[i]!
+     spokenCaption(g,beat.text,t,duration)
+     return
+    }
     g.fillStyle='#07171e';g.fillRect(0,0,720,1280)
     g.drawImage(logo,47,24,132,82)
     g.font='bold 23px Arial';g.textAlign='right';g.textBaseline='middle';g.fillStyle='#8ff3c2'
     g.fillText(beat.level.toUpperCase(),672,67,440)
     caption(g,beat.heading===film.title?film.title:beat.heading,126,118,42,'white')
-    if(i===last&&expected-time<3.5)g.drawImage(card,0,252)
-    else {g.save();g.translate(0,252);film.draw(g,t,i);g.restore()}
+    {g.save();g.translate(0,252);film.draw(g,t,i);g.restore()}
     caption(g,beat.text,830,360,37,'#f6f5ef')
     g.fillStyle='#31494b';g.fillRect(50,1212,620,6)
     g.fillStyle='#42fca5';g.fillRect(50,1212,620*Math.min(1,time/expected),6)
@@ -157,17 +220,18 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
      clearInterval(timer);reject(Error('Recording interrupted. Keep this page open and retry.'));return
     }
     try {draw(time)}catch(e){clearInterval(timer);reject(e);return}
-    if(time>=expected){clearInterval(timer);resolve()}
+    if(time>=recordDuration){clearInterval(timer);resolve()}
    },1000/24)
   })
   rec.stop();await stopped
   if(failed||!parts.length)throw Error('The video could not be saved.')
   const format=type.split(';')[0]!
   const file=new File(parts,'Grind-District-'+film.id+'-full.'+format.split('/')[1],{type:format})
-  await checkDuration(file,expected)
+  await checkDuration(file,recordDuration)
   return file
  }finally{
   if(recorder?.state==='recording')recorder.stop()
+  for(const {video} of scenes.values()){video.pause();video.removeAttribute('src');video.load()}
   stream.getTracks().forEach(t=>t.stop());void audio.close()
  }
 }

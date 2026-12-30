@@ -112,3 +112,24 @@ if(new URLSearchParams(location.search).get('mentor')==='yes'){
  }
  globalThis.mentorHDReady=true
 }
+// On-location seated contemplative shot, the existing park bench and mentor
+// rig, slow real camera move with a small natural look-around.
+if(new URLSearchParams(location.search).get('seatedMentor')==='yes'){
+ const {posedHuman}=await import('../../src/humans.ts'),{ZAHRA_CAST}=await import('../../src/livePortraits.ts')
+ let actor
+ await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('seated mentor unavailable')),60000);actor=posedHuman(ZAHRA_CAST.m,{pose:'sit',height:ZAHRA_CAST.h,extras:ZAHRA_CAST.extras,seatY:.46,restHands:true,onReady:()=>{clearTimeout(t);resolve()}});s.add(actor)})
+ const head=actor.getObjectByName('Bip01_Head'),rest=head?.quaternion.clone()
+ const fill=new T.DirectionalLight(0xffecd5,1.05);fill.position.set(-134,135,148);s.add(fill)
+ globalThis.captureSeatedMentor=(x,z,yaw,t,w,h)=>{
+  // Park benches use the same seat convention as the in-game interaction.
+  const forwardX=Math.sin(yaw),forwardZ=Math.cos(yaw),sideX=Math.cos(yaw),sideZ=-Math.sin(yaw)
+  const ax=x+forwardX*.05,az=z+forwardZ*.05
+  actor.position.set(ax,0,az);actor.rotation.y=yaw;actor.updateMatrixWorld(true)
+  if(head&&rest){head.quaternion.copy(rest);head.rotateY(.06*Math.sin(t*.65));head.rotateX(.02*Math.sin(t*.8))}
+  fill.position.set(ax+forwardX*3+sideX*1.5,2.6,az+forwardZ*3+sideZ*1.5)
+  const orbit=.33+.055*t,dx=forwardX*2.85+sideX*orbit,dz=forwardZ*2.85+sideZ*orbit
+  prepare('park-rides',[ax+dx,1.47,az+dz],[ax,.93,az],w,h,.56);cam.fov=49;cam.updateProjectionMatrix()
+  r.render(s,cam);return r.domElement.toDataURL('image/webp',.92).split(',')[1]
+ }
+ globalThis.seatedMentorReady=true
+}

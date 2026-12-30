@@ -3,3 +3,11 @@ All scenery from the game's existing public assets. Tokyo Shibuya Crossing photo
 Mt. Gox logo (public-domain simple logo, trademark used only to identify the historical subject), resized/encoded: https://commons.wikimedia.org/wiki/File:Logo_of_Mt._Gox.svg.
 Early Bitcoin gold coin logo (public domain by Satoshi Nakamoto, February 2010), resized/encoded: https://commons.wikimedia.org/wiki/File:Bitcoin.png.
 Court decision and public trustee date notice excerpt images cropped for education: https://www.mtgox.com/img/pdf/20140424_decision.pdf and https://www.mtgox.com/img/pdf/20261016_b3a13e0f-55f6-4653-913b-be80762390e8_announcement_en.pdf. No resemblance to an actual individual is synthesized; documents are linked in the story. No affiliation or endorsement implied.
+
+New documentary illustrations and historical photographs, 30 December 2026:
+- Vitalik Buterin 2015 conference photograph by John Phillips for TechCrunch, source https://commons.wikimedia.org/wiki/File:Vitalik_Buterin_(cropped).jpg, CC BY 2.0 https://creativecommons.org/licenses/by/2.0/ (resized/cropped).
+- Changpeng Zhao at Web Summit 2022 by Piaras Ó Mídheach/Web Summit via Sportsfile, source https://commons.wikimedia.org/wiki/File:2022_-_Q%26A_PO1_4698_(52472434085).jpg, CC BY 2.0 (resized/cropped).
+- First Bitcoin whitepaper title excerpt: https://bitcoin.org/bitcoin.pdf; Hal Finney's first Bitcoin tweet screenshot PD text / CC0 by krassotkin: https://commons.wikimedia.org/wiki/File:First_tweet_about_bitcoin.png.
+- Ethereum color diamond: Ethereum Foundation, CC BY 4.0 https://commons.wikimedia.org/wiki/File:Eth-diamond-(color).svg.
+- No no-cost verified license was identified for portraits of Mark Karpelès, Martti Malmi, Jeff Yan or Ansem. Their episodes use authentic documents, verified marks and original symbolic educational images rather than invented likenesses. Satoshi's actual identity remains unconfirmed.
+The portraits identify historical subjects only. No permission to endorse Grind District is implied. No copyrighted music or archival audio is used. Narration is original synthetic speech from the public-domain LJ Speech training source; https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/en/en_US/ljspeech/medium/MODEL_CARD.

@@ -19,7 +19,7 @@ try {
     assert.equal(info.ink,'rgb(255, 249, 236)');
     const expected=lesson==='chainBlocks'?'walking':['chainTraits','tradeFoundations'].includes(lesson)?'standing':'seated'
     assert.equal(info.shot,expected);assert(info.mentor&&!info.label);assert.match(info.scenery,/\/campus\/presenter\//); assert(info.text.length>0&&info.transcript.includes(info.text))
-    assert(info.actor.bottom<=info.cap.top+1&&info.art.top>=info.actor.top&&info.art.bottom<=info.actor.bottom+1,'Cutout is inside scenic stage; caption remains outside')
+    assert(info.art.top>=info.actor.top&&info.art.bottom<=info.cap.top+1&&info.cap.bottom<=info.actor.bottom+1,'Cutout and transparent caption occupy nonoverlapping regions inside the scene')
     assert(info.scroll===w&&info.cap.left>=0&&info.cap.right<=w+1,'No horizontal clipping')
     console.log('PASS',w,lesson,info.text)
     if(lesson==='chainTraits'&&w===390)await p.screenshot({path:'/tmp/lesson-chainTraits-390.png',fullPage:true})
