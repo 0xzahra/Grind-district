@@ -1,3 +1,4 @@
+import {marketSource,marketCredit,marketCreditUrl} from './marketProviderUI.ts'
 // Any coin: when the Spot search finds nothing on the listed desk (or always, under the list), it also asks
 // CoinGecko, so a player can find any coin by name or symbol (ETHFI, a new Solana token, anything CoinGecko lists)
 // and practise trading it at its live price with in-game cash. Never real crypto, never a top-up: the money is the
@@ -10,7 +11,7 @@ import { LEVERAGE, isExternal, liqPrice, openPerp, perpCash, perps, setExternalP
 
 export type Found = { id: string; name: string; sym: string; rank: number | null; thumb: string }
 type Hold = { name: string; sym: string; thumb: string; qty: number; avg: number }
-type Quote = { usd: number; chg: number; cap: number }
+type Quote = { usd: number; chg: number | null; cap: number|null }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n }
 const KEY = () => `${slotKey()}.anycoin`
@@ -18,7 +19,7 @@ const ID_RE = /^[a-z0-9_-]{1,100}$/
 const price = (v: number) => (v >= 1000 ? `$${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : v >= 1 ? `$${v.toFixed(2)}` : v >= 0.01 ? `$${v.toFixed(4)}` : `$${v.toPrecision(3)}`)
 const bigUsd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v > 0 ? `$${Math.round(v).toLocaleString('en-US')}` : '—')
 /** Coin pictures come from CoinGecko's image host only. */
-const safeThumb = (u: string) => (/^https:\/\/(coin-images|assets)\.coingecko\.com\//.test(u) ? u : '')
+const safeThumb = (u: string) => (/^https:\/\/(coin-images|assets)\.coingecko\.com\//.test(u)||/^https:\/\/c2\.coinlore\.com\/img\/25x25\/[a-z0-9_-]+\.png$/i.test(u) ? u : '')
 
 export function holdings(): Record<string, Hold> {
   try {
@@ -47,7 +48,7 @@ export const search = async (q: string) => (await api<{ coins?: Found[] }>(`op=c
 const quote = (id: string, fresh = false) => api<Quote>(`op=cg-coin&id=${id}`, fresh ? 0 : 20_000)
 const chart = async (id: string) => (await api<{ closes?: number[] }>(`op=cg-chart&id=${id}`, 10 * 60_000))?.closes ?? []
 
-const credit = () => { const p = el('p', '', 'ac-credit'); const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p }
+const credit = () => { const p = el('p', '', 'ac-credit'); const a = el('a', marketCredit); a.href = marketCreditUrl; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p }
 const coinPic = (thumb: string, sym: string, cls = 'ac-pic') => {
   // CoinGecko's small picture (sharp on phones) rather than the tiny thumbnail; the letter if it fails to load.
   const t = safeThumb(thumb).replace('/thumb/', '/small/')
@@ -89,7 +90,7 @@ export function moreCoins(finish: (m: string) => void, opts: { pick?: (c: Found)
       const found = await search(q)
       if (asked !== q) return
       if (!found) { box.replaceChildren(el('p', 'The coin search is busy. Try again in a moment.', 'ac-head')); return }
-      box.replaceChildren(el('p', found.length ? `Every coin · ${found.length} match${found.length === 1 ? '' : 'es'} for “${q}”` : `No coin called “${q}” on CoinGecko either.`, 'ac-head'))
+      box.replaceChildren(el('p', found.length ? `Every coin · ${found.length} match${found.length === 1 ? '' : 'es'} for “${q}”` : `No coin called “${q}” in the ${marketSource} catalog.`, 'ac-head'))
       for (const c of found) box.append(rowFor(c, c.rank ? `#${c.rank}` : 'Trade'))
       box.append(credit())
     }, 350)
@@ -151,7 +152,7 @@ export function openCoin(c: Found, finish: (m: string) => void): void {
   const paint = () => {
     const s = getSave(), h = hold(), p = q?.usd ?? 0
     big.textContent = p ? price(p) : 'Price loading…'
-    chg.textContent = q ? `${q.chg >= 0 ? '▲' : '▼'} ${Math.abs(q.chg).toFixed(2)}% 24h` : ''; chg.dataset.dir = q && q.chg < 0 ? 'down' : 'up'
+    chg.textContent = q?.chg!=null ? `${q.chg >= 0 ? '▲' : '▼'} ${Math.abs(q.chg).toFixed(2)}% 24h` : ''; chg.dataset.dir = q?.chg!=null && q.chg < 0 ? 'down' : 'up'
     cap.textContent = q?.cap ? ` · market cap ${bigUsd(q.cap)}` : ''
     cash.v.textContent = money(s.ledger)
     held.v.textContent = h ? formatQty(h.qty) : '0'; held.s.textContent = h && p ? money(h.qty * p) : ''
@@ -180,14 +181,14 @@ export function openCoin(c: Found, finish: (m: string) => void): void {
   go.onclick = async () => {
     go.disabled = true; go.textContent = 'Getting the live price…'
     const fresh = await quote(c.id, true)
-    if (fresh) q = fresh
+    q = fresh
     const p = q?.usd ?? 0
     if (!p) { finish('No live price right now. Try again in a moment.'); paint(); return }
     const all = holdings(), h = all[c.id]
     if (side === 'buy') {
       const pay = Math.round((input.value ? Number(input.value) : amount) * 100) / 100
       const qty = pay / p
-      const r = spendInGame(pay, `Bought ${c.sym}`, `${formatQty(qty)} ${c.sym} at ${price(p)} (live CoinGecko price). Practice trade.`)
+      const r = spendInGame(pay, `Bought ${c.sym}`, `${formatQty(qty)} ${c.sym} at ${price(p)} (live ${marketSource} reference price). Practice trade.`)
       if (!r.ok) { finish(r.message); paint(); return }
       const q0 = h?.qty ?? 0, a0 = h?.avg ?? 0
       all[c.id] = { name: c.name, sym: c.sym, thumb: c.thumb, qty: q0 + qty, avg: (q0 * a0 + pay) / (q0 + qty) }
@@ -197,7 +198,7 @@ export function openCoin(c: Found, finish: (m: string) => void): void {
       const qty = Math.min(h.qty, input.value ? Number(input.value) : h.qty * frac)
       if (!(qty > 0)) { paint(); return }
       const got = Math.round(qty * p * 100) / 100, pl = (p - h.avg) * qty
-      earnCash(got, `Sold ${c.sym}`, `${formatQty(qty)} ${c.sym} at ${price(p)} (live CoinGecko price). P&L ${pl >= 0 ? '+' : '-'}${money(Math.abs(pl))}. Practice trade.`)
+      earnCash(got, `Sold ${c.sym}`, `${formatQty(qty)} ${c.sym} at ${price(p)} (live ${marketSource} reference price). P&L ${pl >= 0 ? '+' : '-'}${money(Math.abs(pl))}. Practice trade.`)
       const left = h.qty - qty
       if (left * p < 0.01) delete all[c.id]; else all[c.id] = { ...h, qty: left }
       write(all); input.value = ''
@@ -269,7 +270,7 @@ export function openCoinPerp(c: Found, finish: (m: string) => void): void {
   const paint = () => {
     const p = q?.usd ?? 0, margin = Math.floor(perpCash() * frac * 100) / 100
     big.textContent = p ? price(p) : 'Price loading…'
-    chg.textContent = q ? `${q.chg >= 0 ? '▲' : '▼'} ${Math.abs(q.chg).toFixed(2)}% 24h` : ''; chg.dataset.dir = q && q.chg < 0 ? 'down' : 'up'
+    chg.textContent = q?.chg!=null ? `${q.chg >= 0 ? '▲' : '▼'} ${Math.abs(q.chg).toFixed(2)}% 24h` : ''; chg.dataset.dir = q?.chg!=null && q.chg < 0 ? 'down' : 'up'
     tMargin.v.textContent = money(margin); tMargin.s.textContent = 'earned cash'
     tSize.v.textContent = money(margin * lev); tSize.s.textContent = `${lev}x`
     tLiq.v.textContent = p ? price(liqPrice({ side, lev, entry: p })) : '—'; tLiq.s.textContent = side === 'long' ? 'if it falls to' : 'if it rises to'
@@ -279,7 +280,8 @@ export function openCoinPerp(c: Found, finish: (m: string) => void): void {
   }
   go.onclick = async () => {
     go.disabled = true; go.textContent = 'Getting the live price…'
-    const fresh = await quote(c.id, true); if (fresh) q = fresh
+    const fresh = await quote(c.id, true); q = fresh
+    if(!fresh){finish('No verified current price. Practice order paused.');paint();return}
     const r = openPerp(`cg:${c.id}`, side, lev, frac, { sym: c.sym || c.name, name: c.name, price: q?.usd ?? 0 })
     finish(r.message)
     if (r.ok) { trackCoinPerps(); close() } else paint()

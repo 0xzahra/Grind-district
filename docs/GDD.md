@@ -7,7 +7,11 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
-## 30 December 2026 — Cinematic city, manager challenge and Campus cutouts (v5.7)
+## 30 December 2026 — Market data continuity (v5.8)
+
+Founder-approved transition from the expiring Analyst API access; isolated preview `3afc386a454b` verified. CoinLore provides free commercial-use reference quotes, the searchable coin directory, native daily catalog candles, market totals and meme rankings. The Ethereum Lists MIT registry supplies EVM network names; inclusion does not establish activity. Original curated NFT art remains; the extended live NFT directory and DEX pool metrics are temporarily unavailable. Direct chain checks remain available, but no pool-dependent practice orders execute without verified prices and pools. Existing holdings with unverified provider identity are preserved and may be temporarily unavailable to trade. City, lessons, grading, CV, credentials, play-money balances and native exchange charts are unchanged. The fallback is explicitly attributed and does not require an API subscription. See [market data continuity](MARKET-DATA-CONTINUITY.md). Earlier provider descriptions are historical.
+
+## 30 December 2026 — Cinematic city, manager challenge and Campus cutouts (v5.7, historical)
 
 Founder-approved Studio revisions `c4149e4` and `c9b5823`, selectively applied to the current production baseline. Civic edges, non-playable terrain relief, golden-hour light, High desktop haze and peripheral Raceway motion blur refine the city; mobile and reduced-motion paths stay lightweight. McGrind adds a replayable English/Hausa fictional business decision challenge, with no real-money mechanic. Campus dynamic illustrations use transparent narration-timed cutouts and accurate blockchain logos; recorded films and existing progress are retained. The newer mentor-free scene edition and People & Stories are preview-only, and certificate account recovery and resale remain separate.
 

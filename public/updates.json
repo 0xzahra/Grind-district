@@ -1907,6 +1907,14 @@
       "go": "place:McGrind",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1230-market-source",
+      "title": "Market reference data continues",
+      "body": "CoinLore supplies available coin prices, daily catalog charts and rankings. Some live DEX and NFT collection data is temporarily unavailable. Your city, lessons, credentials and play-money holdings stay intact.",
+      "go": "panel:trade",
+      "push": false,
+      "email": false
     }
   ]
 }

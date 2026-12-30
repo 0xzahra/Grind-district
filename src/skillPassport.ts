@@ -1,3 +1,4 @@
+import {marketCredit,marketCreditUrl} from './marketProviderUI.ts'
 import { isCoursePassLabel } from './courseTitleHistory.ts'
 // Skill Passport (Career > Passport): every course the player has passed, shown as a gold stamp grouped by World,
 // each with its lesson one tap away. Read only from this device's save (skills and the activity log), so the
@@ -49,15 +50,15 @@ function solanaPage(go: (to: string) => void): HTMLElement {
   const priceRow = el('p', 'Live SOL price', 'sp-sol-price')
   const priceVal = el('b', '…')
   priceRow.append(' ', priceVal)
-  const credit = el('p', '', 'ac-credit'); const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'; credit.append(a)
+  const credit = el('p', '', 'ac-credit'); const a = el('a', marketCredit); a.href = marketCreditUrl; a.target = '_blank'; a.rel = 'noopener'; credit.append(a)
   box.append(priceRow, credit)
   void fetch('/api/track?op=cg-coin&id=solana', { signal: AbortSignal.timeout(8000) })
     .then((r) => (r.ok ? r.json() as Promise<{ usd?: number; chg?: number }> : null))
     .then((j) => {
       if (!j || !(Number(j.usd) > 0)) { priceVal.textContent = ''; priceRow.textContent = 'Price is busy, try again in a moment.'; return }
-      const chg = Number(j.chg) || 0
-      priceVal.textContent = `${usd(Number(j.usd))} · ${chg >= 0 ? '+' : ''}${chg.toFixed(1)}% 24h`
-      priceVal.className = chg >= 0 ? 'sp-up' : 'sp-down'
+      const chg = typeof j.chg==='number'?j.chg:null
+      priceVal.textContent = `${usd(Number(j.usd))} · ${chg===null?'24h change unavailable':(chg >= 0 ? '+' : '')+chg.toFixed(1)+'% 24h'}`
+      priceVal.className = chg===null?'':chg >= 0 ? 'sp-up' : 'sp-down'
     })
     .catch(() => { priceVal.textContent = ''; priceRow.textContent = 'Price is busy, try again in a moment.' })
 

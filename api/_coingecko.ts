@@ -4,6 +4,8 @@
 // Demo key) when set, otherwise CoinGecko's public API with no key. Answers are cached at the edge, so however
 // many players search, CoinGecko sees a handful of requests. Nothing about any player passes through here, and
 // trades in the game stay practice trades with in-game money.
+import { useCoinLore,LORE_CREDIT,LORE_URL } from './_marketProvider.js'
+import { coinLoreHandler } from './_coinlore.js'
 import { solanaDeskHandler } from './_cgSolana.js'
 import { baseDeskHandler } from './_cgBase.js'
 type Res = { status(n: number): { json(b: unknown): void }; setHeader?: (k: string, v: string) => void }
@@ -63,6 +65,8 @@ export async function coingeckoHandler(req: Req, res: Res) {
   const op = one(req.query?.op)
   if (op.startsWith('cg-sol-')) return solanaDeskHandler(op, req.query ?? {}, res)
   if (op.startsWith('cg-base-')) return baseDeskHandler(op, req.query ?? {}, res)
+  if(op==='cg-provider'){res.setHeader?.('cache-control','public, max-age=30, s-maxage=60');return res.status(200).json(useCoinLore()?{provider:'coinlore',credit:LORE_CREDIT,creditUrl:LORE_URL}:{provider:'coingecko',credit:CG_CREDIT,creditUrl:'https://www.coingecko.com/en/api'})}
+  if (useCoinLore()) return coinLoreHandler(req,res)
   // Gallery directories are read-only, fixed upstream queries. No arbitrary URL or contract execution.
   if (op === 'cg-chain-platforms') {
     const rows = await get('/asset_platforms', 6 * 3600_000, 12000)

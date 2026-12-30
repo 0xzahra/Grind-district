@@ -1,3 +1,4 @@
+import {marketCredit,marketCreditUrl} from './marketProviderUI.ts'
 // The Solana long-tail desk (Trade > Solana): brand-new and trending Solana tokens, the ones beyond the top 100,
 // with live CoinGecko on-chain data, and a safety check for each token read from CoinGecko and straight from the
 // Solana mainnet (api/_cgSolana.ts). The point is to learn to spot a rug pull on real tokens without losing real
@@ -17,7 +18,7 @@ type Token = {
   closes: number[]; holders: number | null; top10: number | null; gtScore: number | null
   chain: { program?: string; mintAuthority?: string | null; freezeAuthority?: string | null; supply?: string; decimals?: number; transferFeeBps?: number; extensions?: string[]; slot?: number; block?: number; owner?: string | null; upgradeable?: boolean } | null
   stock?: { ticker: string; name: string; isin: string; ref: number | null; refAt: string | null; premium: number | null; mult: number; paused: boolean } | null
-  networkFeeUsd: number | null; solUsd: number | null; checks: Check[]; score: number; verdict: string
+  networkFeeUsd: number | null; solUsd: number | null; checks: Check[]; score: number|null; verdict: string
   links: { explorer: string; solscan: string; coingecko: string }; credit: string
 }
 type Hold = { sym: string; name: string; image: string; qty: number; avg: number }
@@ -84,7 +85,7 @@ const checkToken = (net: Net, mint: string, fresh = false) => api<Token>(`op=${N
 
 const credit = (net: Net = 'sol') => {
   const p = el('p', '', 'ac-credit sd-credit')
-  const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'
+  const a = el('a', marketCredit); a.href = marketCreditUrl; a.target = '_blank'; a.rel = 'noopener'
   p.append(a, net === 'base' ? ' · stock list by Coinbase · read from Base mainnet' : ' · read from Solana mainnet')
   return p
 }
@@ -222,7 +223,7 @@ export function openToken(mint: string, finish: (m: string) => void, net: Net = 
   const x = el('button', 'Close', 'gm-key gm-ghost'); x.type = 'button'; x.onclick = close
   head.append(title, x)
   const body = el('div', '', 'sd-body')
-  body.append(el('p', `Reading CoinGecko and the ${N.chain}…`, 'gm-sub'))
+  body.append(el('p', `Reading available token data and the ${N.chain}…`, 'gm-sub'))
   card.append(head, body); shade.append(card); document.body.append(shade)
 
   let side: 'buy' | 'sell' = 'buy', amount = 25, frac = 0.5
@@ -232,7 +233,7 @@ export function openToken(mint: string, finish: (m: string) => void, net: Net = 
     const hold = holdings(net)[t.mint]
     const top = el('div', '', 'sd-pricebar')
     top.append(el('p', price(t.price), 'ac-price'), el('span', `${t.chg24 >= 0 ? '▲' : '▼'} ${Math.abs(t.chg24).toFixed(1)}% 24h`, `ac-chg${t.chg24 < 0 ? ' down' : ''}`))
-    const sub = el('p', `${t.pool ? `${t.pool.name}${t.pool.dex ? ` on ${t.pool.dex}` : ''} · ${age(t.pool.created)}` : 'No trading pool found'} · FDV ${big(t.fdv)}`, 'gm-sub sd-meta')
+    const sub = el('p', `${t.pool ? `${t.pool.name}${t.pool.dex ? ` on ${t.pool.dex}` : ''} · ${age(t.pool.created)}` : 'No verified live pool data'} · FDV ${big(t.fdv)}`, 'gm-sub sd-meta')
     // A stock token: the share it tracks, its reference price and how far the DEX price sits from it.
     let stockBox: HTMLElement | null = null
     if (t.stock) {
@@ -251,10 +252,10 @@ export function openToken(mint: string, finish: (m: string) => void, net: Net = 
     }
     let cv: HTMLElement
     if (t.closes.length > 1) { const c = el('canvas', '', 'ac-chart'); spark(c, [...t.closes, t.price], t.chg24 >= 0); cv = c }
-    else cv = el('p', 'Too new for an hourly chart yet: this pool has traded for less than an hour or two.', 'sd-nochart')
+    else cv = el('p', 'Hourly pool chart unavailable. No implied age or invented chart.', 'sd-nochart')
     // The safety check: a score, a verdict, and each check with where it was read.
     const sc = el('div', '', `sd-check ${t.verdict === 'High risk' ? 'high' : t.verdict === 'Take care' ? 'mid' : 'low'}`)
-    const ring = el('div', '', 'sd-ring'); ring.style.setProperty('--p', String(t.score)); ring.append(el('b', String(t.score)), el('small', 'safety'))
+    const ring = el('div', '', 'sd-ring'); ring.style.setProperty('--p', String(t.score??0)); ring.append(el('b', t.score===null?'—':String(t.score)), el('small', t.score===null?'partial':'safety'))
     const verdict = el('div', '', 'sd-verdict'); verdict.append(el('b', t.verdict), el('small', `${t.checks.filter((c) => c.status === 'bad').length} red flags · ${t.checks.filter((c) => c.status === 'warn').length} to watch${t.chain?.slot ? ` · Solana slot ${t.chain.slot.toLocaleString('en-US')}` : t.chain?.block ? ` · Base block ${t.chain.block.toLocaleString('en-US')}` : ''}`))
     const scTop = el('div', '', 'sd-check-top'); scTop.append(ring, verdict)
     const ul = el('ul', '', 'sd-checks')
@@ -280,16 +281,16 @@ export function openToken(mint: string, finish: (m: string) => void, net: Net = 
     const dl = el('dl', '', 'sd-receipt')
     for (const [k, v] of rc.lines) dl.append(el('dt', k), el('dd', v))
     const go = el('button', '', 'gm-key gm-go ac-go'); go.type = 'button'
-    if (side === 'buy') { go.textContent = !(t.price > 0) ? 'No live price' : amount > earned ? `Earned cash: ${money(earned)}` : `Practice buy · ${money(amount)}`; go.disabled = !(t.price > 0) || amount > earned }
-    else { go.textContent = !hold ? `You hold no ${t.sym}` : `Practice sell · ${formatQty(hold.qty * frac)} ${t.sym}`; go.disabled = !hold || !(t.price > 0) }
+    if (side === 'buy') { go.textContent = !(t.price > 0) ? 'No live price' : amount > earned ? `Earned cash: ${money(earned)}` : `Practice buy · ${money(amount)}`; go.disabled = !(t.price > 0) || !t.pool || !(t.liq>0) || amount > earned }
+    else { go.textContent = !hold ? `You hold no ${t.sym}` : `Practice sell · ${formatQty(hold.qty * frac)} ${t.sym}`; go.disabled = !hold || !(t.price > 0) || !t.pool || !(t.liq>0) }
     go.onclick = async () => {
       go.disabled = true; go.textContent = 'Getting the live price…'
-      const fresh = await checkToken(net, t.mint, true); if (fresh) t = fresh
+      const fresh = await checkToken(net, t.mint, true); if(!fresh||!(fresh.price>0)||!fresh.pool||!(fresh.liq>0)){finish('Live pool and price required; practice order paused.');paint(t);return}t=fresh
       const all = holdings(net), h = all[t.mint]
       if (side === 'buy') {
         if (amount > balanceSplit().earned) { finish('This desk uses earned in-game cash only, never a top-up.'); paint(t); return }
         const r2 = receipt(t, 'buy', amount, net)
-        const paid = spendInGame(amount, `Bought ${t.sym}`, `${formatQty(r2.qty)} ${t.sym} at ${price(t.price)} on ${N.name} (practice, live CoinGecko on-chain price). Fees and impact ${money(amount - r2.outUsd)}.`)
+        const paid = spendInGame(amount, `Bought ${t.sym}`, `${formatQty(r2.qty)} ${t.sym} at ${price(t.price)} on ${N.name} (practice, live on-chain reference price). Fees and impact ${money(amount - r2.outUsd)}.`)
         if (!paid.ok) { finish(paid.message); paint(t); return }
         const q0 = h?.qty ?? 0, a0 = h?.avg ?? 0
         all[t.mint] = { sym: t.sym, name: t.name, image: t.image, qty: q0 + r2.qty, avg: (q0 * a0 + amount) / (q0 + r2.qty) }

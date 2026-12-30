@@ -1,3 +1,4 @@
+import {marketCredit,marketCreditUrl} from './marketProviderUI.ts'
 // Full analysis of a coin (Trade > Spot and any coin found on CoinGecko), and the Market pulse (the whole market:
 // TOTAL, TOTAL2, TOTAL3, Bitcoin dominance, stablecoins, Fear & Greed, a bull and bear checklist).
 // Eight readings, each from live numbers with a plain sentence and a lesson to go deeper: fundamental, technical,
@@ -11,11 +12,11 @@ import { valuationReadings } from './marketEvidenceReadings.ts'
 
 type Coin = {
   id: string; name: string; sym: string; image: string; rank: number | null; price: number; cap: number; fdv: number; vol24: number
-  circ: number; supply: number; max: number; ath: number; athPct: number; athDate: string; atl: number
-  chg: { d1: number; d7: number; d30: number; y1: number }; votesUp: number; cats: string[]; genesis: string; algo: string
+  circ: number; supply: number; max: number; ath: number; athPct: number|null; athDate: string; atl: number
+  chg: { d1: number|null; d7: number|null; d30: number|null; y1: number|null }; votesUp: number; cats: string[]; genesis: string; algo: string
   platforms: Array<{ chain: string; addr: string }>; home: string; closes: number[]; vols: number[]
 }
-type Global = { total: number; total2: number; total3: number; btcD: number; ethD: number; stableD: number; vol: number; chg24: number; fng: { value: number; label: string } | null }
+type Global = { total: number; total2: number; total3: number; btcD: number; ethD: number; stableD: number|null; vol: number; chg24: number; fng: { value: number; label: string } | null }
 type Tone = 'up' | 'down' | 'flat' | 'warn'
 
 /** The game's listed coins by their CoinGecko id. */
@@ -40,7 +41,7 @@ export const loadGlobal = () => api<Global>('op=cg-global', 5 * 60_000)
 const loadCoin = (id: string) => api<Coin>(`op=cg-analysis&id=${encodeURIComponent(id)}`, 10 * 60_000)
 
 const usd = (v: number) => (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1000 ? `$${Math.round(v).toLocaleString('en-US')}` : v >= 1 ? `$${v.toFixed(2)}` : v > 0 ? `$${v.toPrecision(3)}` : '—')
-const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${v.toFixed(d)}%`
+const pct = (v: number|null, d = 1) => v===null||!Number.isFinite(v)?'—':`${v >= 0 ? '+' : ''}${v.toFixed(d)}%`
 const avg = (a: number[]) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0)
 const sma = (a: number[], n: number) => (a.length >= n ? avg(a.slice(-n)) : 0)
 function rsi(c: number[], n = 14): number {
@@ -99,7 +100,7 @@ function shell(kick: string, title: string, back?: () => void): { card: HTMLElem
   card.append(head, body); shade.append(card); document.body.append(shade)
   return { card, body, close }
 }
-const foot = () => { const p = el('p', '', 'an-foot'); const a = el('a', 'Data by CoinGecko API'); a.href = 'https://www.coingecko.com/en/api'; a.target = '_blank'; a.rel = 'noopener'; p.append(a, document.createTextNode(' · Fear & Greed by alternative.me · A reading of today\'s numbers to learn from: not a signal, not financial advice.')); return p }
+const foot = () => { const p = el('p', '', 'an-foot'); const a = el('a', marketCredit); a.href = marketCreditUrl; a.target = '_blank'; a.rel = 'noopener'; p.append(a, document.createTextNode(' · Fear & Greed by alternative.me · A reading of today\'s numbers to learn from: not a signal, not financial advice.')); return p }
 
 /** Macro: the whole market today, as rows and plain sentences. */
 function macroRows(g: Global): { rows: Array<[string, string, Tone?]>; says: string[]; verdict: string; tone: Tone } {
@@ -107,13 +108,13 @@ function macroRows(g: Global): { rows: Array<[string, string, Tone?]>; says: str
   if (g.btcD >= 55) says.push(`Bitcoin holds ${g.btcD.toFixed(1)}% of all crypto value: money is sitting in Bitcoin. In this phase altcoins usually lag, and they fall harder when Bitcoin falls.`)
   else if (g.btcD <= 45) says.push(`Bitcoin dominance is low (${g.btcD.toFixed(1)}%): more of the money is in altcoins. Late in a run this is when small coins move most, and when froth builds.`)
   else says.push(`Bitcoin dominance is ${g.btcD.toFixed(1)}%: no clear rotation either way. Watch which way it breaks.`)
-  if (g.stableD >= 8) says.push(`Stablecoins are ${g.stableD.toFixed(1)}% of the market: a lot of money is parked on the side. That is caution today, and fuel if it comes back in.`)
-  else says.push(`Stablecoins are ${g.stableD.toFixed(1)}% of the market: most money is already in coins.`)
+  if(g.stableD===null)says.push('Major stablecoin share unavailable.');else if (g.stableD!==null && g.stableD >= 8) says.push(`USDT and USDC together are ${g.stableD.toFixed(1)}% of the market: a lot of money is parked on the side. That is caution today, and fuel if it comes back in.`)
+  else says.push(`USDT and USDC together are ${g.stableD.toFixed(1)}% of the market: most money is already in coins.`)
   if (g.fng) says.push(g.fng.value <= 25 ? `Fear & Greed is ${g.fng.value} (${g.fng.label}). Extreme fear has often been a better time to buy slowly than to sell in panic, but it is no promise.` : g.fng.value >= 75 ? `Fear & Greed is ${g.fng.value} (${g.fng.label}). When everyone is greedy, late buyers often become exit liquidity. Be careful.` : `Fear & Greed is ${g.fng.value} (${g.fng.label}).`)
   says.push('Outside crypto: interest rates, the US dollar and global money supply move all risk assets. Falling rates and a weaker dollar have usually helped crypto; rising rates have hurt it.')
   const tone: Tone = g.chg24 > 1 ? 'up' : g.chg24 < -1 ? 'down' : 'flat'
   return {
-    rows: [['TOTAL · all crypto', usd(g.total)], ['TOTAL2 · without BTC', usd(g.total2)], ['TOTAL3 · without BTC, ETH', usd(g.total3)], ['BTC dominance', `${g.btcD.toFixed(1)}%`], ['ETH dominance', `${g.ethD.toFixed(1)}%`], ['Stablecoins', `${g.stableD.toFixed(1)}%`], ['24 h volume', usd(g.vol)], ['Market 24 h', pct(g.chg24), tone], ['Fear & Greed', g.fng ? `${g.fng.value} · ${g.fng.label}` : '—', g.fng ? (g.fng.value >= 75 ? 'warn' : g.fng.value <= 25 ? 'down' : 'flat') : undefined]],
+    rows: [['TOTAL · all crypto', usd(g.total)], ['TOTAL2 · without BTC', usd(g.total2)], ['TOTAL3 · without BTC, ETH', usd(g.total3)], ['BTC dominance', `${g.btcD.toFixed(1)}%`], ['ETH dominance', `${g.ethD.toFixed(1)}%`], ['USDT + USDC share', g.stableD===null?'—':`${g.stableD.toFixed(1)}%`], ['24 h volume', usd(g.vol)], ['Market 24 h', pct(g.chg24), tone], ['Fear & Greed', g.fng ? `${g.fng.value} · ${g.fng.label}` : '—', g.fng ? (g.fng.value >= 75 ? 'warn' : g.fng.value <= 25 ? 'down' : 'flat') : undefined]],
     says, tone, verdict: tone === 'up' ? 'Market up today' : tone === 'down' ? 'Market down today' : 'Market flat today',
   }
 }
@@ -138,7 +139,7 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     // Summary: how many readings lean each way.
     const out: HTMLElement[] = []
     const head = el('div', '', 'an-hero')
-    if (c.image && /^https:\/\/(coin-images|assets)\.coingecko\.com\//.test(c.image)) { const i = el('img', '', 'an-logo'); i.src = c.image; i.alt = ''; i.referrerPolicy = 'no-referrer'; head.append(i) }
+    if (c.image && (/^https:\/\/(coin-images|assets)\.coingecko\.com\//.test(c.image)||/^https:\/\/c2\.coinlore\.com\/img\/25x25\/[a-z0-9_-]+\.png$/i.test(c.image))) { const i = el('img', '', 'an-logo'); i.src = c.image; i.alt = ''; i.referrerPolicy = 'no-referrer'; head.append(i) }
     const hw = el('div'); hw.append(el('b', usd(p), 'an-price'), el('small', `${pct(c.chg.d1)} 24 h · ${pct(c.chg.d7)} 7 d · ${pct(c.chg.d30)} 30 d${c.rank ? ` · #${c.rank}` : ''}`)); head.append(hw)
     out.push(head, chart(cl))
 
@@ -147,10 +148,10 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     const fSays: string[] = []
     fSays.push(c.rank ? `Reported market-cap rank: #${c.rank}. Rank by itself does not measure volatility, liquidity or project quality.` : 'Market-cap rank unavailable. Do not infer size from a missing rank.')
     fSays.push(fdvRatio===null ? 'FDV or market cap is unavailable. Supply dilution cannot be estimated from this ratio.' : `Reported FDV is ${fdvRatio.toFixed(2)}× circulating market cap. A difference can suggest future supply exposure, but it does not prove a vesting schedule, unlocked amount or selling pressure. Verify official supply and unlock records separately.`)
-    if(c.ath>0 && Number.isFinite(c.athPct))fSays.push(`Reported all-time high: ${usd(c.ath)}${c.athDate ? ` (${c.athDate})` : ''}. Distance from the high is historical context, not evidence of future selling or returns.`)
+    if(c.ath>0 && c.athPct!==null && Number.isFinite(c.athPct))fSays.push(`Reported all-time high: ${usd(c.ath)}${c.athDate ? ` (${c.athDate})` : ''}. Distance from the high is historical context, not evidence of future selling or returns.`)
     if (c.cats.length) fSays.push(`What it is: ${c.cats.join(' · ')}.${c.genesis ? ` Launched ${c.genesis}.` : ''}${c.algo ? ` Secured by ${c.algo}.` : ''} Ask what it is for, who uses it, and how it earns or captures value.`)
     out.push(section('Fundamental', fdvRatio===null?'Incomplete data':fdvRatio>=2?'Check supply':'Supply snapshot', fdvRatio===null||fdvRatio>=2?'warn':'flat',
-      [['Market cap', usd(c.cap)], ['Fully diluted', usd(c.fdv)], ['FDV ÷ cap', fdvRatio===null?'—':`${fdvRatio.toFixed(2)}×`, fdvRatio!==null&&fdvRatio>=2?'warn':undefined], ['Circulating / '+(basis??'unknown')+' supply', circPct===null?'—':`${circPct.toFixed(0)}%`], ['All-time high', usd(c.ath)], ['From the high', pct(c.athPct, 0), c.athPct < -50 ? 'down' : undefined]],
+      [['Market cap', usd(c.cap)], ['Fully diluted', usd(c.fdv)], ['FDV ÷ cap', fdvRatio===null?'—':`${fdvRatio.toFixed(2)}×`, fdvRatio!==null&&fdvRatio>=2?'warn':undefined], ['Circulating / '+(basis??'unknown')+' supply', circPct===null?'—':`${circPct.toFixed(0)}%`], ['All-time high', usd(c.ath)], ['From the high', pct(c.athPct, 0), c.athPct!==null&&c.athPct < -50 ? 'down' : undefined]],
       fSays, 'topDown', true))
 
     // 2. Technical (daily)
@@ -184,11 +185,11 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
       [['24 h volume',usd(c.vol24)],['7-day avg vs 30-day',vr===null?'—':`${vr.toFixed(2)}×`],['Daily turnover',turnover===null?'—':`${turnover.toFixed(2)}%`]],vSays,'flowRead'))
 
     // 5. Sentiment
-    const sSays = [c.votesUp ? `${c.votesUp.toFixed(0)}% of CoinGecko visitors voted they feel good about it today. Crowds are often right in the middle of a trend and wrong at the turns.` : 'No community vote today.',
-      c.chg.d30 >= 40 ? `Up ${c.chg.d30.toFixed(0)}% in 30 days: it is the story everyone is posting. That is when late buyers pile in.` : c.chg.d30 <= -40 ? `Down ${Math.abs(c.chg.d30).toFixed(0)}% in 30 days: people have given up on it. Capitulation can mark a bottom, or a slow death.` : 'Its month has been calm by crypto standards.']
+    const sSays = [c.votesUp ? `${c.votesUp.toFixed(0)}% of market-provider visitors voted they feel good about it today. Crowds are often right in the middle of a trend and wrong at the turns.` : 'No community vote today.',
+      c.chg.d30!==null&&c.chg.d30 >= 40 ? `Up ${c.chg.d30.toFixed(0)}% in 30 days: it is the story everyone is posting. That is when late buyers pile in.` : c.chg.d30!==null&&c.chg.d30 <= -40 ? `Down ${Math.abs(c.chg.d30).toFixed(0)}% in 30 days: people have given up on it. Capitulation can mark a bottom, or a slow death.` : c.chg.d30===null?'30-day return unavailable.':'Its month has been calm by crypto standards.']
     if (g?.fng) sSays.push(`The whole market's mood: Fear & Greed ${g.fng.value}, ${g.fng.label}.`)
-    out.push(section('Sentiment', c.votesUp >= 75 ? 'Crowd bullish' : c.votesUp && c.votesUp <= 40 ? 'Crowd bearish' : 'Neutral', c.votesUp >= 75 ? 'warn' : c.votesUp && c.votesUp <= 40 ? 'down' : 'flat',
-      [['Votes up', c.votesUp ? `${c.votesUp.toFixed(0)}%` : '—'], ['7 days', pct(c.chg.d7), c.chg.d7 >= 0 ? 'up' : 'down'], ['1 year', c.chg.y1 ? pct(c.chg.y1, 0) : '—', c.chg.y1 >= 0 ? 'up' : 'down']], sSays, 'cycleRisk'))
+    out.push(section('Sentiment', c.votesUp >= 75 ? 'Crowd bullish' : c.votesUp && c.votesUp <= 40 ? 'Crowd bearish' : c.votesUp?'Neutral':'Unavailable', c.votesUp >= 75 ? 'warn' : c.votesUp && c.votesUp <= 40 ? 'down' : 'flat',
+      [['Votes up', c.votesUp ? `${c.votesUp.toFixed(0)}%` : '—'], ['7 days', pct(c.chg.d7), c.chg.d7!==null&&c.chg.d7 >= 0 ? 'up' : 'down'], ['1 year', c.chg.y1 ? pct(c.chg.y1, 0) : '—', c.chg.y1!==null&&c.chg.y1 >= 0 ? 'up' : 'down']], sSays, 'cycleRisk'))
 
     // 6. Contract security
     const sec = el('details', '', 'an-sec')
@@ -225,13 +226,13 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
 
     // 9. Trading psychology
     const psy: string[] = []
-    if (c.chg.d7 >= 25) psy.push('FOMO check: it already ran hard this week. Ask whether you would buy it if it had not moved. If the answer is no, the move is the reason, and that is a bad reason.')
-    if (c.chg.d7 <= -25) psy.push('Falling knife: after a crash the urge is to "buy the dip" or to win the loss back fast. Revenge trading turns one bad trade into many.')
+    if (c.chg.d7!==null&&c.chg.d7 >= 25) psy.push('FOMO check: it already ran hard this week. Ask whether you would buy it if it had not moved. If the answer is no, the move is the reason, and that is a bad reason.')
+    if (c.chg.d7!==null&&c.chg.d7 <= -25) psy.push('Falling knife: after a crash the urge is to "buy the dip" or to win the loss back fast. Revenge trading turns one bad trade into many.')
     if (cl.length>=16 && r >= 70) psy.push('Euphoria makes risk feel small. That is exactly when it is biggest.')
     psy.push('Write the plan before you click: entry, stop, target and size. Then let the plan, not the feeling, decide.')
     psy.push('Keep a journal of every trade and why. Your own past mistakes are the best lessons you will ever get.')
     psy.push('Screenshots of huge wins prove nothing: people hide losses, run several accounts and post only the winner. Judge a trader by a long public record, not one PnL card.')
-    out.push(section('Trading psychology', c.chg.d7 >= 25 ? 'FOMO risk' : c.chg.d7 <= -25 ? 'Panic risk' : 'Stay steady', c.chg.d7 >= 25 || c.chg.d7 <= -25 ? 'warn' : 'flat', [], psy, 'cycleRisk'))
+    out.push(section('Trading psychology', c.chg.d7!==null&&c.chg.d7 >= 25 ? 'FOMO risk' : c.chg.d7!==null&&c.chg.d7 <= -25 ? 'Panic risk' : 'Stay steady', c.chg.d7!==null&&c.chg.d7 >= 25 || c.chg.d7!==null&&c.chg.d7 <= -25 ? 'warn' : 'flat', [], psy, 'cycleRisk'))
 
     const pulse = el('button', 'See the Market pulse ›', 'gm-key gm-ghost an-pulse'); pulse.type = 'button'; pulse.onclick = () => openMarketPulse(() => openAnalysis(cgId, back, finish))
     out.push(pulse, foot())
@@ -263,7 +264,7 @@ export function openMarketPulse(back?: () => void): void {
       ['Bitcoin is above its 200-day average', s200 && p ? p > s200 : null],
       ['Bitcoin\'s 50-day average is above its 200-day (a golden cross)', s50 && s200 ? s50 > s200 : null],
       ['The market is not in extreme greed (Fear & Greed under 75)', g.fng ? g.fng.value < 75 : null],
-      ['Most money is in coins, not stablecoins (under 8%)', g.stableD < 8],
+      ['Most money is in coins, not stablecoins (under 8%)', g.stableD===null?null:g.stableD < 8],
       ['The whole market rose today', g.chg24 > 0],
     ]
     const box = el('details', '', 'an-sec'); box.open = true

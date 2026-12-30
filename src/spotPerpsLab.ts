@@ -1,3 +1,4 @@
+import {marketSource} from './marketProviderUI.ts'
 import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton, marketPriceText } from './marketCatalog.ts'
 // Grind District Spot & Perps Practice Lab
@@ -510,7 +511,7 @@ export function openSpotPerpsLab(initialMode: ExchangeMode = 'spot', onClose?: (
     chgEl.className = 'sp-chg ' + (ch >= 0 ? 'up' : 'dn')
 
     metaStats.innerHTML = ''
-    if(pair.cgId)metaStats.append(el('span','CoinGecko starting quote · simulated prices, order book, fills & funding'))
+    if(pair.cgId)metaStats.append(el('span',marketSource+' starting quote · simulated prices, order book, fills & funding'))
     if (mode === 'perps') {
       const m1 = el('span')
       m1.append('Mark ', el('b', fmtPrice(p, pair)))

@@ -1,3 +1,4 @@
+import { useCoinLore,LORE_CREDIT } from './_marketProvider.js'
 // The Base desk: Coinbase's tokenized stocks on Base and Base's long tail (trending and brand-new tokens), from
 // Coinbase's public Tokenized Stocks API and CoinGecko's on-chain data, with a check read from CoinGecko and straight
 // from Base mainnet (does an owner still control the contract? can its code be swapped?). For a stock token it also
@@ -9,7 +10,7 @@
 // public https://mainnet.base.org).
 import { ago, cached, getJson, marketChecks, usdPrice, num, on, parsePools, scoreOf, str, type Check, type JsonApi, type SolPool } from './_cgSolana.js'
 
-export const BASE_CREDIT = 'Data by CoinGecko API · stock list by Coinbase · read from Base mainnet'
+export const BASE_CREDIT = useCoinLore()?'Stock list by Coinbase · Base mainnet; pool data unavailable':'Data by CoinGecko API · stock list by Coinbase · read from Base mainnet'
 const ADDR_RE = /^0x[0-9a-fA-F]{40}$/
 const rpcUrl = () => process.env.BASE_RPC_URL || process.env.CERT_BASE_RPC || 'https://mainnet.base.org'
 const pic = (u: unknown) => { const s = String(u ?? ''); return /^https:\/\/(coin-images\.coingecko\.com|assets\.coingecko\.com|assets\.geckoterminal\.com|metadata\.coinbase\.com)\//.test(s) ? s : '' }
@@ -99,7 +100,7 @@ export type BaseCheck = {
   chain: { contract: boolean; owner: string | null; upgradeable: boolean; block: number } | null
   stock: { ticker: string; name: string; isin: string; ref: number | null; refAt: string | null; premium: number | null; mult: number; paused: boolean } | null
   networkFeeUsd: number | null
-  checks: Check[]; score: number; verdict: 'Lower risk' | 'Take care' | 'High risk'
+  checks: Check[]; score: number|null; verdict: 'Lower risk' | 'Take care' | 'High risk'
   links: { explorer: string; solscan: string; coingecko: string }
   at: string; credit: string; net: 'base'
 }
@@ -173,15 +174,16 @@ export async function baseTokenCheck(address: string): Promise<BaseCheck | null>
       : { id: 'proxy', label: 'Fixed code', status: 'ok', says: 'Not an upgradeable proxy: the code you read is the code that runs.', source: 'base' })
   } else add({ id: 'chain', label: 'Chain check unavailable', status: 'unknown', says: 'Base did not answer just now. Try again in a moment.', source: 'base' })
   checks.push(...marketChecks({ liq, lockedPct: stockRow ? null : lockedPct, hours: stockRow ? NaN : hours, top10: stockRow ? null : top10, ia, learn: stockRow ? 'stockTokens' : 'scams' }))
-  const { score, verdict } = scoreOf(checks)
+  if(useCoinLore())checks.push({ id:'market-unavailable',label:'Market checks unavailable',status:'warn',says:'Live pool, liquidity and holder data are unavailable. Contract-only information cannot establish lower risk.',source:'base'})
+  const { score, verdict:rawVerdict } = scoreOf(checks);const verdict=useCoinLore()&&rawVerdict==='Lower risk'?'Take care':rawVerdict
   return {
     mint: addr, sym: str(ta?.symbol ?? stockRow?.sym ?? ia.symbol, 16), name: str(stockRow?.name ?? ta?.name ?? ia.name, 80), image: pic(stockRow?.icon || ta?.image_url || (ia.image as { small?: string } | undefined)?.small),
-    price: price || stockRow?.ref || 0, chg24: num(((pd.price_change_percentage ?? {}) as Record<string, unknown>).h24), fdv: num(ta?.fdv_usd ?? pd.fdv_usd), liq, vol24: num(((ta?.volume_usd ?? pd.volume_usd ?? {}) as Record<string, unknown>).h24),
+    price: useCoinLore()?price:price || stockRow?.ref || 0, chg24: num(((pd.price_change_percentage ?? {}) as Record<string, unknown>).h24), fdv: num(ta?.fdv_usd ?? pd.fdv_usd), liq, vol24: num(((ta?.volume_usd ?? pd.volume_usd ?? {}) as Record<string, unknown>).h24),
     pool: poolId ? { address: poolId, name: str(pd.name, 60), dex: dexName, created, feePct: pd.pool_fee_percentage == null ? null : num(pd.pool_fee_percentage), lockedPct, quote: str(String(pd.name ?? '').split(' / ')[1], 16) } : null,
     closes, holders: holders?.count != null ? num(holders.count) : null, top10, gtScore: ia.gt_score == null ? null : Math.round(num(ia.gt_score)),
-    chain, stock, networkFeeUsd, checks, score, verdict,
+    chain, stock, networkFeeUsd, checks, score:useCoinLore()?null:score, verdict,
     links: { explorer: `https://basescan.org/token/${addr}`, solscan: `https://base.blockscout.com/token/${addr}`, coingecko: `https://www.geckoterminal.com/base/tokens/${addr}` },
-    at: new Date().toISOString(), credit: BASE_CREDIT, net: 'base',
+    at: new Date().toISOString(), credit: useCoinLore()?LORE_CREDIT+' · read from Base mainnet · market checks unavailable':BASE_CREDIT, net: 'base',
   }
 }
 

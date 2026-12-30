@@ -69,7 +69,7 @@ No wallet, sign-in or download is needed to start the first guest lesson. Practi
 | --- | --- |
 | ![Actual engine render of glazed waterfront Art Gallery with visible collection displays](public/screens/studio/art-gallery-waterfront.webp) | ![Actual engine render of the Sky House rooftop, infinity pool and glass elevator](public/screens/studio/sky-house-rooftop.webp) |
 
-Chain and Meme Gallery contain physical pageable CoinGecko exhibits. The NFT Art Gallery keeps its original 18 curated works and adds an indexed collection directory with representative imagery where available. Real collection names and artwork are not evidence that a community is active or safe. The Sky House is an in-game property; Notes is now accessible in Campus. Find the NFT Art Gallery by opening the in-game map and searching **NFT** for direct free entry; the same map offers Players & home invites. Graduation remains in Campus. The glass entrances now physically open as you approach; high graphics uses restrained bloom and the Meme Gallery floor aligns with player movement.
+Chain and Meme Gallery contain curated physical exhibits, with the Ethereum Lists registry and CoinLore meme directory. The NFT Art Gallery keeps its original 18 curated works; the expanded live collection directory is temporarily unavailable. Real collection names and artwork are not evidence that a community is active or safe. The Sky House is an in-game property; Notes is now accessible in Campus. Find the NFT Art Gallery by opening the in-game map and searching **NFT** for direct free entry; the same map offers Players & home invites. Graduation remains in Campus. The glass entrances now physically open as you approach; high graphics uses restrained bloom and the Meme Gallery floor aligns with player movement.
 
 | NFT discovery in the actual PC map | Meme Gallery automatic glass entry (actual renderer) |
 | --- | --- |
@@ -117,7 +117,7 @@ Chain and Meme Gallery contain physical pageable CoinGecko exhibits. The NFT Art
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=black)
 ![Vercel](https://img.shields.io/badge/Vercel-111111?style=for-the-badge&logo=vercel&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![CoinGecko](https://img.shields.io/badge/CoinGecko-8DC63F?style=for-the-badge&logo=coingecko&logoColor=black)
+[![CoinLore](https://img.shields.io/badge/Market_data-CoinLore-2d7547?style=for-the-badge)](https://www.coinlore.com/)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 
 **Contracts & ecosystem integrations**
@@ -224,7 +224,9 @@ The preceding market and city-practice release was [256c82e](https://github.com/
 
 **Market venue practice (live, 707d63d):** Playground → Trading → Spot → **Order book vs liquidity pool** teaches price-time matching, partial fills, market/limit orders, spreads, market-maker inventory and simulated liquidity-pool add/trade/remove. Synthetic examples use play money only, no wallet calls. [Phone gameplay](public/screens/studio/market-venues-phone.webp) · [Desktop gameplay](public/screens/studio/market-venues-desktop.webp).
 
-**Practice wallet (live):** ETH on Base, Ethereum and Arbitrum; SOL on Solana; POL on Polygon; BNB on BNB Chain; USDC in each practice pocket. Live CoinGecko reference prices and 24-hour changes are displayed, but balances, transfers and approvals remain simulated. [Wallet demo](https://www.grinddistrict.app/demo#wallet) · [Arcade demo](https://www.grinddistrict.app/demo#arcade).
+**Market data continuity (30 December 2026):** CoinLore provides free commercial-use reference quotes, the searchable coin directory, native daily catalog candles, market totals and meme rankings. The Ethereum Lists MIT registry supplies EVM network names; inclusion does not establish activity. Original curated NFT art remains; the extended live NFT directory and DEX pool metrics are temporarily unavailable. Direct chain checks remain available, but no pool-dependent practice orders execute without verified prices and pools. Existing holdings with unverified provider identity are preserved and may be temporarily unavailable to trade. City, lessons, grading, CV, credentials, play-money balances and native exchange charts are unchanged. [Provider and licensing details](docs/MARKET-DATA-CONTINUITY.md).
+
+**Practice wallet (live):** ETH on Base, Ethereum and Arbitrum; SOL on Solana; POL on Polygon; BNB on BNB Chain; USDC in each practice pocket. Available CoinLore reference prices and 24-hour changes are displayed; unverified asset mappings are shown as unavailable, but balances, transfers and approvals remain simulated. [Wallet demo](https://www.grinddistrict.app/demo#wallet) · [Arcade demo](https://www.grinddistrict.app/demo#arcade).
 
 ![Practice wallet with chain-native assets and current reference prices](public/screens/studio/replay-wallet-phone.webp)
 
@@ -330,7 +332,7 @@ Check real Solana tokens for rug pull risks at the safety desk and practise with
 
 | Component | Path or address | Status |
 | --- | --- | --- |
-| Solana safety desk | [Trade → Chains → Solana](src/solDesk.ts) | Check mint and freeze authority alongside [CoinGecko pool data](api/_cgSolana.ts). |
+| Solana safety desk | [Trade → Chains → Solana](src/solDesk.ts) | Check mint and freeze authority directly; [pool data](api/_cgSolana.ts) is temporarily unavailable. |
 | Campus | [Check a Solana token](src/courses.ts) | Pass a lesson to earn a shareable CV and a certificate. |
 | Base certificate | [`0xBEC44b497b5D4696644A5ad581804476CB20808f`](https://basescan.org/address/0xBEC44b497b5D4696644A5ad581804476CB20808f) | Base mainnet certificate contract. |
 
@@ -387,9 +389,9 @@ Development history from 1 December 2026. Baseline: commit [`6a20eab`](https://g
 | **Chain Atlas**: 14 chains with their blocks arriving live, and TVL | [`4e8f3de`](https://github.com/0xzahra/Grind-district/commit/4e8f3de) | `src/chains.ts`, `api/_chains.ts` |
 | **Trade video replay** on the P&L card, the **1-minute demo** at `/demo`, the new front card | [`7dcb96f`](https://github.com/0xzahra/Grind-district/commit/7dcb96f), [`7ac8d1a`](https://github.com/0xzahra/Grind-district/commit/7ac8d1a), [`1beb8e9`](https://github.com/0xzahra/Grind-district/commit/1beb8e9) | `src/pnlCard.ts`, `public/demo.html` |
 
-### How CoinGecko is used
+### Historical CoinGecko integration (not the active continuity provider)
 
-The Solana desk reads CoinGecko data through the server. The table lists the data sources for each view.
+The former CoinGecko integration is documented below for historical reference. The active source is CoinLore; direct-chain checks continue, and unverified pool metrics and NFT collection data are explicitly unavailable.
 
 | Endpoint | What the game does with it |
 | --- | --- |
@@ -406,7 +408,7 @@ The Solana desk reads CoinGecko data through the server. The table lists the dat
 | `GET /coins/{id}`, `GET /coins/{id}/market_chart?days=200` | The full analysis on a coin: supply, valuation, 50- and 200-day trend, momentum and volume |
 | `GET /onchain/networks/solana/new_pools` (again), then `/onchain/networks/solana/tokens/{address}` the next day | The Rug Radar: today's three tokens, and tomorrow's real result for each |
 
-With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COINGECKO_DEMO_API_KEY`, the Demo API. With no key it still works: the core API's public tier, and CoinGecko's public GeckoTerminal API for on-chain data (same data, 30 calls a minute).
+The current production build selects CoinLore via `GD_MARKET_PROVIDER=coinlore`. A future authorized CoinGecko commercial key may restore the optional integration. Do not use CoinGecko Demo/public access as a commercial fallback.
 
 ### How Solana is used
 
@@ -436,7 +438,7 @@ With `COINGECKO_PRO_API_KEY` the server calls `pro-api.coingecko.com`; with `COI
 - **Places to be:** the Chain Atlas, where every big blockchain's blocks arrive live; the Builders Hub, with a quiz that matches your Web2 skills to a Web3 role; a Wellness house with a salon, a counselling room and a clinic; McGrind, now one building with the former Grind Café (hidden, not deleted): a glass show window with a coffee hatch, a menu of coffee, tea and chin chin, smoothies, boba, cold drinks, hamburgers, loaded fries, shawarma, meat pie and a $5 meal deal, and a kitchen shift where every menu item can be cooked on five stations, for wages and tips; Grind Mall with a supermarket and a cinema showing an original short film; a zoo with twelve kinds of animal.
 - **Getting around:** walk, drive your own car, call a Grind Cab, or take the Grind Metro from a ticket hall up to the platform, out to Grind Park (the airport and its metro branch are hidden for now).
 - **A town economy:** every resident has a wallet and a daily wage. Own a business in the Market hall, set your price, and residents buy from their own wallets, so the town can only spend what it earns. Make friends with residents and host events.
-- **Practice trading:** two groups. **Markets**: Spot with live prices, charts and timeframes, any coin CoinGecko lists, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card or a video replay; run a practice P2P merchant desk. **Chains**: Solana and Base, each with its own tokens and memecoins, and Coinbase's tokenized stocks on Base, every token with a safety check. Earned in-game money only.
+- **Practice trading:** two groups. **Markets**: Spot with live prices, charts and timeframes, any supported catalog coin, Perps, Convert, Stake, DeFi vaults and P2P with 34 local currencies, verified merchants, an in-order chat and scam scenarios. Share any trade or P&L as a card or a video replay; run a practice P2P merchant desk. **Chains**: Solana and Base, each with its own tokens and memecoins, and Coinbase's tokenized stocks on Base, every token with a safety check. Earned in-game money only.
 - **Cameras:** Grind Lens camera glasses (see the city through your own eyes), a drone you fly over the city, and your phone and computer. Photos and videos go to My Gallery, ready to post.
 - **Social:** players and residents in one city, cards that show who you pass, private messages with quick replies, voice chat with players in the same place (Settings > Voice chat, about 20 m range, up to five other players, with a mic test), class quizzes a teacher runs live with a join code, and AI agents as labelled citizens.
 - **More to do:** the Etiquette House, a Raceway, 27 collectible District Cards (nothing random), a photo card to share, and a dealership of cars from a city saloon to a hypercar.

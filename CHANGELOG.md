@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 — Market data continuity
+
+CoinLore provides free commercial-use reference quotes, the searchable coin directory, native daily catalog candles, market totals and meme rankings. The Ethereum Lists MIT registry supplies EVM network names; inclusion does not establish activity. Original curated NFT art remains; the extended live NFT directory and DEX pool metrics are temporarily unavailable. Direct chain checks remain available, but no pool-dependent practice orders execute without verified prices and pools. Existing holdings with unverified provider identity are preserved and may be temporarily unavailable to trade. City, lessons, grading, CV, credentials, play-money balances and native exchange charts are unchanged.
+
 ## 2026-12-30 — Cinematic city, McGrind manager and transparent Campus illustrations
 
 - Founder-approved graphics and scene polish; compact nearby interactions stay available.
