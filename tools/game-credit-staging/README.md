@@ -33,3 +33,15 @@ Settlement now requires the receipt's canonical block hash and Base L1-finalized
 The controlled QA transfer of 5 free Base Sepolia test USDC is [visible on the test explorer](https://sepolia.basescan.org/tx/0x73dad04b32a53bb79ef5783370d57764f8041bfc1cc584939d1211b74aac6733). At its first observation it had seven confirmations and was not finalized; the isolated test account remained at zero credits. A payment is never credited before finality. The signed test transfer is not repeated. No real funds, token mint, live entitlement, or production database involved.
 
 The intended preview-only keys are `STUDIO_PACK_TESTNET_ENABLED`, `STUDIO_PACK_TEST_DB_URL`, `STUDIO_PACK_TEST_PRIVY_APP_ID`, `STUDIO_PACK_TEST_PAYEE`, `STUDIO_PACK_TEST_RPC_URL`, `VITE_STUDIO_PACK_TESTNET_ENABLED`, and `VITE_STUDIO_PACK_TEST_PRIVY_APP_ID`; existing isolated `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PRIVY_APP_ID`, `VITE_PRIVY_APP_ID`, `PRIVY_APP_SECRET` must match the allowlists. Leave test feature flags off until the hosted test checkout is verified. Production remains fail-closed regardless of these values. Wrong recipient/asset, late or duplicate payment requires manual reconciliation; never automatically send funds as a refund. A real-money release requires approved revenue destination, applicable legal/compliance review, documented customer support/refunds, server-authoritative live shop integration, and independent security review.
+
+## Isolated half-price resale reference (30 December 2026)
+
+`test-resale.sql` is an **unapplied, staging-only** extension of the three existing isolated shop SKUs. It creates an immutable purchase identifier and a single sale receipt per ownership instance, locks the same isolated per-owner balance used by the purchase RPC, and atomically removes ownership and returns 50% of the original paid test-credit amount (integer floor). Retries return the original receipt instead of crediting again; an old purchase ID cannot sell a new item after repurchase; another owner receives no refund. No live account, chain, wallet, payment or production save is involved. The synthetic database test passed for the Emerald abaya, gold watch and duplex.
+
+Run after installing PGLite as above:
+
+```sh
+PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/game-credit-staging/resale-db.check.mts
+```
+
+The user-requested general city buyback remains gated: the live client currently persists balance and ownership in separate stores (homes/furniture/wardrobe, etc.) and progress sync is a last-writer-wins full-save upsert. For a real release, every new durable purchase needs a server-generated, idempotent receipt and authoritative item instance; migrate only proven historic prices, preserve a safe fallback for equipped items/home dependencies, and settle with versioned progress updates. Exclude consumed services, real-money/payment and wallet assets, free/earned entitlements, certificates and non-purchased goods. Do not apply this SQL or publish a partially working sale button.
