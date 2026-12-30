@@ -1,0 +1,12 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Grind District Documentation
+  structure:
+    - type: space
+      key: docs
+      title: Docs
+      path: docs
+      default: true
+      content:
+        directory: ./handbook
+        language: en
