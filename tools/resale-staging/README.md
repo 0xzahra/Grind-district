@@ -1,0 +1,27 @@
+# 50% durable-asset resale – isolated authority reference
+
+**Not deployed.** Neither the real city Save nor any wallet or production database is used. This is an executable local Postgres reference for the user-requested 50% buyback, replacing the initial three-product proof with the actual positive-price catalog. Do not apply to a production or shared database.
+
+- 170 actual currently listed paid durable SKUs across 13 categories: homes, styles, luxury items, floors, furniture, finishes, roofs, drones, vehicles, wardrobe, glass wall, makeup kit, and Founders collectible pack.
+- Catalog is generated from literal fixed-price existing game data (generate-catalog.py). All pricing is in integer play-money cents. Free and earned items are excluded.
+- Server stores the original paid amount in a permanent acquisition receipt and uses an atomic balance row lock for purchase and sale. A revision rejects stale balance requests. A repeated sale returns the original receipt without crediting again, even after repurchase; cross-player guesses are rejected. Returns half of original paid amount rounded down to a cent. Price changes do not affect an old sale quote.
+- Home-attached pieces must refer to their actual owned home acquisition. Sell dependent purchased pieces before selling the home. Enforce existing furniture quantity limits and no cross-home or cross-account ownership guessing.
+- No buyer-controlled price, cash-out, real asset, token, refund of services, grade, certificate, rank grant or payment settlement.
+
+## Reproduce
+
+    python tools/resale-staging/generate-catalog.py
+    npm --prefix /tmp/gd-postgres-qa install --no-audit --no-fund @electric-sql/pglite@0.6.4
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/resale-catalog.check.mts
+
+The actual ephemeral database regression passed all 170 catalog entries plus original acquisition-price retention after changing the catalog, same-receipt replays, concurrent sales, re-purchases, stale revisions, ownership isolation, free-item rejection and attached-property deletion gate. RLS and service-only RPC privileges tested. Browser roles cannot directly buy/sell.
+
+## Before integration into the city
+
+1. Existing city ledger, wallet topups, home/style/furniture store, wardrobe, makeup, cards, vehicles and startup recovery currently use mixed account-scoped local state and last-write-wins progress sync. A client Save cannot prove a player paid for an item. Integrate every actual purchase route with authoritative receipt creation and an account-version-aware save protocol; balances and ownership must not be separately overwritten by stale writes.
+2. Historic purchases without a verified durable receipt cannot get invented current-price refunds. Preserve original ownership, eligible only after migration of trustworthy records. Do not charge more or confiscate anything.
+3. Featured discounted bundles, repeated home wall installation, business licenses, earned cards, rank/Free Will upgrades and consumables are not covered by the fixed-catalog reference. Bundle receipts must allocate the actual discounted paid amount once across unique entitlements; do not refund each component at list price. Business inventory/trading/wallet holdings use existing market semantics, not a blanket store buyback. Review eligibility and dependencies before enabling.
+4. Integrate removal/reset for equipped vehicle/clothing/drone, applied styles/floors/finishes, placed furniture and owned home access; no strand or clip player, no loss of separately owned goods.
+5. Use a dedicated preview backend, authenticated test account, no production keys, test UI and cross-device concurrency. Independent security review and scoped production approval before enabling real player balance changes.
+
+No production migration, no real wallet action, no existing player balance or ownership changes.

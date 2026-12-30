@@ -1,0 +1,1362 @@
+[
+  {
+    "sku": "boutique:couture-diamond-bra",
+    "category": "boutique",
+    "price_cents": 750000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:couture-gold-bra",
+    "category": "boutique",
+    "price_cents": 580000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:couture-gold-dress",
+    "category": "boutique",
+    "price_cents": 560000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:couture-pearl-bra",
+    "category": "boutique",
+    "price_cents": 520000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:couture-pearl-dress",
+    "category": "boutique",
+    "price_cents": 480000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:ear-drops",
+    "category": "boutique",
+    "price_cents": 42000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:ear-hoops",
+    "category": "boutique",
+    "price_cents": 18000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:ear-studs",
+    "category": "boutique",
+    "price_cents": 14000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:neck-chain",
+    "category": "boutique",
+    "price_cents": 26000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:neck-pendant",
+    "category": "boutique",
+    "price_cents": 52000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-abaya-midnight",
+    "category": "boutique",
+    "price_cents": 62000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-chain-rose",
+    "category": "boutique",
+    "price_cents": 32000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-ear-emerald",
+    "category": "boutique",
+    "price_cents": 24000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-gown-gold",
+    "category": "boutique",
+    "price_cents": 68000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-pendant-emerald",
+    "category": "boutique",
+    "price_cents": 56000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-ring-emerald",
+    "category": "boutique",
+    "price_cents": 36000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-ring-onyx",
+    "category": "boutique",
+    "price_cents": 24000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-skirtsuit-emerald",
+    "category": "boutique",
+    "price_cents": 76000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-soiree-emerald",
+    "category": "boutique",
+    "price_cents": 72000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-thobe-gold",
+    "category": "boutique",
+    "price_cents": 76000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-thobe-midnight",
+    "category": "boutique",
+    "price_cents": 62000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-tux-emerald",
+    "category": "boutique",
+    "price_cents": 72000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-tux-onyx",
+    "category": "boutique",
+    "price_cents": 68000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-watch-onyx",
+    "category": "boutique",
+    "price_cents": 42000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pass-watch-platinum",
+    "category": "boutique",
+    "price_cents": 64000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:pearls",
+    "category": "boutique",
+    "price_cents": 22000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:ring-band",
+    "category": "boutique",
+    "price_cents": 15000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:ring-signet",
+    "category": "boutique",
+    "price_cents": 21000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:ring-solitaire",
+    "category": "boutique",
+    "price_cents": 48000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-abaya-burgundy",
+    "category": "boutique",
+    "price_cents": 48000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-abaya-emerald",
+    "category": "boutique",
+    "price_cents": 48000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-abaya-pearl",
+    "category": "boutique",
+    "price_cents": 48000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-evening-champagne",
+    "category": "boutique",
+    "price_cents": 52000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-evening-emerald",
+    "category": "boutique",
+    "price_cents": 52000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-evening-noir",
+    "category": "boutique",
+    "price_cents": 52000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-navy",
+    "category": "boutique",
+    "price_cents": 48000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-pencil-silk",
+    "category": "boutique",
+    "price_cents": 36000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-skirtsuit-camel",
+    "category": "boutique",
+    "price_cents": 42000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-skirtsuit-ivory",
+    "category": "boutique",
+    "price_cents": 42000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-soiree-ruby",
+    "category": "boutique",
+    "price_cents": 39000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-thobe-sand",
+    "category": "boutique",
+    "price_cents": 46000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-thobe-white",
+    "category": "boutique",
+    "price_cents": 46000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-tunic-teal",
+    "category": "boutique",
+    "price_cents": 34000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-tux-ivory",
+    "category": "boutique",
+    "price_cents": 56000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:run-tux-midnight",
+    "category": "boutique",
+    "price_cents": 56000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:watch-gold",
+    "category": "boutique",
+    "price_cents": 54000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:watch-rose",
+    "category": "boutique",
+    "price_cents": 38000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "boutique:watch-steel",
+    "category": "boutique",
+    "price_cents": 16000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/wardrobe.ts#PIECES"
+  },
+  {
+    "sku": "collectible:founders-pack",
+    "category": "collectible",
+    "price_cents": 25000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/cards.ts#PACK_USD"
+  },
+  {
+    "sku": "drone:courier",
+    "category": "drone",
+    "price_cents": 3200,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#DRONES"
+  },
+  {
+    "sku": "drone:halo",
+    "category": "drone",
+    "price_cents": 4800,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#DRONES"
+  },
+  {
+    "sku": "drone:scout",
+    "category": "drone",
+    "price_cents": 1800,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#DRONES"
+  },
+  {
+    "sku": "finish:brick",
+    "category": "finish",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FINISHES"
+  },
+  {
+    "sku": "finish:concrete",
+    "category": "finish",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FINISHES"
+  },
+  {
+    "sku": "finish:stone",
+    "category": "finish",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FINISHES"
+  },
+  {
+    "sku": "finish:tile",
+    "category": "finish",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FINISHES"
+  },
+  {
+    "sku": "finish:timber",
+    "category": "finish",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FINISHES"
+  },
+  {
+    "sku": "floor:carpet",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:concrete",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:herringbone",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:marble",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:slate",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:terrazzo",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:tiles",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "floor:walnut",
+    "category": "floor",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#FLOORS"
+  },
+  {
+    "sku": "furn:f-arcade",
+    "category": "furn",
+    "price_cents": 95000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-arclamp",
+    "category": "furn",
+    "price_cents": 28000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-barstools",
+    "category": "furn",
+    "price_cents": 14000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-bartable",
+    "category": "furn",
+    "price_cents": 22000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-bbq",
+    "category": "furn",
+    "price_cents": 42000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-beanbag",
+    "category": "furn",
+    "price_cents": 12000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-bookcase",
+    "category": "furn",
+    "price_cents": 34000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-bunkbed",
+    "category": "furn",
+    "price_cents": 76000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-cactus",
+    "category": "furn",
+    "price_cents": 9000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-canopybed",
+    "category": "furn",
+    "price_cents": 180000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-chair",
+    "category": "furn",
+    "price_cents": 9000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-clock",
+    "category": "furn",
+    "price_cents": 48000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-console",
+    "category": "furn",
+    "price_cents": 26000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-curtains",
+    "category": "furn",
+    "price_cents": 23000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-daybed",
+    "category": "furn",
+    "price_cents": 76000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-eggchair",
+    "category": "furn",
+    "price_cents": 64000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-fig",
+    "category": "furn",
+    "price_cents": 14000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-floorcush",
+    "category": "furn",
+    "price_cents": 11000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-floorvase",
+    "category": "furn",
+    "price_cents": 11000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-gamingdesk",
+    "category": "furn",
+    "price_cents": 90000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-globe",
+    "category": "furn",
+    "price_cents": 19000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-hammock",
+    "category": "furn",
+    "price_cents": 39000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-lantern",
+    "category": "furn",
+    "price_cents": 14000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-loveseat",
+    "category": "furn",
+    "price_cents": 68000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-neon",
+    "category": "furn",
+    "price_cents": 30000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-nesting",
+    "category": "furn",
+    "price_cents": 18000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-nightstand",
+    "category": "furn",
+    "price_cents": 14000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-office",
+    "category": "furn",
+    "price_cents": 24000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-parasol",
+    "category": "furn",
+    "price_cents": 54000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-pendant",
+    "category": "furn",
+    "price_cents": 34000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-pingpong",
+    "category": "furn",
+    "price_cents": 82000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-platformbed",
+    "category": "furn",
+    "price_cents": 98000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-pooltable",
+    "category": "furn",
+    "price_cents": 140000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-pouf",
+    "category": "furn",
+    "price_cents": 8000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-records",
+    "category": "furn",
+    "price_cents": 36000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-rocker",
+    "category": "furn",
+    "price_cents": 26000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-rounddining",
+    "category": "furn",
+    "price_cents": 72000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-roundrug",
+    "category": "furn",
+    "price_cents": 16000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-runner",
+    "category": "furn",
+    "price_cents": 12000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-shelves",
+    "category": "furn",
+    "price_cents": 15000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-sideboard",
+    "category": "furn",
+    "price_cents": 46000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-sidetable",
+    "category": "furn",
+    "price_cents": 12000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-singlebed",
+    "category": "furn",
+    "price_cents": 42000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-tablelamp",
+    "category": "furn",
+    "price_cents": 16000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-treadmill",
+    "category": "furn",
+    "price_cents": 88000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-tvunit",
+    "category": "furn",
+    "price_cents": 38000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-wardrobe",
+    "category": "furn",
+    "price_cents": 52000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-wingback",
+    "category": "furn",
+    "price_cents": 42000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "furn:f-yoga",
+    "category": "furn",
+    "price_cents": 6000,
+    "limit": 4,
+    "attached": true,
+    "source": "src/homesShop.ts#FURN"
+  },
+  {
+    "sku": "glass:wall",
+    "category": "glass",
+    "price_cents": 240000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#GLASS_WALL_PRICE"
+  },
+  {
+    "sku": "home:duplex",
+    "category": "home",
+    "price_cents": 950000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#HOMES"
+  },
+  {
+    "sku": "home:mansion",
+    "category": "home",
+    "price_cents": 3200000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#HOMES"
+  },
+  {
+    "sku": "home:penthouse",
+    "category": "home",
+    "price_cents": 4800000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#HOMES"
+  },
+  {
+    "sku": "home:skyhouse",
+    "category": "home",
+    "price_cents": 9000000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#HOMES"
+  },
+  {
+    "sku": "luxe:aquarium",
+    "category": "luxe",
+    "price_cents": 220000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:barcart",
+    "category": "luxe",
+    "price_cents": 42000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:chandelier",
+    "category": "luxe",
+    "price_cents": 160000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:cinema",
+    "category": "luxe",
+    "price_cents": 250000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:fireplace",
+    "category": "luxe",
+    "price_cents": 130000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:lounge",
+    "category": "luxe",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:painting",
+    "category": "luxe",
+    "price_cents": 360000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:palms",
+    "category": "luxe",
+    "price_cents": 35000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:piano",
+    "category": "luxe",
+    "price_cents": 280000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:sculpture",
+    "category": "luxe",
+    "price_cents": 140000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:telescope",
+    "category": "luxe",
+    "price_cents": 65000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "luxe:winewall",
+    "category": "luxe",
+    "price_cents": 190000,
+    "limit": 1,
+    "attached": true,
+    "source": "src/homesShop.ts#LUXE"
+  },
+  {
+    "sku": "makeup:kit",
+    "category": "makeup",
+    "price_cents": 12000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/makeup.ts#KIT_USD"
+  },
+  {
+    "sku": "roof:clay",
+    "category": "roof",
+    "price_cents": 110000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#ROOFS"
+  },
+  {
+    "sku": "roof:copper",
+    "category": "roof",
+    "price_cents": 110000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#ROOFS"
+  },
+  {
+    "sku": "roof:green",
+    "category": "roof",
+    "price_cents": 110000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#ROOFS"
+  },
+  {
+    "sku": "roof:slate",
+    "category": "roof",
+    "price_cents": 110000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#ROOFS"
+  },
+  {
+    "sku": "roof:zinc",
+    "category": "roof",
+    "price_cents": 110000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#ROOFS"
+  },
+  {
+    "sku": "style:cotswold",
+    "category": "style",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:deco",
+    "category": "style",
+    "price_cents": 520000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:hamptons",
+    "category": "style",
+    "price_cents": 200000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:knightsbridge",
+    "category": "style",
+    "price_cents": 900000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:loft",
+    "category": "style",
+    "price_cents": 300000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:malibu",
+    "category": "style",
+    "price_cents": 360000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:mayfair",
+    "category": "style",
+    "price_cents": 260000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:midcentury",
+    "category": "style",
+    "price_cents": 160000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "style:scandi",
+    "category": "style",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/homesShop.ts#STYLES"
+  },
+  {
+    "sku": "vehicle:camglasses",
+    "category": "vehicle",
+    "price_cents": 8500,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:cityhatch",
+    "category": "vehicle",
+    "price_cents": 16000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:desktop",
+    "category": "vehicle",
+    "price_cents": 16000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:earbuds",
+    "category": "vehicle",
+    "price_cents": 1500,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:evcoupe",
+    "category": "vehicle",
+    "price_cents": 110000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:executive",
+    "category": "vehicle",
+    "price_cents": 140000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:familysedan",
+    "category": "vehicle",
+    "price_cents": 28000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:foldphone",
+    "category": "vehicle",
+    "price_cents": 14000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:hypercar",
+    "category": "vehicle",
+    "price_cents": 350000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:laptop",
+    "category": "vehicle",
+    "price_cents": 12000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:lightjet",
+    "category": "vehicle",
+    "price_cents": 120000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:longjet",
+    "category": "vehicle",
+    "price_cents": 150000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:minipc",
+    "category": "vehicle",
+    "price_cents": 28000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:phone",
+    "category": "vehicle",
+    "price_cents": 4000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:phonepro",
+    "category": "vehicle",
+    "price_cents": 9000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:saloon",
+    "category": "vehicle",
+    "price_cents": 60000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:skydrone",
+    "category": "vehicle",
+    "price_cents": 165000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:sportsaloon",
+    "category": "vehicle",
+    "price_cents": 125000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:supercar",
+    "category": "vehicle",
+    "price_cents": 220000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:tablet",
+    "category": "vehicle",
+    "price_cents": 13000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:tourer",
+    "category": "vehicle",
+    "price_cents": 90000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:ultrabook",
+    "category": "vehicle",
+    "price_cents": 24000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:vrset",
+    "category": "vehicle",
+    "price_cents": 11000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  },
+  {
+    "sku": "vehicle:watch",
+    "category": "vehicle",
+    "price_cents": 3000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#VEHICLES"
+  }
+]
