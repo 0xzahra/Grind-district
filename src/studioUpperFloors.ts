@@ -3,7 +3,8 @@
 import * as THREE from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import type { Obstacle } from './physics.ts'
+import type { Obstacle, Vec } from './physics.ts'
+import { mountRoomWalkers } from './roomWalkerView.ts'
 import type { Use } from './interiors.ts'
 import { seatSpot, type Seat } from './seating.ts'
 import { paintCandles, paintDepth } from './tradingFloor.ts'
@@ -28,7 +29,7 @@ export function studioFloorBounds(id:UpperId,level:number) {
   const index=Object.keys(STUDIO_UPPER).indexOf(id)
   return {x:650+index*44,z:level*30,w:18,d:14}
 }
-type Hooks={go:(level:number)=>void;open:(panel:UpperPanel)=>void;sit:(s:Seat)=>void}
+type Hooks={go:(level:number)=>void;open:(panel:UpperPanel)=>void;sit:(s:Seat)=>void;player?:()=>Vec;cap?:number}
 const EMERALD=0x173e32,BRASS=0xd4b475,IVORY=0xf4e8d1
 const mat=(color:number,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness})
 function textTexture(title:string,detail:string) {
@@ -206,6 +207,14 @@ export function buildStudioUpper(id:UpperId,level:number,hooks:Hooks) {
     const mesh=new THREE.Mesh(joined,material);mesh.name='Studio upper static furnishing batch';mesh.receiveShadow=true;group.add(mesh)
     for(const o of meshes){o.removeFromParent();o.geometry.dispose()}
   }
+  // Study, conference and practice floors have different destinations from the ground-floor crowds.
+  // Keep the lift and service desk clear; route validation rejects any furniture intersection.
+  const ticks: Array<(dt:number)=>void> = []
+  mountRoomWalkers({group,ox:site.x,oz:site.z,cap:hooks.cap??36,obstacles,player:hooks.player,onTick:f=>ticks.push(f)},[
+    [{x:-4.6,z:-1.6},{x:-4.6,z:1.6}],
+    [{x:0,z:-1.65},{x:0,z:1.65}],
+    [{x:4.6,z:-1.6},{x:4.6,z:1.6}],
+  ])
   group.visible=false
-  return {group,obstacles,uses,site}
+  return {group,obstacles,uses,site,tick:(dt:number)=>{for(const f of ticks)f(dt)}}
 }

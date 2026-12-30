@@ -14,3 +14,11 @@ export function raceGear(speed:number):string{
  if(Math.abs(speed)<.3)return 'N'
  return String(Math.max(1,Math.min(6,Math.floor(Math.abs(speed)*3.6/22)+1)))
 }
+
+/** Race throttle ramps to the requested positive input within a few frames;
+ * no residual acceleration on release or braking. City and auto controls do not use this. */
+export function raceThrottle(previous:number,requested:number,dt:number):number {
+ if(requested<=.05)return 0
+ const target=Math.min(1,Math.max(0,requested))
+ return previous+(target-previous)*(1-Math.exp(-10*Math.max(0,dt)))
+}

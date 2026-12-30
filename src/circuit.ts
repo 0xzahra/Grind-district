@@ -90,6 +90,7 @@ export function buildTrack(): Track {
     g.fillStyle = '#44474c'; g.fillRect(0, 0, 128, 128)
     for (let k = 0; k < 2600; k++) { const v = Math.random(); g.fillStyle = v < 0.5 ? 'rgba(20,20,22,0.35)' : 'rgba(150,150,155,0.22)'; g.fillRect(Math.random() * 128, Math.random() * 128, 1, 1) }
   })
+  const edgeMaterial=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.6,emissive:0xb6c8d2,emissiveIntensity:0})
   const roadMaterial=new THREE.MeshStandardMaterial({map:tarTex,vertexColors:true,roughness:.82,emissive:0x34363b,emissiveIntensity:0})
   ribbon(-TRACK_W / 2, TRACK_W / 2, 0.03, () => 0xffffff, roadMaterial, 0.12)
   // Neutral-white circuit floodlights backed by a soft local road-light decal. Instanced meshes,
@@ -110,15 +111,15 @@ export function buildTrack(): Track {
   group.add(...localLights)
   const setNight=(value:number,x=TRACK_C.x,z=TRACK_C.z)=>{
     const v=THREE.MathUtils.clamp(value,0,1)
-    roadMaterial.emissiveIntensity=v*.32;fixtureMaterial.emissiveIntensity=v*.8;poolMaterial.opacity=v*.40;pools.visible=v>.02
+    roadMaterial.emissiveIntensity=v*.43;edgeMaterial.emissiveIntensity=v*.42;fixtureMaterial.emissiveIntensity=v*.8;poolMaterial.opacity=v*.40;pools.visible=v>.02
     const near=[...lampLocations].sort((a,b)=>(a.x-x)**2+(a.z-z)**2-((b.x-x)**2+(b.z-z)**2))
     localLights.forEach((light,i)=>{const p=near[i]!;light.position.set(p.x,6.4,p.z);light.intensity=v*56})
   }
 
   const flat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })
   // Edge lines, and kerbs where the track bends.
-  ribbon(-TRACK_W / 2 + 0.35, -TRACK_W / 2 + 0.6, 0.036, () => 0xf2f2ee, flat)
-  ribbon(TRACK_W / 2 - 0.6, TRACK_W / 2 - 0.35, 0.036, () => 0xf2f2ee, flat)
+  ribbon(-TRACK_W / 2 + 0.32, -TRACK_W / 2 + 0.72, 0.036, () => 0xf2f2ee, edgeMaterial)
+  ribbon(TRACK_W / 2 - 0.72, TRACK_W / 2 - 0.32, 0.036, () => 0xf2f2ee, edgeMaterial)
   const kerb = (i: number) => (bend[i]! > 0.012 ? (Math.floor(i / 2) % 2 ? 0xd8261c : 0xf4f1ea) : 0x4f7d3a)
   ribbon(-TRACK_W / 2 - 1.3, -TRACK_W / 2, 0.034, kerb, flat)
   ribbon(TRACK_W / 2, TRACK_W / 2 + 1.3, 0.034, kerb, flat)

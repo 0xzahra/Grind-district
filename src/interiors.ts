@@ -124,7 +124,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
     if(n===0){const o=ORIGIN[id];lamp.position.set(o.x,HALL.has(id)?4.6:2.9,o.z);hooks.busy(.3,o.x-SIZE[id].w/2+1.55,o.z+publicLiftZ(id),Math.PI/2);return}
     const key=id+':'+n
     let next=publicStoreys.get(key)
-    if(!next){next=buildStudioUpper(id,n,{go:(level)=>goPublicFloor(id,level),open:(panel)=>{if(panel==='bank')hooks.bank?.('etf');else if(panel==='dine')hooks.dine?.();else hooks.openPanel(panel)},sit:hooks.sit});publicStoreys.set(key,next);scene.add(next.group)}
+    if(!next){next=buildStudioUpper(id,n,{go:(level)=>goPublicFloor(id,level),open:(panel)=>{if(panel==='bank')hooks.bank?.('etf');else if(panel==='dine')hooks.dine?.();else hooks.openPanel(panel)},sit:hooks.sit,player:hooks.player,cap:crowdCap()});publicStoreys.set(key,next);scene.add(next.group)}
     publicActive=next;next.group.visible=true
     lamp.position.set(next.site.x,3.04,next.site.z)
     hooks.busy(.3,next.site.x-next.site.w/2+2,next.site.z,Math.PI/2)
@@ -856,7 +856,11 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       // Glass corner office.
       const glassMat = new THREE.MeshPhysicalMaterial({ color: __STUDIO_TITLE__ ? 0xa9ccb8 : 0xdfe8ec, roughness: 0.05, transmission: 0, transparent: true, opacity: 0.22 })
       box(0.05, 2.6, 4.0, glassMat, w / 2 - 3.5, d / 2 - 2.0, 0, true)
-      box(3.4, 2.6, 0.05, glassMat, w / 2 - 1.7, d / 2 - 4.0, 0, false)
+      // Glazed office: two solid panels flank a real 1.4m doorway. The previous
+      // full non-colliding pane looked like glass people simply walked through.
+      if (__STUDIO_TITLE__) {
+        for (const sign of [-1,1]) box(1.0,2.6,.05,glassMat,w/2-1.7+sign*1.2,d/2-4,0,true)
+      } else box(3.4, 2.6, 0.05, glassMat, w / 2 - 1.7, d / 2 - 4.0, 0, false)
       box(1.6, 0.75, 0.8, __STUDIO_TITLE__ ? std(0x133c30, .74) : deskMat, w / 2 - 1.6, d / 2 - 1.4)
       if (__STUDIO_TITLE__) addStudioTradingNook(group, w, d)
       use({ id: 'desk', x: -0.5, z: 0.75, r: 1.5, title: 'Trading desk', body: 'Spot, Perps, Convert and P2P on practice prices. A sized plan can count even when the close is red.', enter: 'Trade', run: () => hooks.openPanel('trade') })
@@ -1109,10 +1113,12 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         hospital: [[{x:-5.1,z:-4.4},{x:-5.1,z:-1.2}], [{x:5.2,z:1.2},{x:5.2,z:4.2}], [{x:0,z:-2},{x:0,z:1.5}]],
         wellness: [[{x:-7.5,z:-2.7},{x:-7.5,z:1.3}], [{x:-2.5,z:-2.7},{x:-2.5,z:1.3}], [{x:-5,z:2.8},{x:-3,z:2.8}]],
         barakah: [[{x:-7.0,z:-3.3},{x:-7.0,z:3.2}], [{x:3.6,z:-3.3},{x:3.6,z:3.2}], [{x:-1.2,z:-3.3},{x:-1.2,z:3.2}]],
+        market: [[{x:-10,z:0},{x:-4,z:0}], [{x:2,z:0},{x:9,z:0}]],
+        mempool: [[{x:-5.0,z:-2},{x:-5.0,z:2.5}], [{x:5.4,z:-2},{x:5.4,z:2.5}]],
 
       }
       const route = routes[id]
-      if (route) mountRoomWalkers({group,ox:o.x,oz:o.z,cap:crowdCap(),obstacles,player:hooks.player,onTick:f=>ticks.push(f)},route)
+      if (route && (id !== 'market' || hooks.market)) mountRoomWalkers({group,ox:o.x,oz:o.z,cap:crowdCap(),obstacles,player:hooks.player,onTick:f=>ticks.push(f)},route)
     }
     scene.add(group)
     const entry = { group, obstacles, uses, floor: floorAt, tick: ticks.length ? (dt: number) => { for (const f of ticks) f(dt) } : null }
@@ -1185,7 +1191,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       return null
     },
     /** Every frame: the room you are in runs its lectures and gestures (nothing elsewhere). */
-    tick(dt: number): void { if (inside && !publicActive) built.get(inside)?.tick?.(dt) },
+    tick(dt: number): void { if (publicActive) publicActive.tick(dt); else if (inside) built.get(inside)?.tick?.(dt) },
     /** Floor height inside the current room (the halls' seating tiers and stage); 0 elsewhere. */
     floorY(x: number, z: number): number {
       if (!inside||publicActive) return 0

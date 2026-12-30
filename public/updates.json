@@ -1851,6 +1851,20 @@
       "body": "Watch the mentor teach at subject-specific desks, sit in the workshop and walk through the Campus arcade. Key words are emphasized without covering the lesson illustration.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1230-city-public-life",
+      "title": "More life inside the city",
+      "body": "Visit active market and Mempool corridors and the upstairs study, research, conference and service floors. Residents take short walks, pause and yield; the Trading Floor office now has a real doorway.",
+      "push": false,
+      "email": false
+    },
+    {
+      "id": "u1230-raceway-final",
+      "title": "Raceway: smoother control, brighter night roads",
+      "body": "Use responsive steering, larger race controls and the driver or chase camera (C on PC). The track edges remain readable at night; practice recovery never awards a race record.",
+      "push": false,
+      "email": false
     }
   ]
 }

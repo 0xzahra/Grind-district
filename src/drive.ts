@@ -243,6 +243,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
     pedal('Recover','race-recover','Recover car to track (practice only)',()=>held.reset=true,()=>{})
   ]
   for(const key of raceKeys){key.hidden=true;key.classList.add('race-extra')}
+  ;['A / ← · steer left','D / → · steer right','Shift · handbrake','X · practice recovery'].forEach((label,i)=>{raceKeys[i]!.title=label})
   pedals.append(hornKey, brakeKey, gasKey,...raceKeys)
   const release=()=>{held.gas=held.brake=held.left=held.right=held.handbrake=held.reset=false;hornOn(false);for(const b of pedals.querySelectorAll('.on'))b.classList.remove('on')}
   window.addEventListener('blur',release)
@@ -261,10 +262,10 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
   document.body.append(pedals, chip)
   // Keyboard: Space brakes, H sounds the horn (W/S and the arrows still drive).
   window.addEventListener('keydown', (e) => {
-    if (pedals.hidden || (e.target as HTMLElement | null)?.closest?.('input, textarea')) return
+    if (pedals.hidden || document.body.classList.contains('sheet-open') || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable=true]')) return
     if (e.code === 'KeyH' && !e.repeat) hornOn(true)
     if (e.code === 'Space') { held.brake = true; e.preventDefault() }
-    if(racing&&e.code==='ShiftLeft'){held.handbrake=true;e.preventDefault()}
+    if(racing&&(e.code==='ShiftLeft'||e.code==='ShiftRight')){held.handbrake=true;e.preventDefault()}
     if(racing&&e.code==='KeyX'&&!e.repeat){held.reset=true;e.preventDefault()}
   })
   window.addEventListener('keyup', (e) => { if (e.code === 'KeyH') hornOn(false); if (e.code === 'Space') held.brake = false; if(e.code==='ShiftLeft')held.handbrake=false })

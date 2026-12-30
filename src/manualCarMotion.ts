@@ -22,6 +22,6 @@ export function manualSteer(speed: number, previous: number, input: number, whee
   const grip = (circuit ? 12.5 : 9) * (grass ? 0.8 : 1)
   const lock = Math.min(0.72 / (1 + Math.abs(speed) / 9), Math.atan(grip * wheelbase / Math.max(0.01, speed * speed)))
   const target = Math.max(-1, Math.min(1, input)) * lock
-  const eased = previous + (target - previous) * (1 - Math.exp(-7 * dt))
+  const eased = previous + (target - previous) * (1 - Math.exp(-(circuit ? 12 : 7) * dt))
   return Math.max(-lock, Math.min(lock, eased))
 }

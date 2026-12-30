@@ -7,3 +7,25 @@ html body #drive-pedals.race-controls{grid-template-columns:repeat(2, minmax(58p
 #drive-pedals .race-recover{background:#35554b;color:#fff}
 #drive-pedals.race-controls .drive-horn{height:32px}
 #ride-hud .rh-gear{color:#d4b475;background:#193e32;min-width:26px;text-align:center;border-radius:6px;padding:4px;flex:none}
+
+/* Override the general city touch layout only while in the circuit.
+   Explicit row placement keeps both steering keys and pedal targets reachable. */
+html body.car-drive #drive-pedals.race-controls,
+html body.car-drive.touch #drive-pedals.race-controls{
+ left:max(12px,env(safe-area-inset-left));transform:none;
+ grid-template-columns:repeat(2,minmax(62px,70px));grid-template-rows:44px 60px 44px 44px;
+ gap:6px;
+}
+html body #drive-pedals.race-controls .drive-horn{grid-row:1;min-height:44px;height:44px}
+html body #drive-pedals.race-controls .drive-brake{grid-row:2;grid-column:1}
+html body #drive-pedals.race-controls .drive-gas{grid-row:2;grid-column:2}
+html body #drive-pedals.race-controls .race-left{grid-row:3;grid-column:1}
+html body #drive-pedals.race-controls .race-right{grid-row:3;grid-column:2}
+html body #drive-pedals.race-controls .race-handbrake{grid-row:4;grid-column:1}
+html body #drive-pedals.race-controls .race-recover{grid-row:4;grid-column:2}
+html body #drive-pedals.race-controls .race-extra{min-height:44px;font-size:11px}
+html body #drive-pedals.race-controls :is(.race-left,.race-right){font-size:23px}
+@media(max-width:500px){
+ #ride-hud.race-hud{max-width:calc(100vw - 32px);gap:4px;padding:5px 8px}
+ #ride-hud.race-hud .rh-view{margin-left:2px;padding:0 8px;font-size:11px}
+}
