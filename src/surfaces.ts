@@ -50,7 +50,7 @@ function apply(e: Entry): void {
 export function setSurfaceTier(g: Graphics): void {
   tier = g
   for (const e of entries) apply(e)
-  for (const m of mirrors) m.uniforms.uMirror.value = g === 'high' ? m.strength : 0
+  for (const m of mirrors) m.uniforms.uMirror.value = g === 'high' && !coarseFloor() ? m.strength : 0
 }
 
 const FLOORS: Record<FloorKind, { colour?: string; normal?: string; rough?: string; metres: number; matte: number; sheen: number; relief: number }> = {
@@ -82,6 +82,7 @@ export function wallFinish(mat: THREE.MeshStandardMaterial, rx = 4, ry = 1.4): v
 
 // ---- polished floors: a planar mirror, High only ----
 const SIZE = 512
+const coarseFloor = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 const vCam = new THREE.PerspectiveCamera()
 const pos = new THREE.Vector3(), camPos = new THREE.Vector3(), normal = new THREE.Vector3(), view = new THREE.Vector3(), look = new THREE.Vector3(), target = new THREE.Vector3()
 const rot = new THREE.Matrix4(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4()
@@ -93,7 +94,7 @@ const rot = new THREE.Matrix4(), plane = new THREE.Plane(), clip = new THREE.Vec
 export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
   const mat = mesh.material as THREE.MeshStandardMaterial
   let rt: THREE.WebGLRenderTarget | null = null
-  const uniforms = { tMirror: { value: null as THREE.Texture | null }, uMirrorMatrix: { value: new THREE.Matrix4() }, uMirror: { value: tier === 'high' ? strength : 0 } }
+  const uniforms = { tMirror: { value: null as THREE.Texture | null }, uMirrorMatrix: { value: new THREE.Matrix4() }, uMirror: { value: tier === 'high' && !coarseFloor() ? strength : 0 } }
   mirrors.push({ uniforms, strength })
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
@@ -124,7 +125,7 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
     rot.extractRotation(mesh.matrixWorld)
     normal.set(0, 0, 1).applyMatrix4(rot)
     view.subVectors(pos, camPos)
-    if (view.dot(normal) > 0) return
+    if (view.dot(normal) > 0 || view.lengthSq() > 42*42) return
     frame = renderer.info.render.frame
     if (!rt) { rt = new THREE.WebGLRenderTarget(SIZE, SIZE, { samples: 0 }); uniforms.tMirror.value = rt.texture }
     view.reflect(normal).negate().add(pos)
@@ -148,15 +149,18 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
     const prevTarget = renderer.getRenderTarget(), prevXr = renderer.xr.enabled, prevShadow = renderer.shadowMap.autoUpdate
     renderer.xr.enabled = false
     renderer.shadowMap.autoUpdate = false
-    renderer.setRenderTarget(rt)
-    renderer.state.buffers.depth.setMask(true)
-    if (renderer.autoClear === false) renderer.clear()
-    renderer.render(scene, vCam)
-    renderer.xr.enabled = prevXr
-    renderer.shadowMap.autoUpdate = prevShadow
-    renderer.setRenderTarget(prevTarget)
-    const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport
-    if (viewport !== undefined) renderer.state.viewport(viewport)
-    mesh.visible = true
+    try {
+      renderer.setRenderTarget(rt)
+      renderer.state.buffers.depth.setMask(true)
+      if (renderer.autoClear === false) renderer.clear()
+      renderer.render(scene, vCam)
+    } finally {
+      renderer.xr.enabled = prevXr
+      renderer.shadowMap.autoUpdate = prevShadow
+      renderer.setRenderTarget(prevTarget)
+      const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport
+      if (viewport !== undefined) renderer.state.viewport(viewport)
+      mesh.visible = true
+    }
   }
 }

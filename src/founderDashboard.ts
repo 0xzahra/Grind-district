@@ -2,7 +2,8 @@ import { accessToken, CLAIMED_KEY } from './login.ts'
 import './founderDashboard.css'
 
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16v-4m6 4V8m6 8V5M4 4v15"/></svg>'
-let pending: Promise<boolean> | undefined
+let generation = 0
+let listening = false
 async function request(op: string) {
   const token = await accessToken()
   if (!token) return null
@@ -11,10 +12,21 @@ async function request(op: string) {
 }
 function allowed() {
   if (!localStorage.getItem(CLAIMED_KEY)) return Promise.resolve(false)
-  return pending ??= request('founder-access').then(x => x?.allowed === true).catch(() => false).finally(() => { pending = undefined })
+  return request('founder-access').then(x => x?.allowed === true).catch(() => false)
 }
 export async function mountFounderShortcut(closeMenu: () => void = () => {}) {
-  if (!await allowed()) return
+  if (!listening) {
+    listening = true
+    window.addEventListener('gd-auth-changed', () => {
+      document.getElementById('nav-founder')?.remove()
+      document.getElementById('studio-founder')?.remove()
+      document.getElementById('studio-hud-dock')?.classList.remove('has-founder')
+      document.getElementById('founder-dashboard')?.remove()
+      void mountFounderShortcut(closeMenu)
+    })
+  }
+  const thisRequest = ++generation
+  if (!await allowed() || thisRequest !== generation || !localStorage.getItem(CLAIMED_KEY)) return
   const profile = document.getElementById('nav-profile')
   const dock = document.getElementById('studio-hud-dock')
   const add = (after: Element | null, position: string, classname: string, markup: string) => {

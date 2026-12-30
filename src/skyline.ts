@@ -147,7 +147,7 @@ vec2 gdUv() {
 
 export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   // Continuous natural terrain and mountain relief outside the developed city.
-  if (__STUDIO_TITLE__) createOuterTerrain(scene,graphics)
+  const terrain=__STUDIO_TITLE__?createOuterTerrain(scene,graphics):null
   const count = graphics === 'high' ? 56 : graphics === 'medium' ? 42 : 26
   const kinds = ['glass', 'stone', 'bronze'] as const
   const windowNight={value:0}
@@ -275,6 +275,7 @@ export function createSkyline(scene: THREE.Scene, graphics: Graphics) {
   const outer=__STUDIO_TITLE__?createOuterDistrict(scene,graphics,(x,z,w,d)=>{const rad=Math.hypot(w,d)/2;return blocked(x,z,rad)||towerFootprints.some(b=>Math.hypot(x-b.x,z-b.z)<rad+b.r+2)}):null
   const all = [...bodies, ...glazing, ...(__STUDIO_TITLE__?[floorPlates,cores]:[]), parapets, plant, spires, beacons]
   return {
+    setQuality(g:Graphics){terrain?.userData.setTerrainDetail?.(g)},
     tick(t: number, night: number) {
       windowNight.value = THREE.MathUtils.clamp(night,0,1)
       outer?.setNight(windowNight.value)

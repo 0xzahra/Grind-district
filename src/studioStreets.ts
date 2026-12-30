@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export const STUDIO_STONE = 0xf2ece1
@@ -55,8 +56,8 @@ export function studioPortal(x: number, z: number, yaw: number, radius: number, 
   const gold: THREE.BufferGeometry[] = [arch(radius + 0.075, radius + 0.112, 0.025, 0.13)]
   for (const side of [-1, 1]) {
     const at = side * (radius + thickness / 2)
-    limestone.push(new THREE.BoxGeometry(thickness, pierHeight, 0.29).translate(at, base + pierHeight / 2, -0.015))
-    limestone.push(new THREE.BoxGeometry(0.33, 0.16, 0.32).translate(at, spring - 0.08, 0))
+    limestone.push(new RoundedBoxGeometry(thickness, pierHeight, .29, 1, .018).translate(at, base + pierHeight / 2, -0.015))
+    limestone.push(new RoundedBoxGeometry(.33, .16, .32, 1, .014).translate(at, spring - 0.08, 0))
     gold.push(new THREE.BoxGeometry(0.037, pierHeight - 0.16, 0.025).translate(side * (radius + 0.0935), base + (pierHeight - 0.16) / 2, 0.143))
   }
   for (const [pieces, color, metallic] of [[limestone, STUDIO_STONE, false], [gold, STUDIO_BRASS, true]] as const) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## Studio preview candidate — 2026-12-30
+
+- Cinematic polish with bevelled civic details, non-playable terrain displacement, golden-hour directional lighting, capped desktop-High height haze and peripheral Raceway motion blur. Low/mobile and reduced-motion paths remain lightweight; reflection state is safely restored and ambient particles obey quality and motion settings.
+- McGrind's existing order counter has a replayable English/Hausa manager case: investigate records, price stock, fulfill demand and verify suppliers, then optionally save local practice evidence. No economy, credential or account data changes.
+- Founder shortcut authorization refreshes after sign-in and account changes. Nearby interactions remain available as compact chips after descriptions retire. Studio QA only; no production promotion.
+
 ## PWA recovery — 2026-12-24
 
 - Added optional PWA install controls, connection warnings and limited offline public safety reading after an online visit. The full 3D city and account features remain online-only. No wallet or private responses cached. Existing push notification handlers remain unchanged.

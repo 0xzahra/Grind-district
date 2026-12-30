@@ -28,6 +28,13 @@ html body.studio-hud-mounted:not(.flat) #studio-proximity {
   pointer-events: none;
 }
 
+/* After the description retires, use a compact button-only chip rather than an empty card. */
+html body.studio-hud-mounted #studio-proximity:has(> #caption[hidden]):has(> #act:not([hidden])) {
+  inline-size: max-content; max-inline-size: min(210px,52vw); padding: 4px;
+}
+html body.studio-hud-mounted #hud #studio-proximity:has(> #caption[hidden]) #act.primary:not([hidden]) {
+  max-inline-size: 100%; inline-size: auto !important;
+}
 html[data-ui='light'] body.studio-hud-mounted #studio-proximity { --proximity-quiet: #f1f7ef; }
 
 html body.studio-hud-mounted.rail-shut:not(.flat,.sheet-open,.cc-sheet-on,.cab-ride,.studio-flying,.selfie-mode,.drone-mode):not(:has(#menu:not([hidden]),dialog[open]))

@@ -6,6 +6,7 @@ import { studioDeviceProduct } from './studioGadgetProduct.ts'
 import { screenTimeBox } from './screenTimeView.ts'
 import { runLab } from './practiceLab.ts'
 import { firstCityCaseCard } from './firstCityCase.ts'
+import { marketManagerCard } from './marketManager.ts'
 import { starterMission } from './starterMission.ts'
 import { evidencePanel } from './portfolioEvidence.ts'
 import { financialLadderView } from './financialLadderView.ts'
@@ -2285,7 +2286,7 @@ export function mountUi(
           label.textContent = read ? 'Market board · read today' : 'Today’s market board'
           board.append(label, ...boardNodes)
           const sheet = renderSimple('McGrind · Order & pick up', [
-            para('Coffee, boba and snacks. Pay with in-game cash.', 'climate-intro'), ...menuNodes, board,
+            para('Coffee, boba and snacks. Pay with in-game cash.', 'climate-intro'), marketManagerCard(), ...menuNodes, board,
           ])
           sheet.classList.add('climate-compact', 'mcg-pickup-compact')
           return sheet
@@ -2293,6 +2294,7 @@ export function mountUi(
         return renderSimple(SHOW_GRANT_CAFE ? 'Grind Café ☕' : 'McGrind coffee bar ☕', [
           para(SHOW_GRANT_CAFE ? 'Coffee, a seat by the window, and today’s market talk. Learn to tell news from noise.' : 'Coffee, boba and a bite at the McGrind hatch, and today’s market talk. Learn to tell news from noise.'),
           ...(SHOW_GRANT_CAFE ? [...boardNodes, ...menuNodes] : [...menuNodes, ...boardNodes]),
+          marketManagerCard(),
           para('Market talk is not advice. Practice only.', 'muted'),
         ])
       }

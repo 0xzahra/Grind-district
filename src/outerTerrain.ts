@@ -53,7 +53,30 @@ export function createOuterTerrain(scene:THREE.Scene,graphics:'low'|'medium'|'hi
  const pos=geo.getAttribute('position')
  for(let i=0;i<pos.count;i++)pos.setY(i,-.09+landHeight(pos.getX(i),pos.getZ(i)))
  geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere()
- const terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map,roughness:1,metalness:0,color:0xffffff}))
+ // Baked displacement texture: detailed ridges beyond the playable land only.
+ // No displaced collision surface, roads or foundations. Low uses the original heightfield.
+ const material=new THREE.MeshStandardMaterial({map,roughness:1,metalness:0,color:0xffffff})
+ let heightTexture:THREE.DataTexture|null=null
+ const buildDisplacement=()=>{
+ const reliefSize=128, relief=new Uint8Array(reliefSize*reliefSize*4)
+ for(let j=0;j<reliefSize;j++)for(let i=0;i<reliefSize;i++){
+  const x=i/(reliefSize-1)*LAND_WIDTH-LAND_WIDTH/2,z=LAND_SOUTH-j/(reliefSize-1)*depth
+  const mask=Math.min(1,landHeight(x,z)/20)
+  const v=Math.round(mask*(.5+.24*Math.sin(x*.27+z*.19)+.19*Math.sin(x*.109-z*.33))*255)
+  const idx=(j*reliefSize+i)*4;relief[idx]=relief[idx+1]=relief[idx+2]=v;relief[idx+3]=255
+ }
+ const displacement=new THREE.DataTexture(relief,reliefSize,reliefSize,THREE.RGBAFormat)
+ displacement.minFilter=displacement.magFilter=THREE.LinearFilter;displacement.needsUpdate=true
+ return displacement
+ }
+ const terrain=new THREE.Mesh(geo,material)
+ const detail=(g:'low'|'medium'|'high')=>{
+  if(g!=='low'&&!heightTexture)heightTexture=buildDisplacement()
+  const tex=g==='low'?null:heightTexture
+  if(material.displacementMap!==tex){material.displacementMap=tex;material.needsUpdate=true}
+  material.displacementScale=g==='high'?2.6:g==='medium'?1.15:0
+ }
+ terrain.userData.setTerrainDetail=detail;detail(graphics)
  terrain.name='outer-city-land';terrain.userData.ghost=true;terrain.raycast=()=>undefined;terrain.castShadow=false;terrain.receiveShadow=false;scene.add(terrain)
  return terrain
 }

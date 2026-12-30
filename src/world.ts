@@ -1036,7 +1036,7 @@ export function createWorld(options: {
     spot('ladder', -9, -8, 2.3, 'The ladder', 'The rank ladder: shrimp to whale. Climb it by learning and coming back daily.')
   }
 
-  const plazaBench = __STUDIO_TITLE__ ? studioBench(1.35, .48, .51) : undefined
+  const plazaBench = __STUDIO_TITLE__ ? studioBench(1.35, .48, .51, !liteOn()) : undefined
   const plazaBenchFrame = __STUDIO_TITLE__ ? new THREE.MeshStandardMaterial({ color: 0x274438, metalness: .58, roughness: .5 }) : undefined
   const addBench = (x: number, z: number) => {
     const group = new THREE.Group()
@@ -1389,11 +1389,12 @@ export function createWorld(options: {
     // world ends). A touch more at dusk and night for depth.
     fog.density = 0.003 - day * (__STUDIO_TITLE__ ? 0.00265 : 0.0024) + dusk * 0.0004
     // Day: softer sun (Zahra: too bright). Night: lamps. Dusk: warm amber.
-    const up = Math.max(0.35, Math.abs(elev))
+    const up = Math.max(0.18, Math.abs(elev))
     const side = Math.cos(angle) * (elev >= 0 ? 1 : -1)
-    sunOffset.set(side * 20 + (__STUDIO_TITLE__ && elev >= 0 ? -12 * day : 0), 8 + up * (__STUDIO_TITLE__ ? 9 : 18), 10)
+    const golden = elev >= 0 ? THREE.MathUtils.smoothstep(elev, .015, .08) * (1 - THREE.MathUtils.smoothstep(elev,.2,.43)) : 0
+    sunOffset.set(side * (20 + golden * 16) + (__STUDIO_TITLE__ && elev >= 0 ? -12 * day : 0), 8 + up * (__STUDIO_TITLE__ ? 9 : 18) - golden * 4.5, 10)
     mobilePalmShadows?.update(sunOffset,day)
-    sun.color.copy(elev >= 0 ? sunDay : moonLight).lerp(sunDusk, dusk * 0.85)
+    sun.color.copy(elev >= 0 ? sunDay : moonLight).lerp(sunDusk, Math.max(dusk * 0.85, golden * .45))
     if (seasonBear) sun.color.lerp(moonLight, 0.25)
     // Warmer key with less flat fill: deeper shadows by day, a low orange sun at dusk, cool moonlight at night.
     // The sun fades out over its last few degrees (and the moon takes over below), rather than the light

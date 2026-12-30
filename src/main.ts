@@ -635,6 +635,7 @@ const apiAgents = createRemoteAgents(scene)
     // Real-time light budget: Low 3 street-lamp lights, Medium 4, High all 6 plus the 10 glow lights.
     // Every point light is paid for in every lit pixel, so this is the biggest lever on mid-range phones.
     world.setQuality(graphics, lite)
+    skyline.setQuality(graphics)
     // Shadows only on high: the biggest single cost on mid-range Android.
     const shadows = !arrivalBudget && graphics !== 'low' && !matchMedia('(pointer: coarse)').matches
     renderer.shadowMap.enabled = shadows
@@ -3906,7 +3907,7 @@ const apiAgents = createRemoteAgents(scene)
     watch.tick(elapsed)
     skyline.tick(elapsed, nightLevel)
     beach.tick(dt)
-    ambient.tick(elapsed, focus, nightLevel)
+    ambient.tick(elapsed, focus, nightLevel, !!(interiors.inside || homes?.inside) || calmSky(), getSave().graphics)
     if (homes?.inside) ui.setPlace(homes.title)
     else if (!interiors.inside) ui.setPlace(districtName(pos.x, pos.z))
     try {
@@ -4326,11 +4327,16 @@ const apiAgents = createRemoteAgents(scene)
     if (ride?.driving) { rideSpot.enter = ride.kind === 'boat' ? 'Back to harbour' : 'Get out'; rideSpot.title = ride.label; best = rideSpot }
     if (metro?.riding) { metroSpot.enter = `Get off at ${metro.nextTitle()}`; best = metroSpot }
     showSpot(best)
-    // An action button nobody used fades after a few seconds of standing still; it is back the moment the
-    // player moves or reaches something else.
+    // Let the explanation retire, but preserve the nearby action: a slow reader or stationary PC player
+    // must never need to move away just to bring back the button. Keep legacy HUD behavior unchanged.
     if (activeSpot) {
-      if (activeSpot !== pillSpot || Math.hypot(pos.x - pillX, pos.z - pillZ) > 0.3) { pillSpot = activeSpot; pillX = pos.x; pillZ = pos.z; pillAge = 0; act.classList.remove('faded') }
-      else if ((pillAge += dt) > 7) act.classList.add('faded')
+      if (activeSpot !== pillSpot || Math.hypot(pos.x - pillX, pos.z - pillZ) > 0.3) {
+        pillSpot = activeSpot; pillX = pos.x; pillZ = pos.z; pillAge = 0; act.classList.remove('faded')
+        if (__STUDIO_TITLE__ && !act.hidden && activeSpot !== '__seated__') caption.hidden = false
+      } else if ((pillAge += dt) > 7) {
+        if (__STUDIO_TITLE__ && !act.hidden) caption.hidden = true
+        else act.classList.add('faded')
+      }
     } else if (pillSpot) { pillSpot = null; act.classList.remove('faded') }
 
     if (!taxLatch && elapsed > 18 && !ui.isOpen() && getSave().taxOpen && Math.hypot(pos.x, pos.z) < 14) {
@@ -4820,7 +4826,10 @@ ${autoPerformance()?'Auto':liteOn()?'Light':'Full'} / ${getSave().graphics}`
         return
       }
       const tr = DEV_PERF ? performance.now() : 0
-      if (!arrivalBudget) post.frame(dt, elapsed)
+      if (!arrivalBudget) {
+        post.setCinema(dayPhase, ride?.driving && ride.mode === 'race' ? ride.speed : 0, Boolean(interiors.inside || homes?.inside || homes?.flying || overview || ui.isOpen()), calmSky())
+        post.frame(dt, elapsed)
+      }
       if (!revealed) performance.mark('gd:first-render-request')
       // Arrival is a camera path through the same fully-lit scene, not a separate colour grade.
       renderMeasured()

@@ -1,10 +1,11 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // Kit of two single-material meshes per bench. The feet, braces and armrests
 // merge once rather than adding a draw call for each slat and fastener.
-const box = (w: number, h: number, d: number, x: number, y: number, z: number, tilt = 0) =>
-  new THREE.BoxGeometry(w, h, d).rotateX(tilt).translate(x, y, z)
+const furnitureBox = (detail:boolean) => (w: number, h: number, d: number, x: number, y: number, z: number, tilt = 0) =>
+  (detail ? new RoundedBoxGeometry(w, h, d, 1, Math.min(w,h,d)*.14) : new THREE.BoxGeometry(w,h,d)).rotateX(tilt).translate(x, y, z)
 
 function combine(parts: THREE.BufferGeometry[]) {
   const geometry = mergeGeometries(parts)!
@@ -13,7 +14,8 @@ function combine(parts: THREE.BufferGeometry[]) {
   return geometry
 }
 
-export function studioBench(length: number, seatDepth: number, top = .5) {
+export function studioBench(length: number, seatDepth: number, top = .5, detail=true) {
+  const box = furnitureBox(detail)
   const half = length / 2
   const edge = seatDepth / 2
   const slat = (seatDepth - .036) / 4
@@ -39,7 +41,8 @@ export function studioBench(length: number, seatDepth: number, top = .5) {
   return { timber: combine([...seat, ...back]), frame: combine(metal) }
 }
 
-export function studioPlanter() {
+export function studioPlanter(detail=true) {
+  const box = furnitureBox(detail)
   const parts = [
     box(.79, .033, .79, 0, .0165, 0),
     box(.82, .375, .82, 0, .2205, 0),

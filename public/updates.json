@@ -1865,6 +1865,14 @@
       "body": "Use responsive steering, larger race controls and the driver or chase camera (C on PC). The track edges remain readable at night; practice recovery never awards a race record.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1230-cinematic-manager",
+      "title": "Sharper city and McGrind manager case",
+      "body": "Explore finished architectural edges and richer mountain relief. High desktop graphics adds gentle golden-hour haze and peripheral Raceway speed blur. Visit McGrind’s order counter to investigate supplier records and plan a fictional business shift.",
+      "go": "place:McGrind",
+      "push": false,
+      "email": false
     }
   ]
 }
