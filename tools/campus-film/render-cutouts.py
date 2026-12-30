@@ -114,6 +114,21 @@ def code():
  block("terminal",0,0,0,2.05,.32,1.54,D,.12)
  for i in range(4):
   z=.43-i*.29;link((-.73,-.21,z),(-.56,-.21,z+.08),A,.032);link((-.56,-.21,z+.08),(-.73,-.21,z+.16),A,.032);block("line",.15,-.21,z+.08,.98-(i%2)*.32,.04,.07,M,.02)
-assets={'phone':phone,'server':server,'computer':laptop,'ledger':ledger,'lock':lock,'document':document,'chart':chart,'clock':clock,'people':people,'money':money,'network':network,'check':check,'brain':brain,'wallet':wallet,'key':key,'email':email,'search':magnifier,'bank':bank,'globe':globe,'browser':browser,'code':code,'warning':lambda:check(True),'invoice':lambda:document('invoice')}
+def layers():
+ for i,(color,z) in enumerate([(D,-.66),(G,-.18),(M,.30),(P,.78)]):
+  block("network layer",0,0,z,1.72,.88,.20,color,.08)
+  for x in [-.58,0,.58]:ball(x,-.46,z,.07,A)
+ for x in [-.65,.65]:link((x,0,-.57),(x,0,.67),A,.038)
+def bridge():
+ for x in [-.82,.82]:
+  for i in range(2):block("chain block",x,0,-.57+i*.52,.74,.66,.49,G if x<0 else M,.07)
+  block("bridge support",x,0,.28,.23,.22,.76,A,.04)
+ block("bridge deck",0,-.02,.28,1.68,.40,.18,P,.05)
+ for y in [-.27,.23]:
+  link((-.82,y,.41),(-.82,y,.80),A,.05);link((.82,y,.41),(.82,y,.80),A,.05)
+  link((-.82,y,.80),(0,y,.49),A,.035);link((0,y,.49),(.82,y,.80),A,.035)
+ for x in [-.4,0,.4]:block("transfer packet",x,-.1,.47,.17,.16,.17,A,.025)
+assets={'bridge':bridge,'layers':layers,'phone':phone,'server':server,'computer':laptop,'ledger':ledger,'lock':lock,'document':document,'chart':chart,'clock':clock,'people':people,'money':money,'network':network,'check':check,'brain':brain,'wallet':wallet,'key':key,'email':email,'search':magnifier,'bank':bank,'globe':globe,'browser':browser,'code':code,'warning':lambda:check(True),'invoice':lambda:document('invoice')}
 for name,render in assets.items():
+ if os.environ.get('CUTOUT_ONLY') and name not in os.environ['CUTOUT_ONLY'].split(','):continue
  sc=reset();render();sc.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True);print("CUTOUT",name,flush=True)

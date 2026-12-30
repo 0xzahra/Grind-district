@@ -59,7 +59,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
   }
   type Kind='zip'|'verified-zip'|'pilot'|'story'
   const cinemaReady=!!film.cinematicDraw&&film.beats.every(b=>narration(b.text))
-  const cinemaOption=()=>{if(cinemaReady)actions.append(key('Record cinematic mentor video',()=>void save('story')))}
+  const cinemaOption=()=>{if(cinemaReady)actions.prepend(key('Prepare cinematic video · with credits',()=>void save('story'),true))}
   const prepare = async () => {
     if(!active())return
     actions.replaceChildren()
@@ -74,7 +74,8 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
         if(ready){
           const videos=additional.manifest.clips.length, checks=additional.lesson.checks.length
           say('Save '+videos+' captioned mentor videos, diagrams, and '+checks+' offline practice checks. Extract the ZIP and open Start Here. Progress and certificates still work only in the game.')
-          actions.append(key('Prepare offline lesson ZIP',()=>void save('verified-zip'),true));cinemaOption()
+          if(cinemaReady)say('Save the new full-narration cinematic mentor video with Grind District credits, or keep the '+videos+' original clips, diagrams and '+checks+' offline practice checks in a ZIP. Video recording takes about the lesson duration; leave the tab open.')
+          actions.append(key('Prepare offline lesson ZIP',()=>void save('verified-zip'),!cinemaReady));cinemaOption()
           return
         }
       }
@@ -84,12 +85,14 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
         if(!active())return
         if(edition.complete&&mentorChecksReady(mentor)){
           say('Save the three captioned mentor videos, diagrams, and four offline practice checks. Extract the ZIP and open Start Here. Progress and certificates still work only in the game.')
-          actions.append(key('Prepare offline lesson ZIP',()=>void save('zip'),true));cinemaOption()
+          if(cinemaReady)say('Save the new full-narration cinematic mentor video with Grind District credits, or keep the three original clips and offline practice in a ZIP. Video recording takes about the lesson duration; leave the tab open.')
+          actions.append(key('Prepare offline lesson ZIP',()=>void save('zip'),!cinemaReady));cinemaOption()
           return
         }
         if(edition.pilot){
           say('Only the 35-second mentor clip is available to download right now. The complete offline mentor lesson is not ready yet.')
-          actions.append(key('Prepare mentor clip MP4',()=>void save('pilot'),true));cinemaOption()
+          if(cinemaReady)say('The original 35-second clip is available. The new full-narration cinematic export includes the complete lesson and end credits; leave the tab open for the duration.')
+          actions.append(key('Prepare mentor clip MP4',()=>void save('pilot'),!cinemaReady));cinemaOption()
           return
         }
       }
@@ -101,7 +104,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
       }
       const seconds=Math.round(film.beats.reduce((sum,b)=>sum+readingTime(b.text),0))
       say((additional?'The complete offline mentor edition is not available. ':mentor?'The mentor video is not available. ':'')+ (cinemaReady?'This cinematic video includes the narrator, moving mentor, illustrated cutouts and the complete lesson narration; no quiz is embedded. Keep this tab open for about ':'This download is the narrated storyboard, not the mentor video or an interactive quiz. Keep this tab open for about ')+Math.floor(seconds/60)+' min '+seconds%60+' sec.')
-      actions.append(key(cinemaReady?'Record cinematic mentor video':'Record storyboard video',()=>void save('story'),true))
+      actions.append(key(cinemaReady?'Prepare cinematic video · with credits':'Record storyboard video',()=>void save('story'),true))
     } catch {
       if(!active())return
       say('Unable to prepare a download. Check your connection and retry.')

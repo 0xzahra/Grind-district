@@ -12,7 +12,7 @@ const coins = [
  ['NEAR','NEAR','near.png',/\bNEAR\b/],
  ['Arbitrum','ARB','arb.png',/\bArbitrum\b/i],
  ['Optimism','OP','op.png',/\bOptimism\b/],
- ['Base','BASE','base.svg',/\bBase (?:chain|network|rollup|layer)|\bon Base\b/i],
+ ['Base','BASE','base-official.png',/\bBase (?:chain|network|rollup|layer)|\bon Base\b/i],
  ['Dogecoin','DOGE','doge.png',/\bDogecoin\b|\bDOGE\b/i],
  ['Avalanche','AVAX','avax.png',/\bAvalanche\b|\bAVAX\b/i],
  ['Polygon','POL','pol.png',/\bPolygon\b/i],
@@ -85,6 +85,8 @@ const subjects = [
  ['wallet',/\b(?:hardware wallet|cold wallet|hot wallet|wallets?)\b/i],
  ['key',/\b(?:private keys?|public keys?|recovery phrases?|seed phrases?)\b/i],
  ['warning',/\b(?:scam|scams|phishing|fraud|red flags?|honeypots?|rug pulls?)\b/i],
+ ['bridge',/\b(?:bridges?|interoperability)\b/i],
+ ['layers',/\b(?:layers?|rollups?|scalability|scaling)\b/i],
  ['invoice',/\b(?:invoices?|receipts?|billing)\b/i],
  ['email',/\b(?:e-?mail|messages?|inbox)\b/i],
  ['browser',/\b(?:web browsers?|browsers?|websites?|webpages?)\b/i],
@@ -95,7 +97,7 @@ const subjects = [
  ['phone',/\b(?:phones?|smartphones?|mobile devices?)\b/i],
  ['server',/\b(?:servers?|cloud servers?|hosts?)\b/i],
  ['computer',/\b(?:computers?|laptops?|desktops?|devices?)\b/i],
- ['ledger',/\b(?:ledgers?|blockchains?|block explorers?|nodes?|blocks?)\b/i],
+ ['ledger',/\b(?:ledgers?|blockchains?|more chains|sidechains?|block explorers?|nodes?|blocks?)\b/i],
  ['lock',/\b(?:passwords?|security|custody|encryption)\b/i],
  ['document',/\b(?:files?|documents?|contracts?|reports?|records?|evidence|statements?|sources?|papers?)\b/i],
  ['chart',/\b(?:charts?|candles?|candlesticks?|wicks?|graphs?)\b/i],
@@ -115,13 +117,16 @@ export function narratedSubjects(line:string){
 export function drawNarratedCutout(g:CanvasRenderingContext2D,beat:Beat,seconds:number){
  g.clearRect(0,0,720,540);g.save();g.lineJoin='round';g.lineCap='round'
  const paper='#fff8dd',green='#b0f1c8',gold='#f5c773',ink='#153b2b'
- const txt=(v:string,x:number,y:number,size:number)=>{g.font=`800 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.strokeStyle=ink;g.lineWidth=5;g.strokeText(v,x,y,690);g.fillStyle=paper;g.fillText(v,x,y,690)}
+ const txt=(v:string,x:number,y:number,size:number,max=690)=>{g.font=`800 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.strokeStyle=ink;g.lineWidth=5;g.strokeText(v,x,y,max);g.fillStyle=paper;g.fillText(v,x,y,max)}
+ const propLabel=(v:string,x:number,y:number,max:number)=>{const chunks=v.split(/\s+/);let size=28;g.font=`800 ${size}px system-ui,sans-serif`;if(chunks.length>1&&g.measureText(v).width>max){const mid=Math.ceil(chunks.length/2);txt(chunks.slice(0,mid).join(' '),x,y-11,24,max);txt(chunks.slice(mid).join(' '),x,y+16,24,max);return}while(g.measureText(v).width>max&&size>20){size--;g.font=`800 ${size}px system-ui,sans-serif`}txt(v,x,y,size,max)}
  const markLine=(pts:number[][],c=green,w=8)=>{g.beginPath();for(const [i,p] of pts.entries()){if(i)g.lineTo(p[0]!,p[1]!);else g.moveTo(p[0]!,p[1]!)}g.strokeStyle=c;g.lineWidth=w;g.stroke()}
  const rect=(x:number,y:number,w:number,h:number,r:number,c:string)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();g.strokeStyle=ink;g.lineWidth=3;g.stroke()}
  const circle=(x:number,y:number,r:number,c:string)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill();g.strokeStyle=ink;g.lineWidth=3;g.stroke()}
  const shown=narratedSubjects(beat.text),logos=[...spokenCoinMarks(beat.text),...projectMarks.filter(([, ,pattern])=>pattern.test(beat.text)).map(([name,file,pattern])=>[name,'',('brands/'+file+'.png'),pattern] as const)]
  const count=shown.length
  function icon(k:string){switch(k){
+ case 'bridge': {rect(-77,-30,45,65,6,green);rect(32,-30,45,65,6,green);markLine([[-52,-16],[-52,-54],[0,-19],[52,-54],[52,-16]],gold,6);rect(-55,-18,110,16,3,paper);break}
+ case 'layers': {for(let i=0;i<3;i++){rect(-66,-58+i*43,132,31,6,i===1?gold:green);markLine([[-45,-43+i*43],[46,-43+i*43]],ink,4)}break}
  case 'phone': rect(-37,-69,74,138,15,ink);rect(-30,-58,60,108,8,green);circle(0,59,4,paper);break
  case 'server': for(let y=-58;y<60;y+=43){rect(-65,y,130,34,7,ink);markLine([[-49,y+16],[18,y+16]],paper,4);circle(47,y+17,6,gold)}break
  case 'computer': rect(-75,-58,150,95,10,ink);rect(-65,-48,130,75,4,green);markLine([[0,37],[0,65],[-44,65],[44,65]],gold,8);break
@@ -136,9 +141,9 @@ export function drawNarratedCutout(g:CanvasRenderingContext2D,beat:Beat,seconds:
  case 'check': circle(0,0,64,green);markLine([[-30,0],[-9,20],[34,-27]],ink,12);break
  case 'brain': rect(-60,-52,120,104,20,ink);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)circle(i*38,j*30,8,green);break
  }}
- if(count){for(const [i,o] of shown.entries()){const x=360+(i-(count-1)/2)*205,y=244+Math.sin(Math.min(seconds,3)*2+i)*4;g.save();g.translate(x,y);const im=image('cutouts/'+o.kind+'.webp');const pop=.86+.14*Math.min(1,Math.max(0,(seconds-i*.12)*2.8));g.scale(pop,pop);if(im?.complete&&im.naturalWidth){g.shadowColor='#051e1699';g.shadowBlur=13;g.shadowOffsetY=7;g.drawImage(im,-109,-113,218,218);g.shadowBlur=0;g.shadowOffsetY=0}else icon(o.kind);g.restore();txt(o.label,x,y+120,28)}}
+ if(count){for(const [i,o] of shown.entries()){const x=360+(i-(count-1)/2)*205,y=244+Math.sin(Math.min(seconds,3)*2+i)*4;g.save();g.translate(x,y);const im=image('cutouts/'+o.kind+'.webp');const pop=.86+.14*Math.min(1,Math.max(0,(seconds-i*.12)*2.8));g.scale(pop,pop);if(im?.complete&&im.naturalWidth){g.shadowColor='#051e1699';g.shadowBlur=13;g.shadowOffsetY=7;g.drawImage(im,-109,-113,218,218);g.shadowBlur=0;g.shadowOffsetY=0}else icon(o.kind);g.restore();propLabel(o.label,x,y+120,183)}}
  else if(!logos.length){const phrase=beat.text.split(/(?<=[.!?;])\s+/u)[0]??beat.heading;const words=phrase.split(/\s+/).slice(0,9),lines=[words.slice(0,5).join(' '),words.slice(5).join(' ')].filter(Boolean);for(const [i,l] of lines.entries())txt(l,360,230+i*48,34)}
  // With explicitly named networks use exact official marks; no unknown aliases.
- if(logos.length){const per=4,group=Math.min(Math.floor(Math.max(0,seconds)/2.7),Math.ceil(logos.length/per)-1),names=logos.slice(group*per,group*per+per);for(const [i,[name,,file]] of names.entries()){const x=360+(i-(names.length-1)/2)*145,y=count?94:220,im=image(file);if(im?.complete&&im.naturalWidth){const scale=Math.min(94/im.naturalWidth,94/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;g.drawImage(im,x-w/2,y-h/2,w,h)}txt(name,x,y+68,26)}}
+ if(logos.length){const per=4,group=Math.min(Math.floor(Math.max(0,seconds)/2.7),Math.ceil(logos.length/per)-1),names=logos.slice(group*per,group*per+per);for(const [i,[name,,file]] of names.entries()){const x=360+(i-(names.length-1)/2)*145,y=count?94:220,im=image(file);if(im?.complete&&im.naturalWidth){const scale=Math.min(94/im.naturalWidth,94/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;g.drawImage(im,x-w/2,y-h/2,w,h)}propLabel(name,x,y+68,132)}}
  g.restore()
 }

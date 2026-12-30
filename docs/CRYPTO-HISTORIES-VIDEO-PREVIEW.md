@@ -32,11 +32,11 @@ All 70 Watch lesson manifests (862 beats) retain their complete teaching and nar
 
 ## Verification
 
-- 70 manifests and 862 narration/scene asset references; 1003 lesson-specific cutout matches and 61 name/logo matches.
+- 70 manifests and 862 narration/scene asset references; 1013 lesson-specific cutout matches and 61 name/logo matches.
 - All 70 actual Watch routes opened successfully on both phone and PC widths (140 checks). 20 blockchain scene layout checks and 24 representative mentor presentation layouts on 360/390/412/1280 widths. Legacy recorded film playback retained.
 - All 15 documentaries load and play at 390 and 1280 viewport widths with no passive grant of CV credit.
-- Story practice correctly gated on completion, correct answers only, saved/reloaded, isolated from another local guest.
-- Actual end-to-end cinematic download of Types of blockchain: 720×1280, 54.97s, original complete narration and end credits, visual inspection.
+- All 15 story practices exercised in both phone and desktop layouts: 30 cases, incorrect answers prevented continuation; correct decisions save private CV evidence; account isolation verified.
+- Actual end-to-end cinematic download of Types of blockchain: 720×1280, 54.97s, original complete narration and end credits, visual inspection. A second full lesson export (Bitcoin to today) uses the carousel walk and Ferris wheel seating. The promoted download button prepares the full cinematic cut with social/play credits; original clips remain in their offline ZIP, with a separate credit clip.
 - Fresh adult guest demo, guide, discover and explicit Watch starter routes all open the interactive Restore the ordering page mission; completion files the CV and shows $40 in-game credit. Public Watch remains read-only. Full preview build passes. Physical Tecno Pova 6 Neo verification and user acceptance remain separate.
 
 ## Economy safety gate

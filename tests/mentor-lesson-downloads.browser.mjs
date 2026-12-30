@@ -27,7 +27,7 @@ const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:
     const prepared=validatedMentorDownload({lessonId:film.id,syllabusSha256,clips:${embed(clips)},sections:${embed(sections)}},film)
     if(!prepared)throw Error('Invalid browser test sheet')
     holdNearProof({qa:true})
-    document.getElementById('start').onclick=()=>downloadLesson({...film,draw:()=>{}},undefined,prepared)
+    document.getElementById('start').onclick=()=>downloadLesson({...film,draw:()=>{},cinematicDraw:()=>{}},undefined,prepared)
     document.body.dataset.ready='yes'
    </script>`)
  })
@@ -72,6 +72,7 @@ try {
    await close()
    fault='changed'
    await open()
+   const cinema=dialog.getByRole('button',{name:'Prepare cinematic video · with credits'});await cinema.waitFor();assert(await cinema.evaluate(el=>el.classList.contains('st-go')));assert.equal(await dialog.getByRole('button',{name:'Prepare offline lesson ZIP'}).evaluate(el=>el.classList.contains('st-go')),false)
    await dialog.getByRole('button',{name:'Prepare offline lesson ZIP'}).click()
    await dialog.getByText(/not the approved version/).waitFor()
    assert.equal(await dialog.getByRole('link',{name:'Save lesson ZIP'}).count(),0)
