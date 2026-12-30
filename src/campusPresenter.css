@@ -39,3 +39,15 @@
 /* Studio's portrait-wide override must not crop seated or moving performances. */
 .studio.gd-studio-starter .st-campus-presenter:is([data-campus-shot="seated"],[data-campus-shot="walking"]) .st-campus-host{aspect-ratio:4/3}
 .studio.gd-studio-starter .st-campus-presenter:is([data-campus-shot="seated"],[data-campus-shot="walking"]) .st-campus-host video{object-fit:contain;object-position:center}
+
+/* Cinematic cutout stage: the real campus image extends under the transparent
+   foreground, not a second illustration card. Mentor stays above the objects,
+   and the kinetic caption is an independent readable band. */
+.st-story .st-campus-cutout-scene{grid-template-rows:auto auto;max-width:100%}
+.st-story .st-campus-cutout-scene .st-campus-host{aspect-ratio:4/5!important;background-size:cover;background-position:center bottom;isolation:isolate;min-height:0}
+.st-story .st-campus-cutout-scene .st-campus-host video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important;object-position:center top!important;background:transparent!important;z-index:1}
+.st-story .st-campus-cutout-scene .st-campus-host::before{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#102e258e 60%,#102e25d9);z-index:2;pointer-events:none}
+.st-story .st-campus-cutout-scene .st-campus-host .st-cutout-art{position:absolute;inset:auto 0 0;width:100%!important;max-width:100%;height:53%!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:3;pointer-events:none;filter:drop-shadow(0 5px 7px #05201845)}
+.st-story .st-campus-cutout-scene .st-campus-host-name{top:3%;bottom:auto;z-index:4;font-size:clamp(.55rem,1.7vw,.75rem)}
+.st-campus-logo-cutouts{position:absolute;z-index:4;display:flex;flex-wrap:wrap;max-width:36%;gap:.42rem;right:3%;top:5%;pointer-events:none}
+.st-campus-logo-cutouts img{width:clamp(24px,7vw,48px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 5px #0b1e19b3)}

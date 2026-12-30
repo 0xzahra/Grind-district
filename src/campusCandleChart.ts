@@ -12,7 +12,7 @@ export const decisionLevel = 100
 export const campusChartDescription =
  'Simulated hourly candlestick chart. At 14:00 UTC the wick reaches 102, but the candle closes at 99, below the 100 level.'
 
-export function drawCampusCandleChart(g: CanvasRenderingContext2D, seconds: number, showAfter = false, compact = false) {
+export function drawCampusCandleChart(g: CanvasRenderingContext2D, seconds: number, showAfter = false, compact = false, overlay = false) {
  const xAt = (i: number) => 72 + i * 63
  const yAt = (v: number) => 88 + (104 - v) * 29
  const left = 42, right = 627, volBase = 379
@@ -23,10 +23,10 @@ export function drawCampusCandleChart(g: CanvasRenderingContext2D, seconds: numb
  }
  const text = (value:string,x:number,y:number,color='#456058',size=20,bold=false,align:CanvasTextAlign='left') => {
   g.textAlign=align;g.textBaseline='middle';g.fillStyle=color
-  g.font=(bold?'700 ':'500 ')+size+'px Arial, sans-serif';g.fillText(value,x,y)
+  g.font=(bold?'700 ':'500 ')+size+'px Arial, sans-serif';if(overlay){g.lineWidth=4;g.strokeStyle='#fffdf7';g.lineJoin='round';g.strokeText(value,x,y)}g.fillText(value,x,y)
  }
  g.save()
- g.fillStyle='#f8f4e8';g.fillRect(0,0,720,compact?430:540)
+ if(overlay)g.clearRect(0,0,720,540);else{g.fillStyle='#f8f4e8';g.fillRect(0,0,720,compact?430:540)}
  g.fillStyle='#fffdf7';g.fillRect(left,72,right-left,volBase-72)
  text('PRACTICE  /  1H',left,31,'#0a2c21',25,true)
  text('SIMULATED · NOT LIVE',right,31,'#456058',20,true,'right')

@@ -137,9 +137,9 @@ export function studio(f:Film,o:Options){
  }
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
- const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true)=>{
+ const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true,overlay=false)=>{
   if(guided)drawInternetLesson(g,at,t,motion,studioStarter)
-  else illustrate(g,f.beats[at]!,t,at,__STUDIO_TITLE__)
+  else illustrate(g,f.beats[at]!,t,at,__STUDIO_TITLE__,overlay,f.id)
  }
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
  const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:newMentorEdition
@@ -570,8 +570,8 @@ export function studio(f:Film,o:Options){
   }
   clearMentorSource()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?describeCutaway(beat.cutaway,beat.cutawayStage):beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
-  const g=scene.getContext('2d',{alpha:false})!
-  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior,i):undefined
+  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior,i,!guided):undefined
+  const g=scene.getContext('2d',{alpha:!!presenter})!
   const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
@@ -604,7 +604,7 @@ export function studio(f:Film,o:Options){
     const cue=internetCue(at,t)
     if(cue.title!==shown){shown=cue.title;scene.setAttribute('aria-label',cue.title+'. '+cue.detail)}
    }
-   drawBeat(g,t,at,motion)
+   drawBeat(g,t,at,motion,!!presenter&&!guided)
   },next,warmNext,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause

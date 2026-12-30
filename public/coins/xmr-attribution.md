@@ -1,0 +1,1 @@
+Monero official symbol: The Monero Project, https://www.getmonero.org/press-kit/symbols/monero-symbol-on-white-800.png (unmodified source). CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ . Educational identification only; no endorsement implied. See https://www.getmonero.org/legal/ .

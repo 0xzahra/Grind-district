@@ -155,8 +155,8 @@ export function studio(f:Film,o:Options){
   const intro = opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
   if(intro)shownOpening=true
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?describeCutaway(beat.cutaway,beat.cutawayStage):beat.labels.replaceAll('|',', '))
-  const g=scene.getContext('2d',{alpha:false})!
   const presenter=campusPresenter(f.id,beat.text,scene,o.junior,i)
+  const g=scene.getContext('2d',{alpha:!!presenter})!
   const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
@@ -177,7 +177,7 @@ export function studio(f:Film,o:Options){
   root.append(panel);guide()
   back=()=>{replay=-1;if(i>0)paint(i-1);else if(o.finish)exit(o.back);else paint(0)}
   next=()=>{if(replay>=0){const q=replay;replay=-1;check(q,true)}else advance()}
-  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i,__STUDIO_TITLE__),next,intro?{milliseconds:1600,finish:removeOpening}:undefined,presenter?.sync)
+  const clip=playback.play(beat.text,meter,t=>illustrate(g,beat,t,i,__STUDIO_TITLE__,!!presenter,f.id),next,intro?{milliseconds:1600,finish:removeOpening}:undefined,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause
   if(walletExercise){walletExercise.open=false;root.append(walletExercise)}

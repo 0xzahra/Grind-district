@@ -49,11 +49,11 @@ export function workedCutaway(id:string,text:string):Cutaway|undefined {
 type G=CanvasRenderingContext2D
 type Bar=readonly [open:number,high:number,low:number,close:number]
 const ivory='#fcf7e8', paper='#fffdf6', ink='#15332b', muted='#435a52', grid='#dedbcb', green='#116451', gold='#8a5c19', red='#9c382c'
-export function drawWorkedCutaway(g:G,id:Cutaway,seconds:number,stage:0|1|2=2){
+export function drawWorkedCutaway(g:G,id:Cutaway,seconds:number,stage:0|1|2=2,overlay=false){
  g.save()
- g.fillStyle=ivory;g.fillRect(0,0,720,540)
+ if(overlay)g.clearRect(0,0,720,540);else{g.fillStyle=ivory;g.fillRect(0,0,720,540)}
  const text=(value:string,x:number,y:number,size=24,color=ink,align:CanvasTextAlign='left',w=640)=>{
-  g.fillStyle=color;g.textBaseline='middle';g.textAlign=align;g.font='650 '+size+'px "Inter Variable",system-ui,sans-serif';g.fillText(value,x,y,w)
+  g.fillStyle=color;g.textBaseline='middle';g.textAlign=align;g.font='650 '+size+'px "Inter Variable",system-ui,sans-serif';if(overlay){g.lineWidth=5;g.strokeStyle=ivory;g.lineJoin='round';g.strokeText(value,x,y,w)}g.fillText(value,x,y,w)
  }
  const box=(x:number,y:number,w:number,h:number,color:string,stroke=grid)=>{
   g.fillStyle=color;g.strokeStyle=stroke;g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,14);g.fill();g.stroke()

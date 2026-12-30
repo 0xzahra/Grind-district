@@ -1,5 +1,10 @@
 # Changelog
 
+## Campus compositing preview — 2026-12-30
+
+- Dynamic English Watch scenes now composite transparent, narration-specific objects on the existing mentor footage rather than stacking a separate illustration card. Types of blockchain has five purpose-built cutaways; existing Bitcoin, Ethereum and Litecoin marks and the official Monero mark are used by name. The detailed chart and worked examples retain their authored figures.
+- Generic illustrative cutouts select only objects explicitly named in the spoken sentence; unrecognised concepts use the exact spoken words rather than invented data or mismatched pictures. Recorded lessons, original narration, read mode, quizzes and certificates are unchanged. This is a preview compositing and accuracy pass, not a claim every individual recorded film has been re-edited.
+
 ## Studio preview candidate — 2026-12-30
 
 - Cinematic polish with bevelled civic details, non-playable terrain displacement, golden-hour directional lighting, capped desktop-High height haze and peripheral Raceway motion blur. Low/mobile and reduced-motion paths remain lightweight; reflection state is safely restored and ambient particles obey quality and motion settings.
