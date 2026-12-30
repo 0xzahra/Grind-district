@@ -1,0 +1,5 @@
+# Crypto histories — source and visual credits
+All scenery from the game's existing public assets. Tokyo Shibuya Crossing photograph, 4 April 2014, Yiannis Theologos Michellis, CC0 1.0, cropped/resized for vertical composition: https://commons.wikimedia.org/wiki/File:Shibuya_Crossing_in_Tokyo_at_night_20140404131650_(27418131742).jpg. Context photograph, not footage of an Mt. Gox event.
+Mt. Gox logo (public-domain simple logo, trademark used only to identify the historical subject), resized/encoded: https://commons.wikimedia.org/wiki/File:Logo_of_Mt._Gox.svg.
+Early Bitcoin gold coin logo (public domain by Satoshi Nakamoto, February 2010), resized/encoded: https://commons.wikimedia.org/wiki/File:Bitcoin.png.
+Court decision and public trustee date notice excerpt images cropped for education: https://www.mtgox.com/img/pdf/20140424_decision.pdf and https://www.mtgox.com/img/pdf/20261016_b3a13e0f-55f6-4653-913b-be80762390e8_announcement_en.pdf. No resemblance to an actual individual is synthesized; documents are linked in the story. No affiliation or endorsement implied.

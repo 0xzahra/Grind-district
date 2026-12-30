@@ -4,6 +4,8 @@ import { mountVibeCoding } from './vibeCodingLab.ts'
 import { mountAiEvalLab } from './aiEvalLab.ts'
 import { mountScamInbox } from './scamInboxPractice.ts'
 import { mountCareerReality } from './careerRealityPractice.ts'
+import { mountCryptoStoryPractice } from './cryptoStories.ts'
+import type { StoryId } from './cryptoStoriesData.ts'
 import { mountCorporateRecords } from './corporateRecordsPractice.ts'
 // Standalone Playground home: a clear launcher of practice spaces with short,
 // tap-through practice cards. The old slider lab stays in practiceLab.ts for Campus.
@@ -72,6 +74,7 @@ const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
 export type PlaygroundStart = {
   space?: string
+  storyId?: StoryId
   lesson?: SkillId
   tab?: 'spot' | 'perps' | 'defi'
   chartMode?: 'chart' | 'drills' | 'cheatsheet'
@@ -253,6 +256,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
   }
   const lessonButton = (space: string) => {
     const id = lessons[space] ?? 'spot'
+    if(space==='peopleStories'){const b=button('Read People & Stories in Campus','gd-pg-lesson');b.onclick=()=>{closeAll();studyNavigate('campus')};return b}
     const b = button('', 'gd-pg-lesson')
     b.dataset.lesson = id
     b.append(node('span', 'Read the lesson'), node('b', lessonTitle(id)), node('i', '›'))
@@ -633,6 +637,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         card.append(brandRow)
         return
       }
+      case 'peopleStories': { mountCryptoStoryPractice(card,start.storyId); return }
       case 'careerReality': { mountCareerReality(card, () => finishStandalonePractice('careerReality'), message => { mentorSay(message); armIdle() }); return }
       case 'corporateRecords': { mountCorporateRecords(card); return }
       case 'scamInbox': { mountScamInbox(card); return }

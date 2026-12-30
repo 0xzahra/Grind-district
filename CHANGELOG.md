@@ -1,5 +1,11 @@
 # Changelog
 
+## Studio-only People & Stories and clean narration scenes — 2026-12-30
+
+- The default Watch stage displays varied clean city scenery, transparent subject illustrations, and readable captions, with no on-screen mentor. Existing recordings remain audible; the original visual edition is still available.
+- Campus introduces People & Stories: Mt. Gox, Satoshi Nakamoto and Martti Malmi, with source-linked chronology and separate English/Hausa narration text. Playground decisions unlock private CV practice evidence only; no new token, economy, or credential.
+- Preview review only; the published game is unchanged by this candidate.
+
 ## Campus compositing preview — 2026-12-30
 
 - Dynamic English Watch scenes now composite transparent, narration-specific objects on the existing mentor footage rather than stacking a separate illustration card. Types of blockchain has five purpose-built cutaways; existing Bitcoin, Ethereum and Litecoin marks and the official Monero mark are used by name. The detailed chart and worked examples retain their authored figures.
