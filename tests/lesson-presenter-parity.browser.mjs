@@ -15,10 +15,10 @@ try {
    for(const lesson of ['chainBlocks','chainTraits','tradeFoundations','aiReview','corporateRecords','listening']){
     await p.goto(origin+'/watch.html?lesson='+lesson+'&lessonOpening=0',{waitUntil:'domcontentloaded'})
     const cap=p.locator('.st-campus-kinetic');await cap.waitFor()
-    const info=await p.evaluate(()=>{const q=s=>document.querySelector(s);const box=s=>{const r=q(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}};return {shot:q('.st-campus-presenter').dataset.campusShot,scenery:q('.st-campus-host').dataset.scene,mentor:q('.st-campus-host video')!==null||q('.st-campus-host-name')!==null,actor:box('.st-campus-host'),cap:box('.st-campus-kinetic'),art:box('.st-campus-presenter .st-art'),text:q('.st-campus-kinetic').textContent,transcript:q('.st-copy p').textContent,ink:getComputedStyle(q('.st-campus-kinetic span')).color,scroll:document.documentElement.scrollWidth}})
+    const info=await p.evaluate(()=>{const q=s=>document.querySelector(s);const box=s=>{const r=q(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}};return {shot:q('.st-campus-presenter').dataset.campusShot,scenery:q('.st-campus-host video').poster,mentor:q('.st-campus-host video')!==null,label:q('.st-campus-host-name')!==null,actor:box('.st-campus-host'),cap:box('.st-campus-kinetic'),art:box('.st-campus-presenter .st-art'),text:q('.st-campus-kinetic').textContent,transcript:q('.st-copy p').textContent,ink:getComputedStyle(q('.st-campus-kinetic span')).color,scroll:document.documentElement.scrollWidth}})
     assert.equal(info.ink,'rgb(255, 249, 236)');
     const expected=lesson==='chainBlocks'?'walking':['chainTraits','tradeFoundations'].includes(lesson)?'standing':'seated'
-    assert.equal(info.shot,expected);assert(!info.mentor);assert.match(info.scenery,/\/screens\/studio\//); assert(info.text.length>0&&info.transcript.includes(info.text))
+    assert.equal(info.shot,expected);assert(info.mentor&&!info.label);assert.match(info.scenery,/\/campus\/presenter\//); assert(info.text.length>0&&info.transcript.includes(info.text))
     assert(info.actor.bottom<=info.cap.top+1&&info.art.top>=info.actor.top&&info.art.bottom<=info.actor.bottom+1,'Cutout is inside scenic stage; caption remains outside')
     assert(info.scroll===w&&info.cap.left>=0&&info.cap.right<=w+1,'No horizontal clipping')
     console.log('PASS',w,lesson,info.text)
@@ -27,7 +27,7 @@ try {
    // Existing recorded masterclasses remain intact.
    await p.goto(origin+'/watch.html?lesson=internet',{waitUntil:'domcontentloaded'})
    await p.locator('video.st-mentor-video').waitFor({state:'attached'})
-   assert.equal(await p.locator('.st-clean-film .st-campus-kinetic').count(),1);assert.equal(await p.locator('video.st-mentor-video').getAttribute('aria-hidden'),'true')
+   assert.equal(await p.locator('.st-clean-film').count(),0);assert(await p.locator('video.st-mentor-video').isVisible())
    assert.deepEqual(errors,[])
    await ctx.close()
  }

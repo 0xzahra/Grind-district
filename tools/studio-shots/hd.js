@@ -8,7 +8,7 @@ const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true})
 r.setPixelRatio(1);r.setSize(960,540);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;r.outputColorSpace=T.SRGBColorSpace
 document.body.append(r.domElement)
 const s=new T.Scene(),cam=new T.PerspectiveCamera(53,16/9,.035,360)
-let world,sky,metro,rooms,homes,service,crowd
+let world,sky,metro,rooms,homes,service,crowd,beachFilm
 const populated=new URLSearchParams(location.search).get('populated')==='yes'
 let choose=()=>{}
 if(mode==='fleet'||mode==='fleetFine'){
@@ -24,7 +24,7 @@ if(mode==='fleet'||mode==='fleetFine'){
  for(let x=-12;x<=12;x+=3){const panel=new T.Mesh(new T.BoxGeometry(2.5,3.4,.12),new T.MeshStandardMaterial({color:0x244a3e,metalness:.22,roughness:.3}));panel.position.set(x,2.2,-8.86);s.add(panel)}
  s.background=new T.Color(0xb7d6ee);const sun=new T.DirectionalLight(0xffedd1,2.6);sun.position.set(-3,8,5);s.add(sun,new T.HemisphereLight(0xe5f0fd,0xac956f,1.65))
 }else if(mode==='coast'){
- const {createBeach}=await import('../../src/beach.ts');createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035)
+ const {createBeach}=await import('../../src/beach.ts');beachFilm=createBeach(s,'high');sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xcfe8ff,0xa49d77,1.3));s.fog=new T.FogExp2(0xaccde8,.00035)
 }else if(mode==='cafe'){
  const {mcgrindWindow,mcgrindDining,mcgrindPatio}=await import('../../src/grindCafe.ts');const win=mcgrindWindow(-28,-50.7,7,true);service=win.people;const dining=mcgrindDining(true),patio=mcgrindPatio(-28,-45.75,true);s.add(win.group,dining.group,patio.group);const ground=new T.Mesh(new T.PlaneGeometry(52,52),new T.MeshStandardMaterial({color:0xdcceb3,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.position.set(-24,0,-48);s.add(ground);sky=createPhysicalSky(s,true);const sun=new T.DirectionalLight(0xffefd5,2.1);sun.position.set(-30,60,20);s.add(sun,new T.HemisphereLight(0xddeeff,0xb9a98e,1.3));await new Promise((resolve,reject)=>{const start=performance.now();const timer=setInterval(()=>{const employee=service.getObjectByName('McGrind serving employee');if(employee?.userData.serveReach){clearInterval(timer);resolve()}else if(performance.now()-start>60000){clearInterval(timer);reject(Error('Employee rig missing'))}},100)});
 }else if(mode==='galleries'){
@@ -92,3 +92,23 @@ globalThis.populationCheck=()=>{
  return {groups:out,poses,rigs}
 }
 globalThis.captureHD=frame;globalThis.hdReady=true
+
+// Offline mentor b-roll, using the actual game locations and official rig. No new
+// gameplay or account state. The camera follows the real animation, without labels.
+if(new URLSearchParams(location.search).get('mentor')==='yes'){
+ const {createShrimp}=await import('../../src/shrimp.ts'),{upgradeToHuman}=await import('../../src/humans.ts'),{ZAHRA_CAST}=await import('../../src/livePortraits.ts')
+ const a=createShrimp();s.add(a.object)
+ await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('mentor rig unavailable')),60000);upgradeToHuman(a,ZAHRA_CAST.m,{height:ZAHRA_CAST.h,extras:ZAHRA_CAST.extras,appearanceReady:()=>{clearTimeout(t);resolve()}})})
+ a.object.userData.chat=false;for(let i=0;i<30;i++)a.step(1/24,false,0)
+ globalThis.captureMentorHD=(key,x,z,dx,dz,eyeX,eyeZ,t,w,h)=>{
+  const distanceTime=Math.min(5,t);let ax=x+dx*distanceTime,az=z+dz*distanceTime, walking=t<5&&Math.hypot(dx,dz)>.02
+  a.object.position.set(ax,.035,az);const walkAngle=Math.atan2(dx,dz),restAngle=Math.atan2(eyeX,eyeZ),turn=Math.min(1,Math.max(0,(t-5)/.7));const delta=Math.atan2(Math.sin(restAngle-walkAngle),Math.cos(restAngle-walkAngle));a.object.rotation.y=walkAngle+delta*turn+Math.PI
+  a.step(1/24,walking,walking?Math.hypot(dx,dz):0);beachFilm?.tick(1/24)
+  // A medium-full composition with the mentor in the upper half of the cutout stage.
+  const eye=[ax+eyeX+.07*Math.sin(t*.35),1.48,az+eyeZ],target=[ax,.98,az]
+  prepare(key,eye,target,w,h,.56);cam.fov=47;cam.updateProjectionMatrix()
+  // prepare() hides sprites, not the real skinned actor.
+  r.render(s,cam);return r.domElement.toDataURL('image/webp',.92).split(',')[1]
+ }
+ globalThis.mentorHDReady=true
+}

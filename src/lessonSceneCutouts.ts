@@ -19,30 +19,33 @@ const coins = [
 ] as const
 export const spokenCoinMarks=(line:string)=>coins.filter(c=>c[3].test(line))
 const cache=new Map<string,HTMLImageElement>()
-function image(name:string){let im=cache.get(name);if(!im&&typeof Image!=='undefined'){im=new Image();im.decoding='async';im.src='/coins/'+name;cache.set(name,im)}return im}
-export function warmLessonMarks(beat:Beat){for(const c of spokenCoinMarks(beat.text))image(c[2])}
+function image(name:string){let im=cache.get(name);if(!im&&typeof Image!=='undefined'){im=new Image();im.decoding='async';im.src=name.startsWith('brands/')?'/campus/'+name:'/coins/'+name;cache.set(name,im)}return im}
+const projectMarks=[['Hyperledger Fabric','fabric',/Hyperledger Fabric/i],['Energy Web','energyweb',/Energy Web/i],['Corda','corda',/Corda/i],['Dragonchain','dragonchain',/Dragonchain/i]] as const
+export async function warmLessonMarks(beat:Beat){const names=[...spokenCoinMarks(beat.text).map(c=>c[2]),...projectMarks.filter(([, ,pattern])=>pattern.test(beat.text)).map(([,file])=>'brands/'+file+'.png')];await Promise.all(names.map(name=>image(name)?.decode().catch(()=>undefined)))}
 // Open educational drawings. No data, generated network logos, or labels from a different beat.
 export function drawChainTypesOverlay(g:CanvasRenderingContext2D,beat:Beat,seconds:number){
  const text=beat.text,marks=spokenCoinMarks(text), ink='#113b2b',light='#fff9ed',mint='#b7ffce',gold='#f8d38c'
  const label=(v:string,x:number,y:number,size=27,color=light)=>{g.font=`750 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#0d3027';g.strokeText(v,x,y,680);g.fillStyle=color;g.fillText(v,x,y,680)}
  const line=(x:number,y:number,u:number,v:number,color=gold)=>{g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=5;g.strokeStyle=color;g.lineCap='round';g.stroke()}
  const disk=(x:number,y:number,r:number,fill:string)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill()}
- function mark(x:number,y:number,r:number,name:string,file:string){const im=image(file);if(im?.complete&&im.naturalWidth){g.drawImage(im,x-r,y-r,r*2,r*2)}else label(name,x,y,30);}
+ function mark(x:number,y:number,r:number,name:string,file:string){const im=image(file);if(im?.complete&&im.naturalWidth){const scale=Math.min(r*2/im.naturalWidth,r*2/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;g.save();g.shadowColor='#061b1670';g.shadowBlur=12;g.shadowOffsetY=6;g.drawImage(im,x-w/2,y-h/2,w,h);g.restore()}else label(name,x,y,30);}
+ const brand=(x:number,y:number,w:number,h:number,filename:string,title:string)=>{const im=image('brands/'+filename+'.png');if(im?.complete&&im.naturalWidth){const scale=Math.min(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;g.save();g.shadowColor='#fff9edb0';g.shadowBlur=10;g.drawImage(im,x-iw/2,y-ih/2,iw,ih);g.restore()}else label(title,x,y,25)}
+ const reveal=(x:number,y:number,i:number,paint:()=>void)=>{const scale=.94+.06*Math.min(1,Math.max(0,(seconds-i*.13)*2));g.save();g.translate(x,y);g.scale(scale,scale);g.translate(-x,-y);paint();g.restore()}
  g.clearRect(0,0,720,540);g.save()
  if(/public \(permissionless\)/i.test(text)&&marks.length){
   label('PUBLIC · PERMISSIONLESS',360,66,34,mint)
   const list=marks.slice(0,4)
-  for(const [i,[name,,file]] of list.entries()){const x=95+i*(530/Math.max(1,list.length-1)),y=210+Math.sin(Math.min(3,seconds)*2+i)*5;g.save();g.globalAlpha=1;mark(x,y,67,name,file);g.restore();label(name,x,305,22);}
+  for(const [i,[name,,file]] of list.entries()){const x=95+i*(530/Math.max(1,list.length-1)),y=210+Math.sin(Math.min(3,seconds)*2+i)*5;reveal(x,y,i,()=>mark(x,y,67,name,file));label(name,x,305,22);}
   label('Anyone can join',360,380,32,gold);if(marks.some(m=>m[1]==='XMR'))label('Monero adds privacy, not private membership.',360,426,24)
  }else if(/private \(permissioned\)|Hyperledger Fabric/i.test(text)){
   label('PRIVATE · PERMISSIONED',360,62,34,mint)
   for(const x of [195,360,525]){line(360,270,x,160);disk(x,160,48,ink);g.strokeStyle=mint;g.lineWidth=5;g.stroke();label('Node',x,160,24)}
-  disk(360,270,58,ink);label('Access',360,270,25,gold);label('Hyperledger Fabric',360,380,30);label('Approved participants only',360,426,24)
+  disk(360,270,58,ink);label('Access',360,270,25,gold);brand(360,385,340,76,'fabric','Hyperledger Fabric');label('Approved participants only',360,462,24)
  }else if(/consortium|hybrid|Dragonchain|Energy Web|Corda/i.test(text)){
   label('CONSORTIUM                           HYBRID',360,63,30,mint)
   const p=[[115,185],[245,185],[180,290]];for(let i=0;i<p.length;i++){const [x,y]=p[i]!,[u,v]=p[(i+1)%p.length]!;line(x,y,u,v);disk(x,y,40,ink);label(['Org A','Org B','Org C'][i]!,x,y,19)}
   disk(471,238,70,ink);disk(565,238,70,'#5f9f85');label('Private',455,236,24);label('Public',580,236,24);label('Shared governance',180,376,25);label('Mixed access',530,376,25)
-  label('Energy Web · Corda networks',180,424,20,gold);label('Dragonchain',530,424,20,gold)
+  brand(108,438,92,74,'energyweb','Energy Web');brand(255,438,155,75,'corda','Corda');brand(535,438,250,78,'dragonchain','Dragonchain')
  }else{
   const ticket=/ticket|school/i.test(text)
   label(ticket?'WHO CAN CHECK A TICKET?':'WHO CONTROLS THE SHARED RECORD?',360,62,31,mint)

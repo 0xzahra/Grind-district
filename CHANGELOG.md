@@ -1,5 +1,11 @@
 # Changelog
 
+## Studio-only moving Campus presentation revision — 2026-12-30
+
+- Restore the founder-preferred actual mentor performance and original film visuals instead of the rejected static mentor-free stage. The presenter name label is absent. New actual game-captured motion at Campus plaza, Grind Park and the waterfront alternates with the standing, seated and walking Campus footage; the original narrator and caption timing remain.
+- Authentic Fabric, Energy Web, Corda and Dragonchain marks supplement Bitcoin, Ethereum, Litecoin and Monero in Types of blockchain. Transparent educational figures, not framed illustration cards.
+- Review candidate only. People & Stories remains separate and intact.
+
 ## Studio-only People & Stories and clean narration scenes — 2026-12-30
 
 - The default Watch stage displays varied clean city scenery, transparent subject illustrations, and readable captions, with no on-screen mentor. Existing recordings remain audible; the original visual edition is still available.

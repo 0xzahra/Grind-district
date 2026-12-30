@@ -51,15 +51,7 @@
 .st-story .st-campus-cutout-scene .st-campus-host-name{top:3%;bottom:auto;z-index:4;font-size:clamp(.55rem,1.7vw,.75rem)}
 .st-campus-logo-cutouts{position:absolute;z-index:4;display:flex;flex-wrap:wrap;max-width:36%;gap:.42rem;right:3%;top:5%;pointer-events:none}
 .st-campus-logo-cutouts img{width:clamp(24px,7vw,48px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 5px #0b1e19b3)}
-/* Founder-selected clean visual edition. The narrator is heard, never shown. */
-.st-story .st-clean-scene .st-campus-host {aspect-ratio:4/5!important;background-size:cover;background-position:center;isolation:isolate}
-.st-story .st-clean-scene .st-campus-host::before{inset:0;background:linear-gradient(180deg,#09251d34 0%,#09251d38 30%,#09251d91 100%);z-index:1}
-.st-story .st-clean-scene .st-campus-host .st-cutout-art{inset:12% 0 auto;height:72%!important;z-index:2;filter:drop-shadow(0 8px 10px #05201851)}
-.st-clean-film .st-mentor-video{position:absolute!important;inline-size:1px!important;block-size:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important}
-.st-clean-film .st-clean-film-host{position:relative;width:100%;aspect-ratio:4/5;isolation:isolate;background-position:center;background-size:cover;overflow:hidden}
-.st-clean-film .st-clean-film-host:before{content:'';position:absolute;inset:0;background:linear-gradient(#09251d33,#09251da1);pointer-events:none}
-.st-clean-film-art{position:absolute;inset:12% 0 auto;width:100%;height:72%;object-fit:contain;filter:drop-shadow(0 8px 10px #05201855)}
-.st-clean-film .st-campus-kinetic{max-width:100%;font-size:clamp(.94rem,3vw,1.25rem);color:#fff9ec!important}
-.st-clean-film-host[hidden],.st-clean-film-art[hidden],.st-campus-kinetic[hidden]{display:none!important}
-.studio .st-clean-film .st-campus-kinetic{color:#fff9ec!important;-webkit-text-fill-color:#fff9ec!important}
-.studio .st-clean-film-wrap .st-mentor-video-stage{display:block!important;width:min(100%,52dvh);margin-inline:auto;padding:0;position:relative}
+
+/* Remove the identity label altogether; captions and teaching cutouts are separate from the performance. */
+.st-campus-presenter .st-campus-host-name{display:none!important}
+.st-story .st-campus-cutout-scene[data-campus-location$="-walk"] .st-campus-host video,.st-story .st-campus-cutout-scene[data-campus-location="campus-plaza"] .st-campus-host video{object-position:center center!important}
