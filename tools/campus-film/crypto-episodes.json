@@ -1,50 +1,949 @@
 [
-{"id":"satoshi","number":2,"name":"Satoshi Nakamoto","slug":"Satoshi-Nakamoto","tagline":"The founder without a face","scenes":[
-{"date":"31 October 2008","headline":"A name, not a face.","detail":"A proposal for peer-to-peer electronic cash","art":["bitcoin-title-only.png","story:bitcoin-2010.webp"],"source":"Bitcoin whitepaper · 2008","lines":["Bitcoin began with a paper, not a famous founder.","On October thirty-first, two thousand eight, Satoshi Nakamoto published a proposal for peer-to-peer electronic cash."]},
-{"date":"3 January 2009","headline":"Block zero","detail":"A network whose participants check shared rules","art":["prop:ledger.webp","story:bitcoin-2010.webp"],"source":"Bitcoin developer reference · Genesis block","lines":["In January two thousand nine, the first block launched the Bitcoin network.","The rules were public. Payment history could be checked by independent computers."]},
-{"date":"11–12 January 2009","headline":"A real transaction","detail":"10 BTC sent to Hal Finney","art":["hal-tweet-cut.png","coin:btc.png"],"source":"Hal Finney’s public post; 2024 UK judgment","lines":["Hal Finney posted that he was running Bitcoin.","On January twelfth, Satoshi sent him ten bitcoins in an early transaction."]},
-{"date":"2010–2011","headline":"The creator stepped away","detail":"Other contributors continued the project","art":["prop:computer.webp","prop:network.webp"],"source":"Bitcoin.org history; 2024 court judgment","lines":["By late two thousand ten, Satoshi stepped back from public development.","In April two thousand eleven, correspondence documents the transfer of an alert key to Gavin Andresen."]},
-{"date":"2024 → December 2026","headline":"Identity: unconfirmed","detail":"A court rejected Craig Wright’s claim in 2024","art":["prop:document.webp","prop:search.webp"],"source":"UK High Court · COPA v Wright · May 2024","lines":["In two thousand twenty-four, an English court ruled that Craig Wright was not Satoshi.","The actual identity is still unconfirmed. A guess is not evidence."]},
-{"date":"The lesson","headline":"Verify the rules","detail":"The story survives without knowing the creator’s identity","art":["prop:key.webp","story:bitcoin-2010.webp"],"source":"Bitcoin.org · Open-source protocol","lines":["Bitcoin's key idea was a shared record that others could independently verify.","That is why the identity mystery should not replace understanding how the network actually works."]}
-],"sources":["https://bitcoin.org/en/bitcoin-paper","https://developer.bitcoin.org/reference/block_chain.html","https://bitcoin.org/en/about-us","https://www.judiciary.uk/judgments/copa-v-wright/","https://commons.wikimedia.org/wiki/File:First_tweet_about_bitcoin.png"],"visualRights":"Bitcoin early logo public domain; Bitcoin whitepaper title cropped for reference; Hal Finney tweet text public domain, screenshot CC0 by krassotkin; original diagrams. No Satoshi or Hal portrait is fabricated."},
-{"id":"malmi","number":3,"name":"Martti Malmi","slug":"Martti-Malmi","tagline":"The builder behind early Bitcoin","scenes":[
-{"date":"2009","headline":"The early volunteer","detail":"Martti Malmi, also known as Sirius","art":["prop:computer.webp","story:bitcoin-2010.webp"],"source":"Malmi witness statement; Bitcoin.org","lines":["Not every early Bitcoin builder is famous.","In two thousand nine, Finnish software engineer Martti Malmi, known as Sirius, joined Satoshi Nakamoto's project."]},
-{"date":"2009–2010","headline":"He built the web presence","detail":"Bitcoin.org and early forum infrastructure","art":["prop:browser.webp","prop:network.webp"],"source":"Bitcoin.org anniversary; Malmi witness statement","lines":["Malmi helped with the Bitcoin website, forums, and development.","He and Satoshi originally owned the Bitcoin dot org domain. The network needed people, documentation, and software, not just a whitepaper."]},
-{"date":"16 May 2010","headline":"10,000 BTC for €20","detail":"A sale reported in his own dated correspondence","art":["prop:document.webp","story:bitcoin-2010.webp"],"source":"Malmi’s firsthand email archive · May 2010","lines":["In a May two thousand ten email, Malmi reported selling ten thousand bitcoins for twenty euros.","That is a documented transaction, not a claim about all of his holdings."]},
-{"date":"2024","headline":"The evidence became public","detail":"An incomplete archive of early correspondence","art":["prop:email.webp","prop:document.webp"],"source":"mmalmi.github.io/satoshi · author’s introduction","lines":["In two thousand twenty-four, he made early correspondence public while serving as a court witness.","He explained that the archive was incomplete. That limitation matters."]},
-{"date":"6 December 2026","headline":"Still building","detail":"Nostr VPN v4.1.27 release","art":["prop:network.webp","prop:code.webp"],"source":"github.com/mmalmi/nostr-vpn/releases","lines":["In December two thousand twenty-six, his own repository shows a new release of Nostr VPN.","The story did not end with the bitcoin he sold. He continued building software."]},
-{"date":"The lesson","headline":"Hindsight is not proof","detail":"Judge decisions using what was knowable at the time","art":["prop:clock.webp","prop:check.webp"],"source":"Original educational takeaway","lines":["Today's bitcoin price cannot tell us what Malmi knew in two thousand ten.","The important thing is to understand the work he did, and verify the historical record."]}
-],"sources":["https://bitcoin.org/en/about-us","https://bitcoin.org/en/posts/ten-year-anniversary","https://mmalmi.github.io/satoshi/","https://bitcoindefense.org/assets/documents/First-Witness-Statement-of-Martti-Malmi.pdf","https://github.com/mmalmi/nostr-vpn/releases"],"visualRights":"Original instructional illustrations and public-domain early Bitcoin logo; dated email facts paraphrased, no personal email addresses or unlicensed likeness."},
-{"id":"vitalik","number":4,"name":"Vitalik Buterin","slug":"Vitalik-Buterin","tagline":"From a paper to Ethereum","scenes":[
-{"date":"2013","headline":"More than money","detail":"Vitalik Buterin proposed a programmable blockchain","photo":"vitalik.jpg","credit":"John Phillips / TechCrunch · 2015 · CC BY 2.0 · cropped","art":["coin:eth.png"],"source":"Ethereum.org · Ethereum history","lines":["Bitcoin made decentralized money possible.","In two thousand thirteen, Vitalik Buterin proposed a blockchain that could also run applications."]},
-{"date":"2014–2015","headline":"From idea to network","detail":"A team and an open-source protocol","art":["prop:document.webp","coin:eth.png","prop:people.webp"],"source":"Ethereum.org · Founder and launch history","lines":["Other co-founders and contributors helped turn the idea into Ethereum.","After a public crowdsale in two thousand fourteen, the main network launched in July two thousand fifteen."]},
-{"date":"2016","headline":"The DAO challenge","detail":"A controversial split in blockchain history","art":["prop:ledger.webp","prop:warning.webp"],"source":"Ethereum.org · Fork history","lines":["In two thousand sixteen, a major smart contract exploit forced the community to confront a difficult decision.","A fork ultimately divided Ethereum and Ethereum Classic."]},
-{"date":"September 2022","headline":"The Merge","detail":"Proof-of-work mining replaced by proof-of-stake","art":["coin:eth.png","prop:network.webp"],"source":"Ethereum.org · The Merge","lines":["The Merge in September two thousand twenty-two switched Ethereum's consensus from mining to proof of stake.","That major change took years of research and coordination."]},
-{"date":"2025–2026","headline":"Still an open project","detail":"Network upgrades and scaling research continue","photo":"vitalik.jpg","credit":"John Phillips / TechCrunch · 2015 · CC BY 2.0 · cropped","art":["coin:eth.png"],"source":"Ethereum.org · 2026 roadmap","lines":["Ethereum's published roadmap for two thousand twenty-six emphasizes scaling, cheaper transactions, and stronger security.","Vitalik remains an influential researcher, but he does not personally control the network."]},
-{"date":"The lesson","headline":"A founder is not a network","detail":"Understand the people, code and community behind upgrades","art":["prop:code.webp","prop:people.webp"],"source":"Original educational takeaway","lines":["A famous builder can help start a network, but a decentralized protocol depends on many independent participants.","Look at governance and evidence, not just the founder's reputation."]}
-],"sources":["https://ethereum.org/ethereum-history-founder-and-ownership/","https://ethereum.org/ethereum-forks/","https://ethereum.org/roadmap/merge/","https://ethereum.org/what-is-ethereum/","https://commons.wikimedia.org/wiki/File:Vitalik_Buterin_(cropped).jpg"],"visualRights":"Vitalik portrait John Phillips/TechCrunch, 8 Dec 2015, CC BY 2.0 https://creativecommons.org/licenses/by/2.0/; cropped/graded; editorial identification only, no endorsement. Existing Ethereum logo and original instructional props."},
-{"id":"cz","number":5,"name":"Changpeng Zhao (CZ)","slug":"Changpeng-Zhao","tagline":"The rise and accountability of an exchange","scenes":[
-{"date":"Before Binance","headline":"From trading systems","detail":"Trading software before the exchange","photo":"cz.jpg","credit":"Piaras Ó Mídheach / Web Summit / Sportsfile · 2022 · CC BY 2.0","source":"Binance company history","art":["prop:computer.webp"],"lines":["Before Binance, Changpeng Zhao worked in trading technology.","In two thousand five, he left Bloomberg and started a trading systems business in Shanghai."]},
-{"date":"July 2017","headline":"Binance launches","detail":"CZ and Yi He co-founded the exchange","art":["coin:bnb.png","prop:chart.webp"],"source":"Binance official About page","lines":["In July two thousand seventeen, Binance launched.","According to the company, it became the largest crypto exchange by trading volume within six months."]},
-{"date":"21 November 2023","headline":"A major turning point","detail":"Guilty plea and resignation as CEO","art":["prop:document.webp","prop:warning.webp"],"source":"US Department of Justice · 2023","lines":["In November two thousand twenty-three, Zhao pleaded guilty to failing to maintain an effective anti-money-laundering program.","He resigned as CEO. Binance separately agreed to pay more than four billion dollars in penalties."]},
-{"date":"30 April 2024","headline":"Four months","detail":"Sentenced to prison and a $50 million fine","art":["prop:document.webp","prop:clock.webp"],"source":"US DOJ clemency record · sentence","lines":["In April two thousand twenty-four, Zhao was sentenced to four months in prison and a fifty million dollar fine.","Those are the court's actual recorded penalties."]},
-{"date":"21 October 2025","headline":"Presidential pardon","detail":"The U.S. clemency record confirms the pardon","art":["prop:document.webp","prop:check.webp"],"source":"US DOJ · Office of the Pardon Attorney","lines":["In October two thousand twenty-five, the United States president granted Zhao a pardon.","That subsequent legal development does not change the historical fact of the earlier guilty plea."]},
-{"date":"December 2026","headline":"The company moved on","detail":"Richard Teng and Yi He listed as co-CEOs","photo":"cz.jpg","credit":"Piaras Ó Mídheach / Web Summit / Sportsfile · 2022 · CC BY 2.0","art":["coin:bnb.png"],"source":"Binance official leadership listing","lines":["Binance's current leadership listing identifies Richard Teng and co-founder Yi He as co-CEOs.","An exchange's size does not remove the need to check compliance, custody and risk."]}
-],"sources":["https://www.binance.com/en/about","https://www.justice.gov/usao-wdwa/pr/binance-and-ceo-plead-guilty-federal-charges-4b-resolution","https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present","https://www.justice.gov/pardon/media/1416576/dl","https://www.binance.com/en/blog/leadership/4951765043144430728","https://commons.wikimedia.org/wiki/File:2022_-_Q%26A_PO1_4698_(52472434085).jpg"],"visualRights":"Photograph by Piaras Ó Mídheach/Web Summit via Sportsfile, 2 Nov 2022, CC BY 2.0 https://creativecommons.org/licenses/by/2.0/; cropped/graded; historical context, not endorsement. BNB mark identifies subject only."},
-{"id":"hyperliquid","number":6,"name":"Jeff Yan / Hyperliquid","slug":"Jeff-Yan-Hyperliquid","tagline":"The order book on its own chain","scenes":[
-{"date":"2020–2022","headline":"Traders became builders","detail":"Jeff and iliensinc lead Hyperliquid Labs","art":["prop:chart.webp","prop:computer.webp"],"source":"Hyperliquid Docs · Core contributors","lines":["Hyperliquid began with a trading team, not a token launch.","Its official documentation says Jeff and iliensinc, Harvard classmates, led a team that traded crypto in two thousand twenty and expanded into DeFi in two thousand twenty-two."]},
-{"date":"2023","headline":"A purpose-built chain","detail":"A live mainnet for on-chain markets","art":["coin:hype.png","prop:ledger.webp"],"source":"Regulatory filings; Hyperliquid Docs","lines":["They wanted a better experience for on-chain traders.","The main network launched in two thousand twenty-three, designed to put an order-book exchange directly on a blockchain."]},
-{"date":"29 November 2024","headline":"HYPE genesis","detail":"31% allocated to the genesis distribution","art":["coin:hype.png","prop:people.webp"],"source":"SEC issuer filings · genesis allocation","lines":["On November twenty-ninth, two thousand twenty-four, HYPE was distributed to early users.","Issuer filings describe a thirty-one percent genesis allocation. That is an allocation, not a promise of investment returns."]},
-{"date":"2025","headline":"Two execution environments","detail":"HyperCore and HyperEVM share the same chain","art":["prop:network.webp","coin:hype.png","coin:eth.png"],"source":"Hyperliquid Docs · HyperCore and HyperEVM","lines":["HyperCore runs trading infrastructure. HyperEVM supports Ethereum-compatible smart contracts.","Both are secured by the same consensus, rather than operating as separate blockchains."]},
-{"date":"2026","headline":"Transparency has limits","detail":"Open market records, practical governance influence","art":["prop:document.webp","prop:search.webp"],"source":"SEC issuer filing · December 2026","lines":["A December two thousand twenty-six filing describes the substantial practical influence of core developers and validators.","A public ledger can increase transparency, but does not settle every question about decentralization."]},
-{"date":"The lesson","headline":"Understand the rails","detail":"Order books, custody, leverage and consensus","art":["coin:hype.png","prop:lock.webp","prop:chart.webp"],"source":"Original educational takeaway","lines":["Hyperliquid's story is about market infrastructure, not simply the token price.","Understand how orders settle, who controls your keys, and the risks of leverage before trading."]}
-],"sources":["https://hyperliquid.gitbook.io/hyperliquid-docs/about-hyperliquid/core-contributors","https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/overview","https://hyperliquid.gitbook.io/hyperliquid-docs/hyperevm","https://www.sec.gov/Archives/edgar/data/2166612/000119312526488243/d158538ds1.htm","https://www.cftc.gov/filings/ptc/ptc0518263585.pdf"],"visualRights":"Real repository HYPE and Ethereum marks for editorial identification; no verified no-cost licensed Jeff Yan portrait was available. Original 3D diagrams, no invented likeness or endorsement."},
-{"id":"ansem","number":7,"name":"Ansem / Bullpen","slug":"Ansem-Bullpen","tagline":"From trading attention to wallet security","scenes":[
-{"date":"2016–2017","headline":"The early trader","detail":"From computer science to crypto markets","art":["prop:computer.webp","coin:btc.png"],"source":"Ansem firsthand interviews · 2023–2024","lines":["Before becoming a famous trader, Ansem studied computer science and worked as a developer.","In interviews, he traces his crypto education back to two thousand sixteen and trading around two thousand seventeen."]},
-{"date":"2021–2024","headline":"The Solana voice","detail":"Sharing research and market ideas online","art":["coin:sol.png","coin:bonk.png","prop:chart.webp"],"source":"Ansem interview · CryptoNews · 2023","lines":["He became known for sharing his trading ideas and research online, particularly his conviction around Solana.","His public views included smaller tokens and meme coins, not a guarantee that any trade would succeed."]},
-{"date":"Bullpen","headline":"Trader to co-founder","detail":"Official founding team: Ansem, Sal Qadir and Luca Spinazzola","art":["prop:computer.webp","coin:sol.png","prop:network.webp"],"source":"Bullpen Docs · Founding team","lines":["Ansem later helped co-found Bullpen, a trading terminal for on-chain markets.","The official team page identifies him alongside Sal Qadir and Luca Spinazzola."]},
-{"date":"24–25 November 2026","headline":"Two wallets affected","detail":"A real security incident; not just social-media speculation","art":["prop:wallet.webp","prop:warning.webp"],"source":"Bullpen official wallet-theft postmortem","lines":["In November two thousand twenty-six, Ansem reported that his wallets were compromised.","Bullpen later published a postmortem confirming that his Bullpen and imported Solana wallets were affected."]},
-{"date":"December 2026","headline":"19 affected accounts","detail":"Investigation continues; attacker unidentified","art":["prop:document.webp","prop:search.webp"],"source":"Bullpen postmortem · December 2026","lines":["The company said nineteen accounts were affected, and its investigation traced substantial stolen funds through on-chain transfers.","The investigation remained ongoing and the attacker had not been identified."]},
-{"date":"The lesson","headline":"Convenience is not security","detail":"Where your private keys live matters","art":["prop:key.webp","prop:lock.webp"],"source":"Original educational takeaway","lines":["A wallet can be exposed through the tools connected to it, even when its owner knows the market well.","Separate trading funds from long-term storage, verify permissions, and evaluate security before convenience."]}
-],"sources":["https://cryptonews.com/exclusives/ansem-blknoiz06-on-solana-altcoins-bonk-and-2024-trading-strategies-ep-290/","https://bidclub.ai/e/trading-crypto-cycles-ansem-1000x","https://docs.bullpen.fi/about-bullpen/what-is-bullpen/team","https://bullpen.fi/postmortem"],"visualRights":"Existing real Solana, Bitcoin and BONK marks; original 3D props; no no-cost licensed Ansem portrait confirmed; no invented likeness, no private wallet addresses or technical exploit instructions."}
+  {
+    "id": "satoshi",
+    "number": 2,
+    "name": "Satoshi Nakamoto",
+    "slug": "Satoshi-Nakamoto",
+    "tagline": "The founder without a face",
+    "scenes": [
+      {
+        "date": "31 October 2008",
+        "headline": "A name, not a face.",
+        "detail": "A proposal for peer-to-peer electronic cash",
+        "art": [
+          "bitcoin-title-only.png",
+          "story:bitcoin-2010.webp"
+        ],
+        "source": "Bitcoin whitepaper \u00b7 2008",
+        "lines": [
+          "Bitcoin began with a paper, not a famous founder.",
+          "On October thirty-first, two thousand eight, Satoshi Nakamoto published a proposal for peer-to-peer electronic cash."
+        ]
+      },
+      {
+        "date": "3 January 2009",
+        "headline": "Block zero",
+        "detail": "A network whose participants check shared rules",
+        "art": [
+          "prop:ledger.webp",
+          "story:bitcoin-2010.webp"
+        ],
+        "source": "Bitcoin developer reference \u00b7 Genesis block",
+        "lines": [
+          "In January two thousand nine, the first block launched the Bitcoin network.",
+          "The rules were public. Payment history could be checked by independent computers."
+        ]
+      },
+      {
+        "date": "11\u201312 January 2009",
+        "headline": "A real transaction",
+        "detail": "10 BTC sent to Hal Finney",
+        "art": [
+          "hal-tweet-cut.png",
+          "coin:btc.png"
+        ],
+        "source": "Hal Finney\u2019s public post; 2024 UK judgment",
+        "lines": [
+          "Hal Finney posted that he was running Bitcoin.",
+          "On January twelfth, Satoshi sent him ten bitcoins in an early transaction."
+        ]
+      },
+      {
+        "date": "2010\u20132011",
+        "headline": "The creator stepped away",
+        "detail": "Other contributors continued the project",
+        "art": [
+          "prop:computer.webp",
+          "prop:network.webp"
+        ],
+        "source": "Bitcoin.org history; 2024 court judgment",
+        "lines": [
+          "By late two thousand ten, Satoshi stepped back from public development.",
+          "In April two thousand eleven, correspondence documents the transfer of an alert key to Gavin Andresen."
+        ]
+      },
+      {
+        "date": "2024 \u2192 December 2026",
+        "headline": "Identity: unconfirmed",
+        "detail": "A court rejected Craig Wright\u2019s claim in 2024",
+        "art": [
+          "prop:document.webp",
+          "prop:search.webp"
+        ],
+        "source": "UK High Court \u00b7 COPA v Wright \u00b7 May 2024",
+        "lines": [
+          "In two thousand twenty-four, an English court ruled that Craig Wright was not Satoshi.",
+          "The actual identity is still unconfirmed. A guess is not evidence."
+        ]
+      },
+      {
+        "date": "The lesson",
+        "headline": "Verify the rules",
+        "detail": "The story survives without knowing the creator\u2019s identity",
+        "art": [
+          "prop:key.webp",
+          "story:bitcoin-2010.webp"
+        ],
+        "source": "Bitcoin.org \u00b7 Open-source protocol",
+        "lines": [
+          "Bitcoin's key idea was a shared record that others could independently verify.",
+          "That is why the identity mystery should not replace understanding how the network actually works."
+        ]
+      }
+    ],
+    "sources": [
+      "https://bitcoin.org/en/bitcoin-paper",
+      "https://developer.bitcoin.org/reference/block_chain.html",
+      "https://bitcoin.org/en/about-us",
+      "https://www.judiciary.uk/judgments/copa-v-wright/",
+      "https://commons.wikimedia.org/wiki/File:First_tweet_about_bitcoin.png"
+    ],
+    "visualRights": "Bitcoin early logo public domain; Bitcoin whitepaper title cropped for reference; Hal Finney tweet text public domain, screenshot CC0 by krassotkin; original diagrams. No Satoshi or Hal portrait is fabricated."
+  },
+  {
+    "id": "malmi",
+    "number": 3,
+    "name": "Martti Malmi",
+    "slug": "Martti-Malmi",
+    "tagline": "The builder behind early Bitcoin",
+    "scenes": [
+      {
+        "date": "2009",
+        "headline": "The early volunteer",
+        "detail": "Martti Malmi, also known as Sirius",
+        "art": [
+          "prop:computer.webp",
+          "story:bitcoin-2010.webp"
+        ],
+        "source": "Malmi witness statement; Bitcoin.org",
+        "lines": [
+          "Not every early Bitcoin builder is famous.",
+          "In two thousand nine, Finnish software engineer Martti Malmi, known as Sirius, joined Satoshi Nakamoto's project."
+        ]
+      },
+      {
+        "date": "2009\u20132010",
+        "headline": "He built the web presence",
+        "detail": "Bitcoin.org and early forum infrastructure",
+        "art": [
+          "prop:browser.webp",
+          "prop:network.webp"
+        ],
+        "source": "Bitcoin.org anniversary; Malmi witness statement",
+        "lines": [
+          "Malmi helped with the Bitcoin website, forums, and development.",
+          "He and Satoshi originally owned the Bitcoin dot org domain. The network needed people, documentation, and software, not just a whitepaper."
+        ]
+      },
+      {
+        "date": "16 May 2010",
+        "headline": "10,000 BTC for \u20ac20",
+        "detail": "A sale reported in his own dated correspondence",
+        "art": [
+          "prop:document.webp",
+          "story:bitcoin-2010.webp"
+        ],
+        "source": "Malmi\u2019s firsthand email archive \u00b7 May 2010",
+        "lines": [
+          "In a May two thousand ten email, Malmi reported selling ten thousand bitcoins for twenty euros.",
+          "That is a documented transaction, not a claim about all of his holdings."
+        ]
+      },
+      {
+        "date": "2024",
+        "headline": "The evidence became public",
+        "detail": "An incomplete archive of early correspondence",
+        "art": [
+          "prop:email.webp",
+          "prop:document.webp"
+        ],
+        "source": "mmalmi.github.io/satoshi \u00b7 author\u2019s introduction",
+        "lines": [
+          "In two thousand twenty-four, he made early correspondence public while serving as a court witness.",
+          "He explained that the archive was incomplete. That limitation matters."
+        ]
+      },
+      {
+        "date": "6 December 2026",
+        "headline": "Still building",
+        "detail": "Nostr VPN v4.1.27 release",
+        "art": [
+          "prop:network.webp",
+          "prop:code.webp"
+        ],
+        "source": "github.com/mmalmi/nostr-vpn/releases",
+        "lines": [
+          "In December two thousand twenty-six, his own repository shows a new release of Nostr VPN.",
+          "The story did not end with the bitcoin he sold. He continued building software."
+        ]
+      },
+      {
+        "date": "The lesson",
+        "headline": "Hindsight is not proof",
+        "detail": "Judge decisions using what was knowable at the time",
+        "art": [
+          "prop:clock.webp",
+          "prop:check.webp"
+        ],
+        "source": "Original educational takeaway",
+        "lines": [
+          "Today's bitcoin price cannot tell us what Malmi knew in two thousand ten.",
+          "The important thing is to understand the work he did, and verify the historical record."
+        ]
+      }
+    ],
+    "sources": [
+      "https://bitcoin.org/en/about-us",
+      "https://bitcoin.org/en/posts/ten-year-anniversary",
+      "https://mmalmi.github.io/satoshi/",
+      "https://bitcoindefense.org/assets/documents/First-Witness-Statement-of-Martti-Malmi.pdf",
+      "https://github.com/mmalmi/nostr-vpn/releases"
+    ],
+    "visualRights": "Original instructional illustrations and public-domain early Bitcoin logo; dated email facts paraphrased, no personal email addresses or unlicensed likeness."
+  },
+  {
+    "id": "vitalik",
+    "number": 4,
+    "name": "Vitalik Buterin",
+    "slug": "Vitalik-Buterin",
+    "tagline": "From a paper to Ethereum",
+    "scenes": [
+      {
+        "date": "2013",
+        "headline": "More than money",
+        "detail": "Vitalik Buterin proposed a programmable blockchain",
+        "photo": "vitalik.jpg",
+        "credit": "John Phillips / TechCrunch \u00b7 2015 \u00b7 CC BY 2.0 \u00b7 cropped",
+        "art": [
+          "coin:eth.png"
+        ],
+        "source": "Ethereum.org \u00b7 Ethereum history",
+        "lines": [
+          "Bitcoin made decentralized money possible.",
+          "In two thousand thirteen, Vitalik Buterin proposed a blockchain that could also run applications."
+        ]
+      },
+      {
+        "date": "2014\u20132015",
+        "headline": "From idea to network",
+        "detail": "A team and an open-source protocol",
+        "art": [
+          "prop:document.webp",
+          "coin:eth.png",
+          "prop:people.webp"
+        ],
+        "source": "Ethereum.org \u00b7 Founder and launch history",
+        "lines": [
+          "Other co-founders and contributors helped turn the idea into Ethereum.",
+          "After a public crowdsale in two thousand fourteen, the main network launched in July two thousand fifteen."
+        ]
+      },
+      {
+        "date": "2016",
+        "headline": "The DAO challenge",
+        "detail": "A controversial split in blockchain history",
+        "art": [
+          "prop:ledger.webp",
+          "prop:warning.webp"
+        ],
+        "source": "Ethereum.org \u00b7 Fork history",
+        "lines": [
+          "In two thousand sixteen, a major smart contract exploit forced the community to confront a difficult decision.",
+          "A fork ultimately divided Ethereum and Ethereum Classic."
+        ]
+      },
+      {
+        "date": "September 2022",
+        "headline": "The Merge",
+        "detail": "Proof-of-work mining replaced by proof-of-stake",
+        "art": [
+          "coin:eth.png",
+          "prop:network.webp"
+        ],
+        "source": "Ethereum.org \u00b7 The Merge",
+        "lines": [
+          "The Merge in September two thousand twenty-two switched Ethereum's consensus from mining to proof of stake.",
+          "That major change took years of research and coordination."
+        ]
+      },
+      {
+        "date": "2025\u20132026",
+        "headline": "Still an open project",
+        "detail": "Network upgrades and scaling research continue",
+        "photo": "vitalik.jpg",
+        "credit": "John Phillips / TechCrunch \u00b7 2015 \u00b7 CC BY 2.0 \u00b7 cropped",
+        "art": [
+          "coin:eth.png"
+        ],
+        "source": "Ethereum.org \u00b7 2026 roadmap",
+        "lines": [
+          "Ethereum's published roadmap for two thousand twenty-six emphasizes scaling, cheaper transactions, and stronger security.",
+          "Vitalik remains an influential researcher, but he does not personally control the network."
+        ]
+      },
+      {
+        "date": "The lesson",
+        "headline": "A founder is not a network",
+        "detail": "Understand the people, code and community behind upgrades",
+        "art": [
+          "prop:code.webp",
+          "prop:people.webp"
+        ],
+        "source": "Original educational takeaway",
+        "lines": [
+          "A famous builder can help start a network, but a decentralized protocol depends on many independent participants.",
+          "Look at governance and evidence, not just the founder's reputation."
+        ]
+      }
+    ],
+    "sources": [
+      "https://ethereum.org/ethereum-history-founder-and-ownership/",
+      "https://ethereum.org/ethereum-forks/",
+      "https://ethereum.org/roadmap/merge/",
+      "https://ethereum.org/what-is-ethereum/",
+      "https://commons.wikimedia.org/wiki/File:Vitalik_Buterin_(cropped).jpg"
+    ],
+    "visualRights": "Vitalik portrait John Phillips/TechCrunch, 8 Dec 2015, CC BY 2.0 https://creativecommons.org/licenses/by/2.0/; cropped/graded; editorial identification only, no endorsement. Existing Ethereum logo and original instructional props."
+  },
+  {
+    "id": "cz",
+    "number": 5,
+    "name": "Changpeng Zhao (CZ)",
+    "slug": "Changpeng-Zhao",
+    "tagline": "The rise and accountability of an exchange",
+    "scenes": [
+      {
+        "date": "Before Binance",
+        "headline": "From trading systems",
+        "detail": "Trading software before the exchange",
+        "photo": "cz.jpg",
+        "credit": "Piaras \u00d3 M\u00eddheach / Web Summit / Sportsfile \u00b7 2022 \u00b7 CC BY 2.0",
+        "source": "Binance company history",
+        "art": [
+          "prop:computer.webp"
+        ],
+        "lines": [
+          "Before Binance, Changpeng Zhao worked in trading technology.",
+          "In two thousand five, he left Bloomberg and started a trading systems business in Shanghai."
+        ]
+      },
+      {
+        "date": "July 2017",
+        "headline": "Binance launches",
+        "detail": "CZ and Yi He co-founded the exchange",
+        "art": [
+          "coin:bnb.png",
+          "prop:chart.webp"
+        ],
+        "source": "Binance official About page",
+        "lines": [
+          "In July two thousand seventeen, Binance launched.",
+          "According to the company, it became the largest crypto exchange by trading volume within six months."
+        ]
+      },
+      {
+        "date": "21 November 2023",
+        "headline": "A major turning point",
+        "detail": "Guilty plea and resignation as CEO",
+        "art": [
+          "prop:document.webp",
+          "prop:warning.webp"
+        ],
+        "source": "US Department of Justice \u00b7 2023",
+        "lines": [
+          "In November two thousand twenty-three, Zhao pleaded guilty to failing to maintain an effective anti-money-laundering program.",
+          "He resigned as CEO. Binance separately agreed to pay more than four billion dollars in penalties."
+        ]
+      },
+      {
+        "date": "30 April 2024",
+        "headline": "Four months",
+        "detail": "Sentenced to prison and a $50 million fine",
+        "art": [
+          "prop:document.webp",
+          "prop:clock.webp"
+        ],
+        "source": "US DOJ clemency record \u00b7 sentence",
+        "lines": [
+          "In April two thousand twenty-four, Zhao was sentenced to four months in prison and a fifty million dollar fine.",
+          "Those are the court's actual recorded penalties."
+        ]
+      },
+      {
+        "date": "21 October 2025",
+        "headline": "Presidential pardon",
+        "detail": "The U.S. clemency record confirms the pardon",
+        "art": [
+          "prop:document.webp",
+          "prop:check.webp"
+        ],
+        "source": "US DOJ \u00b7 Office of the Pardon Attorney",
+        "lines": [
+          "In October two thousand twenty-five, the United States president granted Zhao a pardon.",
+          "That subsequent legal development does not change the historical fact of the earlier guilty plea."
+        ]
+      },
+      {
+        "date": "December 2026",
+        "headline": "The company moved on",
+        "detail": "Richard Teng and Yi He listed as co-CEOs",
+        "photo": "cz.jpg",
+        "credit": "Piaras \u00d3 M\u00eddheach / Web Summit / Sportsfile \u00b7 2022 \u00b7 CC BY 2.0",
+        "art": [
+          "coin:bnb.png"
+        ],
+        "source": "Binance official leadership listing",
+        "lines": [
+          "Binance's current leadership listing identifies Richard Teng and co-founder Yi He as co-CEOs.",
+          "An exchange's size does not remove the need to check compliance, custody and risk."
+        ]
+      }
+    ],
+    "sources": [
+      "https://www.binance.com/en/about",
+      "https://www.justice.gov/usao-wdwa/pr/binance-and-ceo-plead-guilty-federal-charges-4b-resolution",
+      "https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present",
+      "https://www.justice.gov/pardon/media/1416576/dl",
+      "https://www.binance.com/en/blog/leadership/4951765043144430728",
+      "https://commons.wikimedia.org/wiki/File:2022_-_Q%26A_PO1_4698_(52472434085).jpg"
+    ],
+    "visualRights": "Photograph by Piaras \u00d3 M\u00eddheach/Web Summit via Sportsfile, 2 Nov 2022, CC BY 2.0 https://creativecommons.org/licenses/by/2.0/; cropped/graded; historical context, not endorsement. BNB mark identifies subject only."
+  },
+  {
+    "id": "hyperliquid",
+    "number": 6,
+    "name": "Jeff Yan / Hyperliquid",
+    "slug": "Jeff-Yan-Hyperliquid",
+    "tagline": "The order book on its own chain",
+    "scenes": [
+      {
+        "date": "2020\u20132022",
+        "headline": "Traders became builders",
+        "detail": "Jeff and iliensinc lead Hyperliquid Labs",
+        "art": [
+          "prop:chart.webp",
+          "prop:computer.webp"
+        ],
+        "source": "Hyperliquid Docs \u00b7 Core contributors",
+        "lines": [
+          "Hyperliquid began with a trading team, not a token launch.",
+          "Its official documentation says Jeff and iliensinc, Harvard classmates, led a team that traded crypto in two thousand twenty and expanded into DeFi in two thousand twenty-two."
+        ]
+      },
+      {
+        "date": "2023",
+        "headline": "A purpose-built chain",
+        "detail": "A live mainnet for on-chain markets",
+        "art": [
+          "coin:hype.png",
+          "prop:ledger.webp"
+        ],
+        "source": "Regulatory filings; Hyperliquid Docs",
+        "lines": [
+          "They wanted a better experience for on-chain traders.",
+          "The main network launched in two thousand twenty-three, designed to put an order-book exchange directly on a blockchain."
+        ]
+      },
+      {
+        "date": "29 November 2024",
+        "headline": "HYPE genesis",
+        "detail": "31% allocated to the genesis distribution",
+        "art": [
+          "coin:hype.png",
+          "prop:people.webp"
+        ],
+        "source": "SEC issuer filings \u00b7 genesis allocation",
+        "lines": [
+          "On November twenty-ninth, two thousand twenty-four, HYPE was distributed to early users.",
+          "Issuer filings describe a thirty-one percent genesis allocation. That is an allocation, not a promise of investment returns."
+        ]
+      },
+      {
+        "date": "2025",
+        "headline": "Two execution environments",
+        "detail": "HyperCore and HyperEVM share the same chain",
+        "art": [
+          "prop:network.webp",
+          "coin:hype.png",
+          "coin:eth.png"
+        ],
+        "source": "Hyperliquid Docs \u00b7 HyperCore and HyperEVM",
+        "lines": [
+          "HyperCore runs trading infrastructure. HyperEVM supports Ethereum-compatible smart contracts.",
+          "Both are secured by the same consensus, rather than operating as separate blockchains."
+        ]
+      },
+      {
+        "date": "2026",
+        "headline": "Transparency has limits",
+        "detail": "Open market records, practical governance influence",
+        "art": [
+          "prop:document.webp",
+          "prop:search.webp"
+        ],
+        "source": "SEC issuer filing \u00b7 December 2026",
+        "lines": [
+          "A December two thousand twenty-six filing describes the substantial practical influence of core developers and validators.",
+          "A public ledger can increase transparency, but does not settle every question about decentralization."
+        ]
+      },
+      {
+        "date": "The lesson",
+        "headline": "Understand the rails",
+        "detail": "Order books, custody, leverage and consensus",
+        "art": [
+          "coin:hype.png",
+          "prop:lock.webp",
+          "prop:chart.webp"
+        ],
+        "source": "Original educational takeaway",
+        "lines": [
+          "Hyperliquid's story is about market infrastructure, not simply the token price.",
+          "Understand how orders settle, who controls your keys, and the risks of leverage before trading."
+        ]
+      }
+    ],
+    "sources": [
+      "https://hyperliquid.gitbook.io/hyperliquid-docs/about-hyperliquid/core-contributors",
+      "https://hyperliquid.gitbook.io/hyperliquid-docs/hypercore/overview",
+      "https://hyperliquid.gitbook.io/hyperliquid-docs/hyperevm",
+      "https://www.sec.gov/Archives/edgar/data/2166612/000119312526488243/d158538ds1.htm",
+      "https://www.cftc.gov/filings/ptc/ptc0518263585.pdf"
+    ],
+    "visualRights": "Real repository HYPE and Ethereum marks for editorial identification; no verified no-cost licensed Jeff Yan portrait was available. Original 3D diagrams, no invented likeness or endorsement."
+  },
+  {
+    "id": "ansem",
+    "number": 7,
+    "name": "Ansem / Bullpen",
+    "slug": "Ansem-Bullpen",
+    "tagline": "From trading attention to wallet security",
+    "scenes": [
+      {
+        "date": "2016\u20132017",
+        "headline": "The early trader",
+        "detail": "From computer science to crypto markets",
+        "art": [
+          "prop:computer.webp",
+          "coin:btc.png"
+        ],
+        "source": "Ansem firsthand interviews \u00b7 2023\u20132024",
+        "lines": [
+          "Before becoming a famous trader, Ansem studied computer science and worked as a developer.",
+          "In interviews, he traces his crypto education back to two thousand sixteen and trading around two thousand seventeen."
+        ]
+      },
+      {
+        "date": "2021\u20132024",
+        "headline": "The Solana voice",
+        "detail": "Sharing research and market ideas online",
+        "art": [
+          "coin:sol.png",
+          "coin:bonk.png",
+          "prop:chart.webp"
+        ],
+        "source": "Ansem interview \u00b7 CryptoNews \u00b7 2023",
+        "lines": [
+          "He became known for sharing his trading ideas and research online, particularly his conviction around Solana.",
+          "His public views included smaller tokens and meme coins, not a guarantee that any trade would succeed."
+        ]
+      },
+      {
+        "date": "Bullpen",
+        "headline": "Trader to co-founder",
+        "detail": "Official founding team: Ansem, Sal Qadir and Luca Spinazzola",
+        "art": [
+          "prop:computer.webp",
+          "coin:sol.png",
+          "prop:network.webp"
+        ],
+        "source": "Bullpen Docs \u00b7 Founding team",
+        "lines": [
+          "Ansem later helped co-found Bullpen, a trading terminal for on-chain markets.",
+          "The official team page identifies him alongside Sal Qadir and Luca Spinazzola."
+        ]
+      },
+      {
+        "date": "24\u201325 November 2026",
+        "headline": "Two wallets affected",
+        "detail": "A real security incident; not just social-media speculation",
+        "art": [
+          "prop:wallet.webp",
+          "prop:warning.webp"
+        ],
+        "source": "Bullpen official wallet-theft postmortem",
+        "lines": [
+          "In November two thousand twenty-six, Ansem reported that his wallets were compromised.",
+          "Bullpen later published a postmortem confirming that his Bullpen and imported Solana wallets were affected."
+        ]
+      },
+      {
+        "date": "December 2026",
+        "headline": "19 affected accounts",
+        "detail": "Investigation continues; attacker unidentified",
+        "art": [
+          "prop:document.webp",
+          "prop:search.webp"
+        ],
+        "source": "Bullpen postmortem \u00b7 December 2026",
+        "lines": [
+          "The company said nineteen accounts were affected, and its investigation traced substantial stolen funds through on-chain transfers.",
+          "The investigation remained ongoing and the attacker had not been identified."
+        ]
+      },
+      {
+        "date": "The lesson",
+        "headline": "Convenience is not security",
+        "detail": "Where your private keys live matters",
+        "art": [
+          "prop:key.webp",
+          "prop:lock.webp"
+        ],
+        "source": "Original educational takeaway",
+        "lines": [
+          "A wallet can be exposed through the tools connected to it, even when its owner knows the market well.",
+          "Separate trading funds from long-term storage, verify permissions, and evaluate security before convenience."
+        ]
+      }
+    ],
+    "sources": [
+      "https://cryptonews.com/exclusives/ansem-blknoiz06-on-solana-altcoins-bonk-and-2024-trading-strategies-ep-290/",
+      "https://bidclub.ai/e/trading-crypto-cycles-ansem-1000x",
+      "https://docs.bullpen.fi/about-bullpen/what-is-bullpen/team",
+      "https://bullpen.fi/postmortem"
+    ],
+    "visualRights": "Existing real Solana, Bitcoin and BONK marks; original 3D props; no no-cost licensed Ansem portrait confirmed; no invented likeness, no private wallet addresses or technical exploit instructions."
+  },
+  {
+    "id": "brian",
+    "number": 8,
+    "name": "Brian Armstrong",
+    "slug": "Brian-Armstrong",
+    "tagline": "The exchange that became a public company",
+    "scenes": [
+      {
+        "date": "2012",
+        "headline": "What if Bitcoin were easy?",
+        "detail": "A new access point for a difficult technology",
+        "art": [
+          "coin:btc.png"
+        ],
+        "source": "Coinbase company history \u00b7 2012",
+        "lines": [
+          "Buying Bitcoin once intimidated even experienced internet users.",
+          "Brian Armstrong co-founded Coinbase in May two thousand twelve to make access simpler."
+        ]
+      },
+      {
+        "date": "2021",
+        "headline": "The exchange goes public",
+        "detail": "COIN begins trading on Nasdaq",
+        "art": [
+          "prop:chart.webp"
+        ],
+        "source": "Coinbase direct listing announcement \u00b7 April 2021",
+        "lines": [
+          "A small crypto company became a publicly traded business.",
+          "Coinbase listed on Nasdaq in April two thousand twenty-one, a milestone for the industry."
+        ],
+        "photo": "brian-crop.jpg",
+        "credit": "Photo: jurvetson, 2021 \u00b7 CC BY 2.0 \u00b7 cropped"
+      },
+      {
+        "date": "2023",
+        "headline": "Beyond the exchange",
+        "detail": "Base mainnet opens to the public",
+        "art": [
+          "prop:network.webp",
+          "coin:eth.png"
+        ],
+        "source": "Base mainnet launch \u00b7 August 2023",
+        "lines": [
+          "Then Coinbase helped launch Base, a network designed to make Ethereum apps easier to use.",
+          "The exchange business and the blockchain are related, but they are not the same thing."
+        ]
+      },
+      {
+        "date": "30 September 2026",
+        "headline": "A broader business",
+        "detail": "Trading, stablecoins and other services",
+        "art": [
+          "prop:chart.webp",
+          "coin:usdc.png"
+        ],
+        "source": "SEC filing \u00b7 Coinbase Q3 2026",
+        "lines": [
+          "By its September two thousand twenty-six filing, Coinbase described a wider range of products and activities.",
+          "Armstrong remains listed as chief executive and chairman."
+        ]
+      },
+      {
+        "date": "What it teaches",
+        "headline": "Access is not custody",
+        "detail": "Read the platform\u2019s terms and risks",
+        "art": [
+          "prop:key.webp",
+          "prop:wallet.webp"
+        ],
+        "source": "Coinbase governance \u00b7 SEC filings",
+        "lines": [
+          "Convenience matters, but it does not eliminate the risk of relying on an intermediary.",
+          "Always understand who controls the funds, and what happens if withdrawals stop."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jesse",
+    "number": 9,
+    "name": "Jesse Pollak",
+    "slug": "Jesse-Pollak-Base",
+    "tagline": "From passwordless logins to Base",
+    "scenes": [
+      {
+        "date": "Before 2017",
+        "headline": "The login problem",
+        "detail": "Clef built passwordless identity tools",
+        "art": [
+          "prop:lock.webp",
+          "prop:phone.webp"
+        ],
+        "source": "Coinbase management biography",
+        "lines": [
+          "Before launching Base, Jesse Pollak started a company called Clef.",
+          "It worked on easier, passwordless sign-in for crypto companies."
+        ]
+      },
+      {
+        "date": "2017\u20132021",
+        "headline": "Building at Coinbase",
+        "detail": "Consumer engineering came first",
+        "art": [
+          "prop:computer.webp",
+          "prop:network.webp"
+        ],
+        "source": "Coinbase management biography",
+        "lines": [
+          "Coinbase acquired Clef, and Pollak went on to lead consumer engineering.",
+          "He helped build the mobile exchange and wallet experiences."
+        ]
+      },
+      {
+        "date": "August 2023",
+        "headline": "Base opens",
+        "detail": "Ethereum scaling for onchain apps",
+        "art": [
+          "base.png",
+          "coin:eth.png"
+        ],
+        "source": "Base \u00b7 Mainnet launch",
+        "lines": [
+          "In August two thousand twenty-three, Base opened its mainnet to everyone.",
+          "The goal was to make onchain apps more accessible and cheaper to use."
+        ]
+      },
+      {
+        "date": "December 2026",
+        "headline": "The network keeps changing",
+        "detail": "New market products and security plans",
+        "art": [
+          "base.png",
+          "prop:lock.webp"
+        ],
+        "source": "Base \u00b7 17 December 2026; Coinbase \u00b7 16 December",
+        "lines": [
+          "In December two thousand twenty-six, Base announced a working group to plan post-quantum account security.",
+          "Coinbase also described expanded tokenized market products for eligible users."
+        ]
+      },
+      {
+        "date": "What it teaches",
+        "headline": "Build, then verify",
+        "detail": "A low-fee network is not risk-free",
+        "art": [
+          "prop:code.webp",
+          "prop:key.webp"
+        ],
+        "source": "Base technical documentation",
+        "lines": [
+          "Better infrastructure can remove friction. It cannot guarantee that every app is safe.",
+          "Check the app, the network, and the transaction before you sign."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sbf",
+    "number": 10,
+    "name": "Sam Bankman-Fried",
+    "slug": "Sam-Bankman-Fried-FTX",
+    "tagline": "The collapse of trust",
+    "scenes": [
+      {
+        "date": "2017\u20132019",
+        "headline": "From trader to founder",
+        "detail": "Alameda Research and FTX",
+        "art": [
+          "prop:chart.webp",
+          "prop:computer.webp"
+        ],
+        "source": "U.S. District Court \u00b7 DOJ case history",
+        "lines": [
+          "Sam Bankman-Fried started a crypto trading firm before building the exchange F T X.",
+          "The exchange grew into a major business alongside Alameda Research."
+        ]
+      },
+      {
+        "date": "2022",
+        "headline": "The public image",
+        "detail": "Customers relied on the exchange",
+        "art": [
+          "prop:wallet.webp"
+        ],
+        "source": "MIT Bitcoin Expo \u00b7 archival image / DOJ case",
+        "lines": [
+          "Bankman-Fried became one of the industry\u2019s most visible executives.",
+          "Customers trusted the platform to hold their assets for them."
+        ],
+        "photo": "sbf.png",
+        "credit": "MIT Bitcoin Club, 2022 \u00b7 CC BY 3.0 \u00b7 cropped"
+      },
+      {
+        "date": "11 November 2022",
+        "headline": "Withdrawals failed",
+        "detail": "FTX filed for bankruptcy",
+        "art": [
+          "prop:bank.webp",
+          "prop:warning.webp"
+        ],
+        "source": "U.S. Court of Appeals \u00b7 24-961",
+        "lines": [
+          "The trust broke in November two thousand twenty-two.",
+          "F T X could not satisfy customer withdrawals and entered bankruptcy."
+        ]
+      },
+      {
+        "date": "2023\u20132024",
+        "headline": "A jury found him guilty",
+        "detail": "Seven federal fraud and conspiracy counts",
+        "art": [
+          "prop:document.webp",
+          "prop:lock.webp"
+        ],
+        "source": "U.S. DOJ \u00b7 28 March 2024",
+        "lines": [
+          "A federal jury found Bankman-Fried guilty in November two thousand twenty-three.",
+          "In March two thousand twenty-four he was sentenced to twenty-five years in prison and eleven billion dollars in forfeiture."
+        ]
+      },
+      {
+        "date": "12 June 2026",
+        "headline": "The appeal decision",
+        "detail": "The Second Circuit affirmed the judgment",
+        "art": [
+          "prop:document.webp",
+          "prop:check.webp"
+        ],
+        "source": "U.S. Court of Appeals \u00b7 24-961",
+        "lines": [
+          "In June two thousand twenty-six, the federal appeals court affirmed the judgment.",
+          "A criminal conviction is separate from bankruptcy distributions to customers."
+        ]
+      },
+      {
+        "date": "What it teaches",
+        "headline": "Do not outsource trust",
+        "detail": "Verify custody and segregation of assets",
+        "art": [
+          "prop:wallet.webp",
+          "prop:key.webp"
+        ],
+        "source": "U.S. DOJ \u00b7 2024 decision",
+        "lines": [
+          "A famous founder and a familiar logo are not a guarantee of safe custody.",
+          "Read the evidence for how assets are held. Protect your own risk before trusting a platform."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "saylor",
+    "number": 11,
+    "name": "Michael Saylor",
+    "slug": "Michael-Saylor-Strategy",
+    "tagline": "From software to a Bitcoin treasury",
+    "scenes": [
+      {
+        "date": "1989",
+        "headline": "Before Bitcoin",
+        "detail": "MicroStrategy began as a software company",
+        "art": [
+          "prop:computer.webp"
+        ],
+        "source": "Strategy board biography",
+        "lines": [
+          "Michael Saylor co-founded the company now called Strategy in nineteen eighty-nine.",
+          "For decades its focus was business software, long before Bitcoin."
+        ],
+        "photo": "saylor.jpg",
+        "credit": "MicroStrategy World Barcelona, 2013 \u00b7 CC BY 2.0 \u00b7 cropped"
+      },
+      {
+        "date": "11 August 2020",
+        "headline": "A $250 million decision",
+        "detail": "21,454 bitcoin purchased",
+        "art": [
+          "coin:btc.png",
+          "prop:document.webp"
+        ],
+        "source": "MicroStrategy SEC 8-K \u00b7 August 2020",
+        "lines": [
+          "In August two thousand twenty, MicroStrategy disclosed buying twenty-one thousand four hundred and fifty-four bitcoin for two hundred and fifty million dollars.",
+          "It was an extraordinary shift in corporate treasury policy."
+        ]
+      },
+      {
+        "date": "2022",
+        "headline": "The chairman role",
+        "detail": "Saylor steps down as chief executive",
+        "art": [
+          "prop:bank.webp",
+          "prop:chart.webp"
+        ],
+        "source": "Strategy board biography",
+        "lines": [
+          "In two thousand twenty-two Saylor stopped being chief executive.",
+          "He remained chairman and continued advocating the company\u2019s Bitcoin strategy."
+        ]
+      },
+      {
+        "date": "27 December 2026",
+        "headline": "855,000 BTC",
+        "detail": "Company-reported holdings, dated not guaranteed",
+        "art": [
+          "coin:btc.png",
+          "prop:ledger.webp"
+        ],
+        "source": "Strategy company disclosures \u00b7 27 December 2026",
+        "lines": [
+          "Strategy reported eight hundred and fifty-five thousand bitcoin as of December twenty-seventh, two thousand twenty-six.",
+          "Its financing and share structure are important to understanding the exposure."
+        ]
+      },
+      {
+        "date": "What it teaches",
+        "headline": "Big numbers, big risk",
+        "detail": "Treasury holdings are not a personal investment rule",
+        "art": [
+          "prop:chart.webp",
+          "prop:warning.webp"
+        ],
+        "source": "Strategy filings \u00b7 SEC treasury risk disclosures",
+        "lines": [
+          "An investment strategy that works for a large company is not necessarily suitable for a household.",
+          "Study its debts, share dilution and volatility before drawing conclusions."
+        ]
+      }
+    ]
+  }
 ]

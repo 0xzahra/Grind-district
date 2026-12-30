@@ -11,3 +11,9 @@ New documentary illustrations and historical photographs, 30 December 2026:
 - Ethereum color diamond: Ethereum Foundation, CC BY 4.0 https://commons.wikimedia.org/wiki/File:Eth-diamond-(color).svg.
 - No no-cost verified license was identified for portraits of Mark Karpelès, Martti Malmi, Jeff Yan or Ansem. Their episodes use authentic documents, verified marks and original symbolic educational images rather than invented likenesses. Satoshi's actual identity remains unconfirmed.
 The portraits identify historical subjects only. No permission to endorse Grind District is implied. No copyrighted music or archival audio is used. Narration is original synthetic speech from the public-domain LJ Speech training source; https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/en/en_US/ljspeech/medium/MODEL_CARD.
+
+Additional biography source images, verified 30 Dec 2026:
+- Brian Armstrong at Coinbase IPO event, photo by jurvetson, 2021, CC BY 2.0, cropped to identify Armstrong (left in original): https://commons.wikimedia.org/wiki/File:Congrats_Brian_Armstrong_on_the_Coinbase_IPO!_(51124145378).jpg
+- Sam Bankman-Fried video-call still, MIT Bitcoin Club, 2022, CC BY 3.0, cropped/resized, original https://www.youtube.com/watch?v=d-WSPR-SbXQ?t=125 ; file https://commons.wikimedia.org/wiki/File:MIT_Bitcoin_Expo_2022_-_Sam_Bankman.png
+- Michael Saylor keynote, MicroStrategy, 2013, CC BY 2.0, cropped/resized: https://commons.wikimedia.org/wiki/File:Michael_Saylor_Keynote_Address.jpg
+- Current official Base wordmark, resized without changing its proportions, using its brand-approved white wordmark on a dark background: https://www.base.org/base-logo.svg . See https://brand.base.org/core-identifiers . Used only to identify Base, not as endorsement. No verified portrait permission for Jesse Pollak, so no invented face.

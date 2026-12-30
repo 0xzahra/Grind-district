@@ -28,10 +28,10 @@ export function campusShot(lesson:string,beatIndex:number):CampusShot {
 
 export function campusLocation(lesson:string,beatIndex:number){
  const set=campusSet(lesson),i=Math.max(0,Math.floor(beatIndex)),shot=campusShot(lesson,i)
- const phase=lesson==='chainTypes'?0:Array.from(lesson).reduce((n,c)=>n+c.charCodeAt(0),0)%5
+ const phase=lesson==='chainTypes'?0:Array.from(lesson).reduce((n,c)=>n+c.charCodeAt(0),0)%6
  // Topic-specific opening; subsequent cuts vary systematically through real city scenes.
  if(i===0)return {set,shot,location:set}
- const outdoor=['park-seat','campus-plaza','park-walk','waterfront-walk',null][(i+phase)%5]
+ const outdoor=['park-seat','campus-plaza','park-walk','waterfront-walk',null,'carousel-walk'][(i+phase)%6]
  if(outdoor)return {set,shot:outdoor==='park-seat'?'seated' as const:'walking' as const,location:outdoor}
  return {set,shot,location:set}
 }

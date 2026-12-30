@@ -4,7 +4,7 @@ Status: test/review only. Original lessons, grading, recorded masterclasses, acc
 
 ## Films and learning
 
-Seven original English narration/caption biographies (1080×1920 source masters, 720×1280 in-game MP4s) now have native player controls in Campus → People & Stories. Viewing doesn't grant rewards or CV evidence. Read every story scene and pass both decisions to optionally save private practice evidence. Hausa reading/practice remains available separately. No real-wallet or native-token feature.
+Eleven original English narration/caption biographies (1080×1920 source masters, 720×1280 in-game MP4s) now have native player controls in Campus → People & Stories. Viewing doesn't grant rewards or CV evidence. Read every story scene and pass both decisions to optionally save private practice evidence. Hausa reading/practice remains available separately. No real-wallet or native-token feature.
 
 | Film | Runtime | Source check |
 |---|---:|---|
@@ -15,21 +15,25 @@ Seven original English narration/caption biographies (1080×1920 source masters,
 | Changpeng Zhao | 77.8 s | DOJ sentencing and Binance leadership |
 | Jeff Yan / Hyperliquid | 87.8 s | Project documentation, launch and distribution |
 | Ansem / Bullpen | 86.1 s | Bullpen's November 2026 postmortem; allegations distinguished from established facts |
+| Brian Armstrong / Coinbase | 61.6 s | Coinbase governance; 2021 listing and 2026 SEC disclosures |
+| Jesse Pollak / Base | 56.3 s | Coinbase management, Base mainnet and current 2026 security roadmap |
+| Sam Bankman-Fried / FTX | 68.8 s | DOJ sentence and Second Circuit June 2026 judgment |
+| Michael Saylor / Strategy | 62.5 s | 2020 SEC acquisition filing and 27 December 2026 reported treasury balance |
 
 Source-by-beat URLs and complete English/Hausa reading are in src/cryptoStoriesData.ts. Original scene script is in tools/campus-film/crypto-episodes.json. Visual attribution and limits are in public/campus/stories/ATTRIBUTION.md. No invented identity or private residence. New documentary source scripts require Pillow, NumPy, FFmpeg and Piper's LJ Speech medium English voice (no copyrighted music). Supply the licensed source images and synthesized audio in DOC_OUT/asset layout described by renderer, not a protected third-party soundtrack. Credits direct to X @zulabs26, Instagram @zulabs2026, Facebook / LinkedIn Grind District and grinddistrict.app.
 
 ## Campus presentation
 
-All 70 Watch lesson manifests (862 beats) retain their complete teaching and narration. New transparent 3D props plus identified real logo assets replace generic card overlays on dynamic presentations. Ten scenic sources including park bench, waterfront and actual campus. No permanent mentor name label. Separate original-video download ZIP remains intact; new cinematic export composites the full narration and captions over varied footage, then six-second credit. Existing recordings remain original rather than being silently rewritten.
+All 70 Watch lesson manifests (862 beats) retain their complete teaching and narration. New transparent 3D props plus identified real logo assets replace generic card overlays on dynamic presentations. Eleven scenic sources including park bench, Ferris wheel, carousel, waterfront and actual campus. No permanent mentor name label. Separate original-video download ZIP remains intact; new cinematic export composites the full narration and captions over varied footage, then six-second credit. Existing recordings remain original rather than being silently rewritten.
 
 ## Verification
 
 - 70 manifests and 862 narration/scene asset references; 1003 lesson-specific cutout matches and 61 name/logo matches.
 - 20 blockchain scene layout checks and 24 representative mentor presentation layouts on 360/390/412/1280 widths. Legacy recorded film playback retained.
-- All 7 documentaries load and play at 390 and 1280 viewport widths with no passive grant of CV credit.
+- All 11 documentaries load and play at 390 and 1280 viewport widths with no passive grant of CV credit.
 - Story practice correctly gated on completion, correct answers only, saved/reloaded, isolated from another local guest.
 - Actual end-to-end cinematic download of Types of blockchain: 720×1280, 54.97s, original complete narration and end credits, visual inspection.
-- Full preview build passes. Physical Tecno Pova 6 Neo verification and user acceptance remain separate.
+- Fresh adult guest demo, guide, discover and explicit Watch starter routes all open the interactive Restore the ordering page mission; completion files the CV and shows $40 in-game credit. Public Watch remains read-only. Full preview build passes. Physical Tecno Pova 6 Neo verification and user acceptance remain separate.
 
 ## Economy safety gate
 
