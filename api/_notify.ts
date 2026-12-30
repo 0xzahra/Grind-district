@@ -12,6 +12,8 @@ import { PrivyClient } from '@privy-io/server-auth'
 
 const BUCKET = 'notify'
 const ORIGIN = 'https://www.grinddistrict.app'
+// Explicit public PNG for clients using an older worker; the current worker resolves it on its own origin.
+const PUSH_ICON = ORIGIN + '/icons/notification-logo-v2.png'
 const secret = () => process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 const b64u = (b: Buffer) => b.toString('base64url')
 
@@ -122,7 +124,7 @@ export async function notifyMessage(db: SupabaseClient, from: string, to: string
     const webpush = (await import('web-push')).default
     const k = vapidKeys()
     webpush.setVapidDetails('mailto:noreply@grinddistrict.app', k.pub, k.priv)
-    const payload = JSON.stringify({ title, body, url, tag: `dm:${from}`, icon: `${ORIGIN}/icons/icon-192.png`, cta: 'Reply' })
+    const payload = JSON.stringify({ title, body, url, tag: `dm:${from}`, icon: PUSH_ICON, cta: 'Reply' })
     const dead: string[] = []
     jobs.push(Promise.all(subs.map((s) => webpush.sendNotification(s, payload, { TTL: 3600 }).catch((e: { statusCode?: number }) => { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.endpoint) })))
       .then(() => dead.length ? writeJson(db, `push/${to}.json`, subs.filter((s) => !dead.includes(s.endpoint))) : null))
@@ -155,7 +157,7 @@ export const gameActivityPayload = (kind:GameActivityAlert) => {
     title:party?'Grind District · Party invitation':'Grind District · Game balance',
     body:party?'Open Friends & party to view your invitation.':kind==='cash-request'?'You have a new in-game balance request.':'You have new in-game balance activity.',
     url:ORIGIN+'/?alert='+(party?'party':'balance'),tag:'game:'+kind,
-    icon:ORIGIN+'/icons/icon-192.png',cta:party?'View invitation':'Open balance',
+    icon:PUSH_ICON,cta:party?'View invitation':'Open balance',
   }
 }
 export type GameActivityTransport = { send:(sub:Sub,payload:string)=>Promise<unknown> }
@@ -219,7 +221,7 @@ export async function broadcastUpdate(db: SupabaseClient, id: string): Promise<{
   const webpush = (await import('web-push')).default
   const k = vapidKeys()
   webpush.setVapidDetails('mailto:noreply@grinddistrict.app', k.pub, k.priv)
-  const payload = JSON.stringify({ title: latest.title.slice(0, 80), body: String(latest.body ?? '').slice(0, 200), url: `${ORIGIN}/?src=push-update`, tag: `update:${id}`, icon: ORIGIN + '/notify/zahra-studio-icon.png', image: notePicture(latest.title, String(latest.body ?? ''), 'See what is new'), cta: 'See what is new' })
+  const payload = JSON.stringify({ title: latest.title.slice(0, 80), body: String(latest.body ?? '').slice(0, 200), url: `${ORIGIN}/?src=push-update`, tag: `update:${id}`, icon: PUSH_ICON, image: notePicture(latest.title, String(latest.body ?? ''), 'See what is new'), cta: 'See what is new' })
   let sent = 0, devices = 0, emailed = 0
   // A few players at a time, so the function stays well inside its time limit.
   for (let i = 0; i < files.length; i += 8) {
@@ -369,7 +371,7 @@ export async function nudgeLapsed(db: SupabaseClient, dry = false, slot: 'am' | 
       let reached = false
       const subs = (await readJson<Sub[]>(db, `push/${p.username}.json`)) ?? []
       if (subs.length) {
-        const payload = JSON.stringify({ title: msg.title, body: msg.body, url, tag: 'reminder', image, icon: ORIGIN + '/notify/zahra-studio-icon.png', cta: msg.cta })
+        const payload = JSON.stringify({ title: msg.title, body: msg.body, url, tag: 'reminder', image, icon: PUSH_ICON, cta: msg.cta })
         const dead: string[] = []
         await Promise.all(subs.map((s) => webpush.sendNotification(s, payload, { TTL: 12 * 3600 }).then(() => { pushed++; reached = true }, (e: { statusCode?: number }) => { if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(s.endpoint) })))
         if (dead.length) await writeJson(db, `push/${p.username}.json`, subs.filter((s) => !dead.includes(s.endpoint)))
