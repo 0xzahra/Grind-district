@@ -18,6 +18,13 @@ const sourceLabel=()=>tr('Read original source','Karanta asalin hujja')
 const pictureFor=(id:StoryId,beat:StoryBeat,index:number):string|null=>{
  if(id==='vitalik'&&index===0)return '/campus/stories/vitalik.webp'
  if(id==='cz'&&index===0)return '/campus/stories/cz.webp'
+ if(id==='durov'&&index===0)return '/campus/stories/durov.webp'
+ if(id==='durov'&&beat.asset==='exchange')return '/campus/stories/telegram.webp'
+ if(id==='durov'&&beat.asset==='btc')return '/coins/ton.png'
+ if(id==='hal'&&beat.asset==='btc')return '/campus/stories/hal-tweet.webp'
+ if(id==='adam'&&index===0)return '/campus/stories/adam.webp'
+ if(id==='altman'&&index===0)return '/campus/stories/altman.webp'
+ if(id==='altman'&&beat.asset==='network')return '/campus/stories/world-logo.webp'
  if(id==='brian'&&index===0)return '/campus/stories/brian.webp'
  if(id==='sbf'&&index===0)return '/campus/stories/sbf.webp'
  if(id==='saylor'&&index===0)return '/campus/stories/saylor.webp'
@@ -30,7 +37,7 @@ const pictureFor=(id:StoryId,beat:StoryBeat,index:number):string|null=>{
  if(beat.asset==='btc'&&(id==='satoshi'||id==='malmi'))return '/campus/stories/bitcoin-2010.webp'
  return null
 }
-const pictureCredit=(id:StoryId,index:number)=>id==='brian'&&index===0?'Photo: jurvetson, 2021, CC BY 2.0 (cropped).':id==='sbf'&&index===0?'Image: MIT Bitcoin Club, 2022, CC BY 3.0 (resized).':id==='saylor'&&index===0?'Photo: MicroStrategy, 2013, CC BY 2.0 (resized).':id==='vitalik'&&index===0?'Photo: John Phillips / TechCrunch, 2015, CC BY 2.0 (cropped).':id==='cz'&&index===0?'Photo: Piaras Ó Mídheach / Web Summit / Sportsfile, 2022, CC BY 2.0 (resized).':''
+const pictureCredit=(id:StoryId,index:number)=>id==='durov'&&index===0?'Photo: Steve Jennings/Getty Images for TechCrunch, 2015, CC BY 2.0 (resized).':id==='adam'&&index===0?'Photo: Joi Ito, 2014, CC BY 2.0 (resized).':id==='altman'&&index===0?'Photo: Village Global, 2022, CC BY 2.0 (cropped).':id==='brian'&&index===0?'Photo: jurvetson, 2021, CC BY 2.0 (cropped).':id==='sbf'&&index===0?'Image: MIT Bitcoin Club, 2022, CC BY 3.0 (resized).':id==='saylor'&&index===0?'Photo: MicroStrategy, 2013, CC BY 2.0 (resized).':id==='vitalik'&&index===0?'Photo: John Phillips / TechCrunch, 2015, CC BY 2.0 (cropped).':id==='cz'&&index===0?'Photo: Piaras Ó Mídheach / Web Summit / Sportsfile, 2022, CC BY 2.0 (resized).':''
 function graphic(id:StoryId,beat:StoryBeat,canvas:HTMLCanvasElement,index:number){
  const g=canvas.getContext('2d',{alpha:true})!,data:Beat={text:beat.text,heading:beat.title,scene:'network',labels:'',level:'HISTORY'}
  const file=pictureFor(id,beat,index)
@@ -40,7 +47,7 @@ function graphic(id:StoryId,beat:StoryBeat,canvas:HTMLCanvasElement,index:number
 }
 // Documentary files are a separate viewing option. A playback event never
 // grants completion, practice credit, a certificate or a reward.
-const filmIds=new Set<StoryId>(['mtgox','satoshi','malmi','vitalik','cz','hyperliquid','ansem','brian','jesse','sbf','saylor'])
+const filmIds=new Set<StoryId>(['mtgox','satoshi','malmi','vitalik','cz','hyperliquid','ansem','brian','jesse','sbf','saylor','hal','adam','altman','durov'])
 function documentary(id:StoryId){
  if(!filmIds.has(id))return null
  const wrap=el('div','','gd-story-documentary'),play=btn(tr('Watch documentary · English','Kalli fim ɗin labari · Turanci'),()=>{

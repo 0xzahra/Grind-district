@@ -4,7 +4,7 @@ Status: test/review only. Original lessons, grading, recorded masterclasses, acc
 
 ## Films and learning
 
-Eleven original English narration/caption biographies (1080×1920 source masters, 720×1280 in-game MP4s) now have native player controls in Campus → People & Stories. Viewing doesn't grant rewards or CV evidence. Read every story scene and pass both decisions to optionally save private practice evidence. Hausa reading/practice remains available separately. No real-wallet or native-token feature.
+Fifteen original English narration/caption biographies (1080×1920 source masters, 720×1280 in-game MP4s) now have native player controls in Campus → People & Stories. Viewing doesn't grant rewards or CV evidence. Read every story scene and pass both decisions to optionally save private practice evidence. Hausa reading/practice remains available separately. No real-wallet or native-token feature.
 
 | Film | Runtime | Source check |
 |---|---:|---|
@@ -19,6 +19,10 @@ Eleven original English narration/caption biographies (1080×1920 source masters
 | Jesse Pollak / Base | 56.3 s | Coinbase management, Base mainnet and current 2026 security roadmap |
 | Sam Bankman-Fried / FTX | 68.8 s | DOJ sentence and Second Circuit June 2026 judgment |
 | Michael Saylor / Strategy | 62.5 s | 2020 SEC acquisition filing and 27 December 2026 reported treasury balance |
+| Hal Finney | 62.7 s | Firsthand 2013 recollections and archival work |
+| Adam Back | 55.8 s | Hashcash paper, Bitcoin whitepaper and Blockstream biography |
+| Sam Altman / World | 80.1 s | World 2023 launch, regulator corrective measures, 2026 identity tools |
+| Pavel Durov / Telegram & Fragment | 94.2 s | Telegram FAQ, SEC Gram settlement, Fragment metrics dated 30 Dec 2026 |
 
 Source-by-beat URLs and complete English/Hausa reading are in src/cryptoStoriesData.ts. Original scene script is in tools/campus-film/crypto-episodes.json. Visual attribution and limits are in public/campus/stories/ATTRIBUTION.md. No invented identity or private residence. New documentary source scripts require Pillow, NumPy, FFmpeg and Piper's LJ Speech medium English voice (no copyrighted music). Supply the licensed source images and synthesized audio in DOC_OUT/asset layout described by renderer, not a protected third-party soundtrack. Credits direct to X @zulabs26, Instagram @zulabs2026, Facebook / LinkedIn Grind District and grinddistrict.app.
 
@@ -29,8 +33,8 @@ All 70 Watch lesson manifests (862 beats) retain their complete teaching and nar
 ## Verification
 
 - 70 manifests and 862 narration/scene asset references; 1003 lesson-specific cutout matches and 61 name/logo matches.
-- 20 blockchain scene layout checks and 24 representative mentor presentation layouts on 360/390/412/1280 widths. Legacy recorded film playback retained.
-- All 11 documentaries load and play at 390 and 1280 viewport widths with no passive grant of CV credit.
+- All 70 actual Watch routes opened successfully on both phone and PC widths (140 checks). 20 blockchain scene layout checks and 24 representative mentor presentation layouts on 360/390/412/1280 widths. Legacy recorded film playback retained.
+- All 15 documentaries load and play at 390 and 1280 viewport widths with no passive grant of CV credit.
 - Story practice correctly gated on completion, correct answers only, saved/reloaded, isolated from another local guest.
 - Actual end-to-end cinematic download of Types of blockchain: 720×1280, 54.97s, original complete narration and end credits, visual inspection.
 - Fresh adult guest demo, guide, discover and explicit Watch starter routes all open the interactive Restore the ordering page mission; completion files the CV and shows $40 in-game credit. Public Watch remains read-only. Full preview build passes. Physical Tecno Pova 6 Neo verification and user acceptance remain separate.

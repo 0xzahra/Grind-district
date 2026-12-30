@@ -17,3 +17,10 @@ Additional biography source images, verified 30 Dec 2026:
 - Sam Bankman-Fried video-call still, MIT Bitcoin Club, 2022, CC BY 3.0, cropped/resized, original https://www.youtube.com/watch?v=d-WSPR-SbXQ?t=125 ; file https://commons.wikimedia.org/wiki/File:MIT_Bitcoin_Expo_2022_-_Sam_Bankman.png
 - Michael Saylor keynote, MicroStrategy, 2013, CC BY 2.0, cropped/resized: https://commons.wikimedia.org/wiki/File:Michael_Saylor_Keynote_Address.jpg
 - Current official Base wordmark, resized without changing its proportions, using its brand-approved white wordmark on a dark background: https://www.base.org/base-logo.svg . See https://brand.base.org/core-identifiers . Used only to identify Base, not as endorsement. No verified portrait permission for Jesse Pollak, so no invented face.
+
+Additional founder history:
+- Adam Back portrait, Joi Ito, 2014, CC BY 2.0, cropped/resized: https://commons.wikimedia.org/wiki/File:Adam_Back_2014.jpg .
+- Sam Altman portrait, Village Global, 2022, CC BY 2.0, cropped: https://commons.wikimedia.org/wiki/File:Sam_Altman_November_2022_(cropped).jpg .
+- World logo from the official press/brand media pack, white RGB asset (resized, proportions/colors unchanged): https://world.org/press and https://world.org/brand . Used in editorial account only to identify the actual project; no endorsement or sponsorship claimed.
+- Hal Finney: use the already attributed actual historical post and original illustration; no globally verified portrait license located.
+- Pavel Durov at TechCrunch Disrupt 2015: Steve Jennings/Getty Images for TechCrunch, CC BY 2.0, cropped/resized, source https://commons.wikimedia.org/wiki/File:Pavel_Durov_2015.jpg . Telegram logo from its official public website, https://telegram.org/img/t_logo.svg (resized, only factual editorial identification).
