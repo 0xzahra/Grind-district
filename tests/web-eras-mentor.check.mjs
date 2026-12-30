@@ -32,7 +32,7 @@ try{
    HTMLMediaElement.prototype.play=function(){if(this.src.includes('/assets/voice/zahra/'))window.eraVoice.push(this);return play.call(this)}
    localStorage.setItem('gd.music','off')
   })
-  await p.goto(origin+'/watch.html?lesson=webEras')
+  await p.goto(origin+'/watch.html?lesson=webEras&lessonFormat=original')
   const video=p.locator('.st-mentor-video')
   const verify=async(key,index,start=0,playing=false)=>{
    await video.waitFor()
@@ -73,7 +73,7 @@ try{
   await next()
   await p.locator('.st-panel strong',{hasText:'3 / 3 decisions solved'}).waitFor()
   assert.deepEqual(seen,[1,0,2])
-  await p.goto(origin+'/watch.html?lesson=webEras&clip=5')
+  await p.goto(origin+'/watch.html?lesson=webEras&lessonFormat=original&clip=5')
   await verify('own',5,webErasPortabilityAt)
   await p.getByRole('button',{name:'Use original lesson'}).click()
   assert.match(await p.locator('.st-copy p').first().innerText(),/^Test portability/)

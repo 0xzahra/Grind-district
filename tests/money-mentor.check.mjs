@@ -33,7 +33,7 @@ try{
    HTMLMediaElement.prototype.play=function(){if(this.src.includes('/assets/voice/zahra/'))window.moneyVoice.push(this);return play.call(this)}
    localStorage.setItem('gd.music','off')
   })
-  await p.goto(origin+'/watch.html?lesson=money')
+  await p.goto(origin+'/watch.html?lesson=money&lessonFormat=original')
   const video=p.locator('.st-mentor-video')
   const verifyVideo=async(key,start=0,playing=false)=>{
    await video.waitFor()
@@ -73,7 +73,7 @@ try{
   await quiz(3)
   await p.getByText('4 / 4 decisions solved',{exact:true}).last().waitFor()
   assert.deepEqual(seen,[1,0,2,3])
-  await p.goto(origin+'/watch.html?lesson=money&clip=6')
+  await p.goto(origin+'/watch.html?lesson=money&lessonFormat=original&clip=6')
   await verifyVideo('budget',29.45)
   await p.getByRole('button',{name:'Use original lesson'}).click()
   assert.match(await p.locator('.st-copy p').first().innerText(),/^Wealth is assets less liabilities/)

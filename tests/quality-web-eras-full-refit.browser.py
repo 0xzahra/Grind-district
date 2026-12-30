@@ -19,7 +19,7 @@ with sync_playwright() as p:
    return r.continue_() if f'{u.scheme}://{u.netloc}'==base and r.request.method=='GET' and not u.path.startswith('/api/') else r.abort()
   ctx.route('**/*',route)
   pg=ctx.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));pg.set_default_timeout(30000)
-  assert pg.goto(base+'/watch.html?lesson=webEras',wait_until='domcontentloaded').status==200
+  assert pg.goto(base+'/watch.html?lesson=webEras&lessonFormat=original',wait_until='domcontentloaded').status==200
   pg.locator('.studio').wait_for()
   def play_chapter(slug,chapter,start,end,duration):
    expected=f'/demo/campus-studio-{edition}-{slug}.mp4'

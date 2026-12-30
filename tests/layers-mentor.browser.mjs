@@ -50,7 +50,7 @@ try{
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin&&!new URL(route.request().url()).pathname.startsWith('/api/')?route.continue():route.abort())
    const page=await context.newPage();page.setDefaultTimeout(24000)
    const errors=[];page.on('pageerror',e=>errors.push(e.message))
-   await page.goto(origin+'/watch.html?lesson=layers')
+   await page.goto(origin+'/watch.html?lesson=layers&lessonFormat=original')
    const video=page.locator('.st-mentor-video')
    const tap=l=>mobile?l.tap():l.click()
    await tap(page.getByRole('button',{name:'Play clip',exact:true}))

@@ -51,7 +51,7 @@ try{
   const videoTitle=page.locator('.st-panel h3')
   const button=(text)=>page.getByRole('button',{name:text,exact:true})
   const activate=locator=>mobile?locator.tap():locator.click()
-  const opened=(lesson,extra='')=>page.goto(origin+'/watch.html?lesson='+lesson+extra)
+  const opened=(lesson,extra='')=>page.goto(origin+'/watch.html?lesson='+lesson+'&lessonFormat=original'+extra)
   const playing=(name,start=0)=>page.waitForFunction(({name,start})=>{
    const v=document.querySelector('.st-mentor-video')
    return v?.readyState>=2&&!v.paused&&v.currentTime>=start+.10&&new URL(v.currentSrc).pathname===name
