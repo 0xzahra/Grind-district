@@ -7,6 +7,10 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## 30 December 2026 — Cinematic city, manager challenge and Campus cutouts (v5.7)
+
+Founder-approved Studio revisions `c4149e4` and `c9b5823`, selectively applied to the current production baseline. Civic edges, non-playable terrain relief, golden-hour light, High desktop haze and peripheral Raceway motion blur refine the city; mobile and reduced-motion paths stay lightweight. McGrind adds a replayable English/Hausa fictional business decision challenge, with no real-money mechanic. Campus dynamic illustrations use transparent narration-timed cutouts and accurate blockchain logos; recorded films and existing progress are retained. The newer mentor-free scene edition and People & Stories are preview-only, and certificate account recovery and resale remain separate.
+
 ## 30 December 2026 — Public interiors and Raceway (v5.6)
 
 Founder-approved Studio revision `0250f764fdb8`: residents follow clock-controlled venue visits, with animated, collidable walkers in 14 public rooms and nine upstairs floors. Each room uses bounded, validated paths and waits rather than pushing through furniture or players; only the active room updates. Trading workstations have accessories and a real doorway into the glass office. Circuit-only steering and throttle response are smoother, touch controls are centered in two compact rows with at least 44px height, with the exit action and joystick clear of the racing buttons, driver/chase camera switches with C on PC, and illuminated track edges remain legible at night. The local 390px and 1280px geometry and collision tests exercised 46 room/layout combinations and both actual 3D racing views, controls and practice-only recovery at 360, 390, 768 and 1280px. The two-lap circuit and five-lap time trial, race rules, ordinary city cars, bills, credentials, player data and learning remain unchanged. Physical Tecno and cross-device certificate QA are separate.

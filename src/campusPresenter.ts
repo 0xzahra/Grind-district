@@ -26,11 +26,11 @@ export function campusShot(lesson:string,beatIndex:number):CampusShot {
 
 /** Silent, shot-on-location game performance alongside the existing beat-specific art.
  * The lesson player is the only narrator and owns playback, captions and grading. */
-export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false, beatIndex=0) {
+export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false, beatIndex=0, cutout=true) {
  if (!__STUDIO_TITLE__ || junior || !isEnglish() || new URLSearchParams(location.search).get('mentorClipPilot')==='0') return
  const set=campusSet(lesson),shot=campusShot(lesson,beatIndex)
  const stage=document.createElement('div')
- stage.className='st-campus-presenter'
+ stage.className='st-campus-presenter'+(cutout?' st-campus-cutout-scene':'')
  stage.dataset.campusSet=set
  stage.dataset.campusShot=shot
  const source='/campus/presenter/'+(shot==='seated'?'mentor-seated':shot==='walking'?'mentor-walk':set)
@@ -81,7 +81,12 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   phrase.classList.add('st-caption-pop')
  }
  showPhrase(0)
- host.append(actor,name);stage.append(host,caption,illustration)
+ if(cutout){
+  host.style.backgroundImage=`url('${source}.webp')`
+  illustration.classList.add('st-cutout-art')
+  host.append(actor,illustration,name);stage.append(host,caption)
+
+ }else {host.append(actor,name);stage.append(host,caption,illustration)}
  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
  let enabled=false,failed=false

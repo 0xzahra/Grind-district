@@ -22,13 +22,13 @@ export function createAmbient(scene: THREE.Scene, obstacles: Obstacle[], lite: b
   }
   const wood = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0x875732 : 0x7a5236, roughness: __STUDIO_TITLE__ ? .57 : 0.75 })
   const iron = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0x254035 : 0x23262a, roughness: 0.5, metalness: 0.7 })
-  const bench = __STUDIO_TITLE__ ? studioBench(1.6, .42, .49) : undefined
+  const bench = __STUDIO_TITLE__ ? studioBench(1.6, .42, .49, !lite) : undefined
   const benchGeo = bench?.timber ?? mergeGeometries([
     new THREE.BoxGeometry(1.6, 0.06, 0.42).translate(0, 0.46, 0),
     new THREE.BoxGeometry(1.6, 0.36, 0.05).translate(0, 0.72, -0.2),
   ])!
   const benchLegs = bench?.frame ?? mergeGeometries([-0.7, 0.7].map((x) => new THREE.BoxGeometry(0.06, 0.46, 0.4).translate(x, 0.23, 0)))!
-  const planterGeo = __STUDIO_TITLE__ ? studioPlanter() : new THREE.BoxGeometry(0.9, 0.55, 0.9).translate(0, 0.275, 0)
+  const planterGeo = __STUDIO_TITLE__ ? studioPlanter(!lite) : new THREE.BoxGeometry(0.9, 0.55, 0.9).translate(0, 0.275, 0)
   const bushGeo = shrubGeometry(9).scale(0.56, 0.5, 0.56).translate(0, 0.88, 0)
   const binGeo = new THREE.CylinderGeometry(0.22, 0.2, 0.8, 12).translate(0, 0.4, 0)
   const stoneMat = new THREE.MeshStandardMaterial({ color: __STUDIO_TITLE__ ? 0xd3ba91 : 0xbdb3a2, roughness: 0.95 })
@@ -124,7 +124,7 @@ export function createAmbient(scene: THREE.Scene, obstacles: Obstacle[], lite: b
   return {
     /** Street bench seats (seat-top height, facing away from the backrest) for the sitting system. */
     benchSeats: spots.map((s) => ({ x: s.x, z: s.z, yaw: s.rot, y: 0.49 })),
-    tick(time: number, focus: THREE.Vector3, night: number) {
+    tick(time: number, focus: THREE.Vector3, night: number, quiet=false, graphics:'low'|'medium'|'high'='medium') {
       for (let i = 0; i < birdCount; i++) {
         // Two loose groups wheel in opposite directions at different heights.
         const dir = i % 2 ? 1 : -1
@@ -150,14 +150,18 @@ export function createAmbient(scene: THREE.Scene, obstacles: Obstacle[], lite: b
       }
       birds.instanceMatrix.needsUpdate = wingsL.instanceMatrix.needsUpdate = wingsR.instanceMatrix.needsUpdate = true
       birds.visible = wingsL.visible = wingsR.visible = night < 0.6
-      for (let i = 0; i < steamN; i++) {
+      steam.visible = !quiet && graphics !== 'low'
+      dust.visible = !quiet && graphics === 'high' && !lite && night < .65
+      steam.material.opacity = .23 + night * .07
+      dust.material.opacity = .34 * (1 - night)
+      if (steam.visible) for (let i = 0; i < steamN; i++) {
         const v = vents[i % vents.length]!
         const t = (time * 0.35 + i * 0.137) % 1
-        steamPos[i * 3] = v.x + Math.sin(i * 7.1 + time) * 0.25 * t
+        steamPos[i * 3] = v.x + Math.sin(i * 7.1 + time) * 0.22 * t + t*t*.34
         steamPos[i * 3 + 1] = 2.6 + t * 2.6
         steamPos[i * 3 + 2] = v.z + Math.cos(i * 3.3 + time) * 0.25 * t
       }
-      steamGeo.attributes.position!.needsUpdate = true
+      steamGeo.attributes.position!.needsUpdate = steam.visible
       dust.position.set(focus.x, 0, focus.z)
       dust.rotation.y = time * 0.02
     },

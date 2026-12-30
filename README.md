@@ -19,6 +19,14 @@ A free browser-based 3D learning game where you explore a city, develop real-wor
 
 </div>
 
+## Current city and Campus polish (30 December 2026)
+
+The founder-approved graphics and lesson cutout update improves hard-surface edges, terrain relief, golden-hour lighting and desktop High atmospheric polish with protected low/mobile and reduced-motion modes. McGrind's order counter offers a fictional three-shift manager challenge in English and Hausa. The Campus Watch edition adds narration-matched transparent illustrations, including real Bitcoin, Ethereum, Litecoin and Monero marks. The original recorded lessons remain available.
+
+<img src="docs/readme/campus-chain-cutouts-phone.webp" width="390" alt="Actual phone-size blockchain lesson showing transparent blockchain logo illustrations" />
+
+The clean mentor-free edition and People & Stories track are separate Studio review candidates, not included in this release.
+
 ## Opening slideshow refresh
 
 The opening rotates through 12 actual-game captures: sunset first with the sun visible, daylight moon, Milky Way and aurora, followed by nine populated venues. The former Campus entrance close-up and wide terrain views remain historical assets, not part of the current rotation. It uses independent 1920 × 1080 landscape and 1080 × 1920 portrait WebP files, sequential lazy loading and the existing pause, Data Saver and reduced-motion behavior. The 3D engine does not start until the player enters the city.

@@ -1,5 +1,6 @@
 // One animation timeline for playback and export. Positions are in a 720 × 540 artboard.
 import type { Beat } from './studio.ts'
+import { drawChainTypesOverlay, drawNarratedCutout } from './lessonSceneCutouts.ts'
 import { drawWorkedCutaway } from './campusWorkedVisuals.ts'
 import { drawCampusCandleChart } from './campusCandleChart.ts'
 type G = CanvasRenderingContext2D
@@ -16,9 +17,11 @@ const palette = [
  ['#11241f','#226557','#9cf687','#ffda87'],
 ] as const
 const ease = (x:number)=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3)
-export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=false) {
- if (studio && beat.cutaway) {drawWorkedCutaway(g,beat.cutaway,seconds,beat.cutawayStage);return}
- if (beat.campusChart) {drawCampusCandleChart(g,seconds,beat.campusChart==='replay');return}
+export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=false,overlay=false,lessonId='') {
+ if(overlay&&lessonId==='chainTypes'){drawChainTypesOverlay(g,beat,seconds);return}
+ if (studio && beat.cutaway) {drawWorkedCutaway(g,beat.cutaway,seconds,beat.cutawayStage,overlay);return}
+ if (beat.campusChart) {drawCampusCandleChart(g,seconds,beat.campusChart==='replay',false,overlay);return}
+ if(overlay){drawNarratedCutout(g,beat,seconds);return}
  const {scene,labels}=beat
  const [a,b,c]=labels.split('|') as [string,string,string]
  const seed=Array.from(beat.text.slice(0,40)).reduce((v,x)=>v+x.charCodeAt(0),index)
@@ -28,7 +31,7 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
  const box=(x:number,y:number,w:number,h:number,r:number,col:string)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
  const dot=(x:number,y:number,r:number,col:string)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()}
  const line=(x:number,y:number,u:number,v:number,col:string,w=5)=>{g.beginPath();g.lineCap='round';g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=w;g.strokeStyle=col;g.stroke()}
- const txt=(s:string,x:number,y:number,size=26,color=white,max=200)=>{g.textAlign='center';g.textBaseline='middle';g.font='bold '+size+'px "Inter Variable",Arial,sans-serif';g.fillStyle=color;g.fillText(s,x,y,max)}
+ const txt=(s:string,x:number,y:number,size=26,color=white,max=200)=>{g.textAlign='center';g.textBaseline='middle';g.font='bold '+size+'px "Inter Variable",Arial,sans-serif';if(overlay&&color===white){g.strokeStyle='#123629';g.lineWidth=4;g.strokeText(s,x,y,max)}g.fillStyle=color;g.fillText(s,x,y,max)}
  const coin=(x:number,y:number)=>{dot(x,y+5,25,'#b97041');dot(x,y,25,gold);dot(x,y,18,'#f7a84b');txt('₦',x,y,23,dark)}
  const person=(x:number,y:number,facing:number,scale:number,accent:string)=>{
   // Only the instructor changes identity, not their classroom partner or pupil.
@@ -58,6 +61,8 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
   g.restore()
  }
  g.save()
+ if(overlay)g.clearRect(0,0,720,540)
+ if(!overlay){
  const grad=g.createRadialGradient(365+wave*38,202,6,360,255,430);grad.addColorStop(0,sky);grad.addColorStop(1,ink)
  g.fillStyle=grad;g.fillRect(0,0,720,540)
  if(studio){
@@ -87,6 +92,7 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
  }
  for(let i=0;i<20;i++)dot((i*119+seed)%720,30+(i*97)%235+wave*6,1+i%2,'#ffffff66')
  box(0,392,720,148,0,'#04152366')
+ }
  g.save();g.translate(360,224);g.scale(.95+.05*ease(seconds*2),.95+.05*ease(seconds*2));g.translate(-360,-224)
  const stage=(x:number,i:number)=> {
   const y=205-12*Math.sin(6.28*p+i)
@@ -278,6 +284,6 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
  }
  g.restore()
  // Venn labels already appear inside the diagram; avoid a redundant second row.
- if(!studio||!['venn','network'].includes(scene)) [a,b,c].forEach((s,i)=>{const x=23+i*227;box(x,440,218,65,23,turn===i?mint:'#06121fb0');txt(s,x+109,473,25,turn===i?dark:white,191)})
+ if(!overlay&&(!studio||!['venn','network'].includes(scene))) [a,b,c].forEach((s,i)=>{const x=23+i*227;box(x,440,218,65,23,turn===i?mint:'#06121fb0');txt(s,x+109,473,25,turn===i?dark:white,191)})
  g.restore()
 }

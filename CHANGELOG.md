@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — Cinematic city, McGrind manager and transparent Campus illustrations
+
+- Founder-approved graphics and scene polish; compact nearby interactions stay available.
+- Replayable McGrind manager challenge, English and Hausa; fictional practice only.
+- Narration-matched transparent illustrations, official blockchain logos where available, and the original recordings retained.
+
 ## Public city interiors and Raceway — 2026-12-30
 
 - Clock-paced residents visit real civic venues; animated indoor walkers yield to players and furniture throughout 14 public ground-floor rooms and nine upper floors.

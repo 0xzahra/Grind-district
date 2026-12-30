@@ -13,6 +13,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import type { Graphics } from './logic.ts'
 import { setSurfaceTier } from './surfaces.ts'
+import { CinematicAtmosphere } from './cinematicAtmosphere.ts'
 
 /** One-time PMREM env map so metal, glass and cars have something to reflect. */
 export function applyEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, keepIntensity = false): void {
@@ -162,6 +163,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   let composer: EffectComposer | null = null
   let bloom: UnrealBloomPass | null = null
   let depth: DepthBlurPass | null = null
+  let cinema: CinematicAtmosphere | null = null
   let builtFor: Graphics | null = null
   let level: Graphics = 'low'
   let nightBloom=0, bloomEnclosed=false
@@ -206,12 +208,16 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     // Phones: plain 8-bit target with no MSAA (HalfFloat+MSAA renders black on some Android GPUs).
     const coarse = window.matchMedia('(pointer: coarse)').matches
     const gl2 = renderer.capabilities.isWebGL2
+    const cinematic = level === 'high' && !coarse && gl2 && camera instanceof THREE.PerspectiveCamera
     const target = new THREE.WebGLRenderTarget(1, 1, {
       type: coarse || !gl2 ? THREE.UnsignedByteType : THREE.HalfFloatType,
-      samples: coarse || !gl2 ? 0 : 2, // SMAA also resolves edges; avoid 4× HDR target allocation on Full mode.
+      samples: coarse || !gl2 || cinematic ? 0 : 2, // depth sampling on High avoids an extra MSAA depth resolve.
     })
+    if (cinematic) target.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType)
     composer = new EffectComposer(renderer, target)
     composer.addPass(new RenderPass(scene, camera))
+    cinema = cinematic ? new CinematicAtmosphere(camera as THREE.PerspectiveCamera) : null
+    if (cinema) composer.addPass(cinema)
     bloom = null
     depth = null
     // No depth blur: it softened everything behind the player into a haze. The city stays sharp to the horizon.
@@ -285,6 +291,11 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     setFocus(d: number) {
       if (depth && Number.isFinite(d)) depth.focus = d
     },
+    setCinema(phase: number, speed: number, enclosed: boolean, reduced: boolean) {
+      const elevation = Math.sin((phase - .25) * Math.PI * 2)
+      const strength = THREE.MathUtils.smoothstep(elevation, -.035, .08) * (1 - THREE.MathUtils.smoothstep(elevation, .17, .42))
+      if (scene.fog instanceof THREE.FogExp2) cinema?.setConditions(strength, speed, enclosed, reduced, scene.fog.color)
+    },
     /** Night lifts bloom so neon strips read; day keeps it subtle. */
     setNight(night: number, enclosed=false) {
       nightBloom=night; bloomEnclosed=enclosed
@@ -339,7 +350,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
      */
     recover() {
       if (composer) { try { for (const p of composer.passes) p.dispose?.(); composer.dispose() } catch { /* already gone */ } }
-      composer = null; builtFor = null; broken = false; checks = 0; blackRuns = 0; probe = null
+      composer = null; cinema = null; builtFor = null; broken = false; checks = 0; blackRuns = 0; probe = null
       want = scale = floor(); cap = scale; remember(level, scale)
     },
     /** Draw one frame at `ratio` pixels per CSS pixel (a 4K photo); call restore() once it is copied. */
