@@ -47,3 +47,13 @@ PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/
 ```
 
 Actual PGlite test: buy three copies of furniture, sell the middle one, preserve the first and third placements, then sell equipped drone, worn jewellery, and installed floor. Readback confirms source-bucket balance, correct ownership/visual reset, stale snapshot and account rejection, no refund for the preserved legacy baseline, and no other account receipts. This is a safe projection contract, not active city sync. All other in-game rewards, credit spends and top-up fulfillment still need to be server-authoritative before plugging in the real ledger; do not replace a player's existing balance with test credits or migrate guessed purchases. The furnished live account needs an independently validated baseline and existing-account-only opt-in preview verification.
+
+## Verified non-store settlement boundary (still isolated)
+
+`settlement.sql` adds immutable event proofs and one shared balance revision for verified grants, course passes, stipends, events, bounties, top-ups, services and tax. The event proof's owner/type/amount are stored by a trusted verifier, never the browser. The service-only RPC may read proofs but cannot create them, and an event can settle only once. Every debit spends earned credits before topped-up credits; top-ups enter only the topped-up bucket and earners only the earned bucket. It uses the same row lock and revision as paid asset buys/sales.
+
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/settlement.check.mts
+
+Actual isolated test interleaves a verified course reward, provider top-up, service debit, mixed-bucket purchase and 50% resale. Replayed proof and stale revision are safe, insufficient credits refuse without writing, browser roles cannot invoke or manufacture proofs, unrelated accounts are unaffected.
+
+Integration requires actual server verifiers for each of the existing earnCash/spendInGame call sites (82 matches at audit, including definitions), direct ledger assignments in state.ts, trading/staking, peer cash transfer and all Base/NEAR/Solana/Intent settlement rails. The real cash_sync currently accepts the client balance, and a client-local top-up replay list is not cross-device authority. Do not enable new resale while any of those paths can overwrite the authoritative ledger. This reference intentionally does not accept arbitrary activity log text or a client-supplied saved balance as proof; no live player payment or account changes.
