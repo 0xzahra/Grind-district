@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { dressDriverCar } from './driverCabin.ts'
 import { studioVehicleExit } from './studioVehicleExit.ts'
 import { manualBrake, manualSteer } from './manualCarMotion.ts'
-import { raceScale, raceLateralVelocity, raceHandbrake, raceGear } from './raceMotion.ts'
+import { raceScale, raceLateralVelocity, raceHandbrake, raceGear, raceThrottle } from './raceMotion.ts'
 import { fineCar } from './finecars.ts'
 import { resolveCollision, CITY_LIMIT, type Obstacle } from './physics.ts'
 import { buildTrack, TRACK_W, RUNOFF, type Track } from './circuit.ts'
@@ -356,7 +356,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
 
   const cabin = __STUDIO_TITLE__ && !isBoat ? dressDriverCar(model, opts.model === 'kart' ? 'saloon' : opts.model) : null
   let x = opts.at?.x ?? 0, z = opts.at?.z ?? 0, heading = opts.at?.heading ?? 0
-  let vx = 0, vz = 0, steer = 0, spin = 0, bob = 0, roll = 0, pitch = 0, reverseHeld = 0
+  let vx = 0, vz = 0, steer = 0, spin = 0, bob = 0, roll = 0, pitch = 0, reverseHeld = 0, circuitThrottle = 0
   let driving = true
   let elapsed = 0
   const snd = engine(opts.kind, !!opts.cab)
@@ -368,12 +368,20 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   const line = document.createElement('span'); line.className = 'rh-line'
   hud.append(spd, unit, line)
   const gear=document.createElement('b');gear.className='rh-gear';gear.textContent='N';gear.setAttribute('aria-label','Gear');if(opts.mode==='race'){hud.classList.add('race-hud');hud.append(gear)}
+  const cameraKeys=new AbortController()
   if (cabin) {
     const view = document.createElement('button'); view.type='button'; view.className='rh-view'
     // The speed chip is deliberately click-through; only the camera switch accepts taps.
     view.style.pointerEvents='auto'; view.style.minHeight='44px'; line.style.flexShrink='1'; hud.style.alignItems='center'
     const paint=()=>{ view.textContent=cabin.inside?'Chase view':'Driver seat'; view.setAttribute('aria-pressed',String(cabin.inside)) }
     view.onclick=()=>{cabin.toggle(!cabin.inside);paint()}; paint(); hud.append(view)
+    if(opts.mode==='race'){
+      view.title='C · switch driver/chase camera'
+      window.addEventListener('keydown',e=>{
+        if(e.code!=='KeyC'||e.repeat||hud.hidden||e.ctrlKey||e.metaKey||e.altKey||(e.target as HTMLElement|null)?.closest?.('input,textarea,select,[contenteditable="true"]')||document.body.classList.contains('sheet-open'))return
+        e.preventDefault();view.click()
+      },{signal:cameraKeys.signal})
+    }
   }
   const count = document.createElement('div'); count.id = 'ride-count'; count.hidden = true
   document.body.append(hud, count)
@@ -666,7 +674,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       // Recover in-place to the nearest centreline, not a later gate. A recovered run cannot earn a record.
       if(race&&driving&&input?.reset&&phase==='go'){
         const L=race.t.locate(x,z,hint),p=race.pts[L.i]!,t=race.t.tan[L.i]!
-        x=p.x;z=p.z;heading=Math.atan2(t.x,t.z);vx=vz=steer=0;hint=L.i;watched=true;recovered=true;auto=false
+        x=p.x;z=p.z;heading=Math.atan2(t.x,t.z);vx=vz=steer=circuitThrottle=0;hint=L.i;watched=true;recovered=true;auto=false
         spd.textContent='0';gear.textContent='N';deps.toast('Recovered to the circuit. This run is practice only.');place3d();return
       }
       // Countdown before a race: everyone waits on the grid.
@@ -687,6 +695,10 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       const top = onGrass ? spec.top * 0.55 : spec.top
       let load = 0
       const manual = !isBoat && !auto && !assisted && !opts.cab && driving
+      if (race && manual && phase==='go') {
+        circuitThrottle=raceThrottle(circuitThrottle,iy,dt)
+        if(iy>.05)iy=circuitThrottle
+      } else circuitThrottle=0
       if (!manual || iy >= -0.05) reverseHeld = 0
       if (iy > 0.05) {
         const want = top * Math.min(1, iy * 1.1)
@@ -869,7 +881,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       if (resultUntil && elapsed > resultUntil) { resultUntil = 0; line.textContent = '' }
     },
     dispose() {
-      snd.stop(); cabin?.dispose()
+      cameraKeys.abort(); snd.stop(); cabin?.dispose()
       hud.remove(); count.remove()
       document.body.classList.remove('riding')
       scene.remove(root); scene.remove(extras)

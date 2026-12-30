@@ -3,9 +3,13 @@
 
 <h1 align="center">Grind District: Game Design Document</h1>
 
-<p align="center"><b>Current release revision, 29 December 2026; earlier notes retained as history</b><br>
+<p align="center"><b>Current release revision, 30 December 2026; earlier notes retained as history</b><br>
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
+
+## 30 December 2026 — Public interiors and Raceway (v5.6)
+
+Founder-approved Studio revision `e79caf10e816`: residents follow clock-controlled venue visits, with animated, collidable walkers in 14 public rooms and nine upstairs floors. Each room uses bounded, validated paths and waits rather than pushing through furniture or players; only the active room updates. Trading workstations have accessories and a real doorway into the glass office. Circuit-only steering and throttle response are smoother, touch controls are centered in two compact rows with at least 44px height, driver/chase camera switches with C on PC, and illuminated track edges remain legible at night. The local 390px and 1280px geometry and collision tests exercised 46 room/layout combinations and both actual 3D racing views, controls and practice-only recovery at 360, 390, 768 and 1280px. The two-lap circuit and five-lap time trial, race rules, ordinary city cars, bills, credentials, player data and learning remain unchanged. Physical Tecno and cross-device certificate QA are separate.
 
 ## 29 December 2026 — Campus narration and presentation (v5.5)
 

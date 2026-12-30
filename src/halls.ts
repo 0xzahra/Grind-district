@@ -10,6 +10,7 @@ import type { Obstacle } from './physics.ts'
 import type { Seat } from './seating.ts'
 import { ATTENDEES, hallCrowd, standing, STUDENTS, type Cast, type CrowdSpot } from './hallCrowd.ts'
 import { talkGestures } from './gestures.ts'
+import { mountRoomWalkers } from './roomWalkerView.ts'
 import { fitCampusHall } from './studioCampusHall.ts'
 import { deckBoard, DECK_START } from './campusDeck.ts'
 
@@ -35,6 +36,7 @@ export type HallCtx = {
   cap: number
   /** Run every frame while the player is in this room (lectures, gestures). */
   onTick: (fn: (dt: number) => void) => void
+  player?: () => {x:number;z:number}
 }
 /** Floor height at a room-local point (0 on the plain floor). */
 export type Floor = (x: number, z: number) => number
@@ -298,6 +300,8 @@ export function buildCampus(c: HallCtx): Floor {
   const seatsA = A.rows.flatMap((r) => r.seats), seatsB = B.rows.flatMap((r) => r.seats)
   const { people, taken } = fill([{ spots: seatsA, share: 0.36 }, { spots: seatsB, share: 0.26 }, { spots: c1, share: 0.12 }, { spots: c2, share: 0.12 }, { spots: readers, share: 0.08 }], c.cap)
   hallCrowd(c.group, people, STUDENTS, { cap: people.length, seatY: 0.45 })
+  // Classroom and library chairs occupied by students reserve the body space as well as the desk.
+  if(__STUDIO_TITLE__)for(const p of [...c1,...c2,...readers])if(taken.has(key(p)))c.obstacles.push({kind:'circle',x:c.ox+p.x,z:c.oz+p.z,r:.31})
   rowSeats(c, A.rows, aislesA, taken, 'Theatre A')
   rowSeats(c, B.rows, aislesB, taken, 'Theatre B')
   ;[...c1, ...c2].forEach((p, i) => { if (!taken.has(key(p))) c.seat(`class${i}`, 'Classroom chair', p.x, p.z, p.yaw, 0.45) })
@@ -317,6 +321,12 @@ export function buildCampus(c: HallCtx): Floor {
     c.obstacles.push({ kind: 'circle', x: c.ox + x, z: c.oz + z, r: 0.3 })
     lecture(c, who, `campus-teacher-${i}`, boardsFor[i]!, i < 2 ? 14 : 20)
   })
+  // Corridor activity: safe sampled routes between the classrooms and course desk.
+  if(__STUDIO_TITLE__)mountRoomWalkers(c,[
+    [{x:-11,z:-.95},{x:-2,z:-.95}],
+    [{x:4.4,z:.85},{x:14,z:.85},{x:14,z:1.4},{x:4.4,z:1.4}],
+    [{x:-8,z:.25},{x:5,z:.25}],
+  ])
   return (x, z) => A.floor(x, z) ?? B.floor(x, z) ?? 0
 }
 
@@ -430,10 +440,18 @@ export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext
   const seatsH = hall.rows.flatMap((r) => r.seats)
   const { people, taken } = fill([{ spots: seatsH, share: 0.6 }, { spots: pr, share: 0.16 }, { spots: ws, share: 0.12 }], c.cap)
   hallCrowd(c.group, [...panel, ...people], ATTENDEES, { cap: people.length + panel.length, seatY: 0.45 })
-  hallCrowd(c.group, talk.slice(0, Math.max(3, Math.round(c.cap * 0.08))), ATTENDEES.slice(0, 4), { cap: talk.length, pose: 'stand' })
+  const lobbyGuests=talk.slice(0, Math.max(3, Math.round(c.cap * 0.08)))
+  hallCrowd(c.group, lobbyGuests, ATTENDEES.slice(0, 4), { cap: lobbyGuests.length, pose: 'stand' })
+  if(__STUDIO_TITLE__)for(const p of lobbyGuests)c.obstacles.push({kind:'circle',x:c.ox+p.x,z:c.oz+p.z,r:.30})
   rowSeats(c, hall.rows, aisles, taken, 'Auditorium')
   pr.forEach((p, i) => { if (!taken.has(key(p))) c.seat(`panel${i}`, 'Panel room seat', p.x, p.z, p.yaw, 0.45) })
   ws.forEach((p, i) => { if (!taken.has(key(p))) c.seat(`work${i}`, 'Workshop seat', p.x, p.z, p.yaw, 0.45) })
+  // Guests walk the lobby, never across seats, registration counter or the stage.
+  if(__STUDIO_TITLE__)mountRoomWalkers(c,[
+    [{x:-18,z:11.65},{x:-9,z:11.65}],
+    [{x:9,z:17.25},{x:20,z:17.25}],
+    [{x:-11,z:23.4},{x:10,z:23.4}],
+  ])
   return (x, z) => {
     if (x >= stage.x0 && x <= stage.x1 && z >= stage.z0 && z <= stage.z1) return 0.6
     if (z >= stage.z0 && z <= stage.z1 && ((x >= stage.x0 - 1.2 && x < stage.x0) || (x > stage.x1 && x <= stage.x1 + 1.2))) return 0.3

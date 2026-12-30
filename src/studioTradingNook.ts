@@ -35,16 +35,17 @@ export function addStudioTradingNook(room: THREE.Group, w: number, d: number) {
   // Recessed glazing trim. Stop at the current pane edges; no rails across the open approach.
   for (const y of [.055, .78, 2.55]) {
     block(brass, west, y, south - 2, .075, .043, 4)
-    block(brass, east - 1.7, y, north, 3.4, .043, .075)
+    if(y>2.5) block(brass,east-1.7,y,north,3.4,.043,.075)
+    else for(const side of [-1,1])block(brass,east-1.7+side*1.2,y,north,1.0,.043,.075)
   }
   for (const z of [north + .014, south - 1.32, south - .026]) {
     block(brass, west, 1.3, z, .075, 2.6, .055)
   }
-  for (const x of [west + .06, east - .11]) {
+  for (const x of [west + .06, east - .11,east-2.4,east-1.0]) {
     block(brass, x, 1.3, north, .055, 2.6, .075)
   }
   block(emerald, west, .36, south - 2, .054, .61, 3.95)
-  block(emerald, east - 1.7, .36, north, 3.35, .61, .054)
+  for(const side of [-1,1])block(emerald,east-1.7+side*1.2,.36,north,1.0,.61,.054)
 
   // Tall back treatment belongs to the south wall, leaving the practice desk and chair in place.
   block(limestone, cabinet, 1.505, south - .025, 3.05, 2.71, .05)

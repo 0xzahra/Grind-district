@@ -1,5 +1,11 @@
 # Changelog
 
+## Public city interiors and Raceway — 2026-12-30
+
+- Clock-paced residents visit real civic venues; animated indoor walkers yield to players and furniture throughout 14 public ground-floor rooms and nine upper floors.
+- Trading desks gain small work accessories and the glass office has a real doorway with solid side panes.
+- Circuit-only steering and throttle response, compact centered touch controls, driver/chase camera keyboard toggle and more readable nighttime track edges. No change to normal city cars, race rewards, accounts, credentials or balances.
+
 ## Campus narration and mentor presentation — 2026-12-29
 
 - Complete English narration inventory for Watch teaching beats; add seated and walking mentor cutaways and timed keyword emphasis to illustrated lessons.
