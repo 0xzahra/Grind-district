@@ -28,3 +28,8 @@ html body:has(#drive-pedals.race-controls:not([hidden])) #stick{bottom:calc(max(
  #ride-hud.race-hud{max-width:calc(100vw - 32px);gap:4px;padding:5px 8px}
  #ride-hud.race-hud .rh-view{margin-left:2px;padding:0 8px;font-size:11px}
 }
+/* Studio's PC interaction card is mounted outside the classic #dock. Keep
+   the Get out action clear of the centered pedals; touch already uses a higher card. */
+html body.studio-hud-mounted:not(.flat):not(.touch):has(#drive-pedals.race-controls:not([hidden])) #studio-proximity{
+ --proximity-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px);
+}
