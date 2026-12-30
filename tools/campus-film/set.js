@@ -12,9 +12,10 @@ if(ZAHRA_CAST.m!=='zahra-mentor-official')throw Error('Render in studio-redesign
 const hd=new URLSearchParams(location.search).get('hd')==='1'
 const shot=new URLSearchParams(location.search).get('shot')??'host'
 const editorial=shot==='seated'||shot==='walking'
-const width=hd?1080:768,height=hd?1080:editorial?576:344
+const portrait=new URLSearchParams(location.search).get('portrait')==='1'
+const width=hd?1080:768,height=hd?(portrait?1920:1080):editorial?576:344
 // Native 1080 square plate; avoid costly 4x default-buffer sampling in software rendering.
-const r=new T.WebGLRenderer({antialias:!hd,preserveDrawingBuffer:true})
+const r=new T.WebGLRenderer({antialias:!hd || portrait,preserveDrawingBuffer:true})
 r.setSize(width,height);r.setPixelRatio(1);document.body.append(r.domElement)
 r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=hd?1.0:1.13
 const s=new T.Scene();if(hd){const pmrem=new T.PMREMGenerator(r),room=new RoomEnvironment();s.environment=pmrem.fromScene(room,.04,.1,30,{size:128}).texture;s.environmentIntensity=.45;room.dispose();pmrem.dispose()}s.background=new T.Color(0xecd9b9);s.fog=new T.Fog(0xe4d3af,4.6,17)

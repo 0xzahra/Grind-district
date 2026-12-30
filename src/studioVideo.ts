@@ -9,7 +9,7 @@ export const narration = (line:string) => {
  return ZAHRA_CLIPS.has(key)?'/assets/voice/zahra/'+key+'.mp3':''
 }
 export const readingTime = (s:string) => Math.max(4.5,s.split(/\s+/).length*.37+.9)
-const formats=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']
+const formats=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']
 function caption(g:CanvasRenderingContext2D,text:string,y:number,max:number,size:number,color:string) {
  for(;size>=18;size--){
   g.font='bold '+size+'px "Inter Variable",Arial,sans-serif'
@@ -55,7 +55,7 @@ export async function exportAccess(signal:AbortSignal):Promise<boolean>{
 
 // Use one mono track and the audio clock for the entire movie. A slow download
 // must never create a silent scene or leave the captions ahead of the speaker.
-async function soundtrack(film:ExportFilm,signal:AbortSignal,progress:(label:string)=>void){
+export async function soundtrack(film:ExportFilm,signal:AbortSignal,progress:(label:string)=>void){
  const rate=24000
  const decoder=new OfflineAudioContext(1,1,rate)
  const clips:AudioBuffer[]=[]
@@ -125,7 +125,7 @@ async function filmScene(source:string,signal:AbortSignal):Promise<FilmScene>{
  })
  return prepared
 }
-function spokenCaption(g:CanvasRenderingContext2D,text:string,elapsed:number,duration:number){
+export function spokenCaption(g:CanvasRenderingContext2D,text:string,elapsed:number,duration:number){
  const words=text.trim().split(/\s+/).filter(Boolean),parts:string[][]=[]
  for(let i=0;i<words.length;i+=7)parts.push(words.slice(i,i+7))
  const part=parts[Math.min(parts.length-1,Math.floor(Math.max(0,elapsed)/Math.max(.2,duration)*parts.length))]??words
@@ -139,10 +139,12 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('Video export needs a current version of Safari, Chrome or Firefox.')
  const type=formats.find(t=>MediaRecorder.isTypeSupported(t))
  if(!type)throw Error('This browser cannot record video. Try Safari or Chrome.')
- const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280
- const g=canvas.getContext('2d',{alpha:false})!
- const overlay=document.createElement('canvas');overlay.width=720;overlay.height=540
- const og=overlay.getContext('2d',{alpha:true})!
+ // Full-HD output with the existing 720-unit composition kept intact.
+ const scale=1.5
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920
+ const g=canvas.getContext('2d',{alpha:false})!;g.scale(scale,scale);g.imageSmoothingQuality='high'
+ const overlay=document.createElement('canvas');overlay.width=1080;overlay.height=810
+ const og=overlay.getContext('2d',{alpha:true})!;og.scale(scale,scale);og.imageSmoothingQuality='high'
  const logo=new Image();logo.src='/brand/logo-new.webp'
  const stream=canvas.captureStream(24)
  const audio=new AudioContext()
@@ -156,7 +158,7 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   if(!allowed)throw Error('Please sign in again before downloading.')
   const {track,starts}=await soundtrack(film,signal,progress)
   signal.throwIfAborted()
-  const credit=new Image();credit.src='/campus/video-credits.webp';await credit.decode()
+  const credit=new Image();credit.src='/campus/video-credits-clean.webp';await credit.decode()
   if(film.cinematicDraw){
    progress('Preparing the city performances and teaching cutouts')
    await film.warmVisuals?.()
@@ -168,7 +170,7 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   const voice=audio.createBufferSource()
   voice.buffer=track
   voice.connect(destination)
-  const rec=recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:1800000,audioBitsPerSecond:96000})
+  const rec=recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5_800_000,audioBitsPerSecond:128_000})
   const stopped=new Promise<void>(resolve=>{rec.onstop=()=>resolve()})
   rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
   rec.onerror=()=>{failed=true}
@@ -190,10 +192,10 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
      g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
      if(source.readyState>=2&&source.videoWidth&&activeScene.playing)drawCover(g,source,source.videoWidth,source.videoHeight,0,0,720,1280)
      else drawCover(g,poster,poster.naturalWidth,poster.naturalHeight,0,0,720,1280)
-     const shade=g.createLinearGradient(0,510,0,1180);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231ba8');shade.addColorStop(1,'#0a231bf2');g.fillStyle=shade;g.fillRect(0,510,720,770)
+     const shade=g.createLinearGradient(0,670,0,1280);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231b42');shade.addColorStop(1,'#0a231bd1');g.fillStyle=shade;g.fillRect(0,670,720,610)
      og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,594,720,448)
      // A modest topic label and standalone caption, rather than a panel.
-     g.textAlign='left';g.textBaseline='middle';g.fillStyle='#f7f2e4';g.font='750 22px Arial';g.shadowColor='#061310';g.shadowBlur=5;g.fillText(film.title,50,53,620);g.shadowBlur=0
+     g.textAlign='left';g.textBaseline='middle';g.fillStyle='#f7f2e4';g.font='750 22px Arial';g.shadowColor='#061310';g.shadowBlur=5;if(time<3)g.fillText(film.title,50,53,520);g.textAlign='right';g.font='700 23px Arial';g.fillText(String(Math.ceil(expected-time))+'s',670,53);g.shadowBlur=0
      const duration=i===last?expected-starts[i]!:starts[i+1]!-starts[i]!
      spokenCaption(g,beat.text,t,duration)
      return

@@ -20,7 +20,7 @@ export const mentorMediaEnv=():MediaEnv=>({origin:location.origin,fetcher:fetch.
 const request=(src:string,signal:AbortSignal,env:MediaEnv,range?:string)=>{
  signal.throwIfAborted()
  const url=new URL(src,env.origin)
- if(url.origin!==env.origin||(!url.pathname.startsWith('/demo/')&&url.pathname!=='/campus/video-credits.mp4'))throw Error('Invalid lesson file.')
+ if(url.origin!==env.origin||(!url.pathname.startsWith('/demo/')&&!['/campus/video-credits.mp4','/campus/video-credits-clean.mp4'].includes(url.pathname)))throw Error('Invalid lesson file.')
  return env.fetcher(url.href,{ mode:'same-origin',redirect:'error',cache:'no-cache',
   signal:AbortSignal.any([signal,AbortSignal.timeout(range?8000:25000)]),...(range?{headers:{Range:range}}:{}) })
 }
@@ -82,10 +82,10 @@ export async function fetchLessonMedia(src:string,kind:'mp4'|'vtt',signal:AbortS
  return data
 }
 export async function verifiedLessonCredit(signal:AbortSignal,env=mentorMediaEnv()){
- const data=await fetchLessonMedia('/campus/video-credits.mp4','mp4',signal,env)
- if(data.size!==255509)throw Error('The video credit slate is incomplete.')
+ const data=await fetchLessonMedia('/campus/video-credits-clean.mp4','mp4',signal,env)
+ if(data.size!==74083)throw Error('The video credit slate is incomplete.')
  const digest=await crypto.subtle.digest('SHA-256',await data.arrayBuffer())
- if([...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')!=='e3951d641686249e2ff59c18d3cfdc7b41cc24fd2d84079a7561ff07083c61a0')throw Error('The video credit slate does not match the approved file.')
+ if([...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')!=='5acea0f2ebc7a13095bc609139cb4fb51dc6c88c165c0c61583af5b733a1f222')throw Error('The video credit slate does not match the approved file.')
  return data
 }
 export async function approvedMentorFile(signal:AbortSignal,env=mentorMediaEnv()){

@@ -60,7 +60,7 @@
    The image and caption reserve separate visual-safe areas within the same frame. */
 .st-story .st-campus-cutout-scene {grid-template-rows:auto;background:transparent}
 .st-story .st-campus-cutout-scene .st-campus-host {isolation:isolate}
-.st-story .st-campus-cutout-scene .st-campus-host::before {inset:37% 0 0;background:linear-gradient(180deg,transparent 0%,#08271b44 33%,#09261fbb 84%,#051c16e8 100%)}
+.st-story .st-campus-cutout-scene .st-campus-host::before {inset:52% 0 0;background:linear-gradient(180deg,transparent 0%,#08271b24 38%,#09261f60 78%,#051c16c5 100%)}
 .st-story .st-campus-cutout-scene .st-campus-host .st-cutout-art {bottom:16%;height:44%!important;filter:drop-shadow(0 7px 9px #021d1880)}
 .st-story .st-campus-cutout-scene .st-campus-kinetic {
  position:absolute;inset:auto 4.5% 2.2%;z-index:4;margin:0!important;padding:0;min-height:12%;border:0;background:transparent;display:grid;align-items:center;justify-items:center;
@@ -68,3 +68,6 @@
 }
 .st-story .st-campus-cutout-scene .st-campus-kinetic span {max-width:100%;overflow-wrap:anywhere}
 .st-story .st-campus-cutout-scene[data-campus-location="park-seat"] .st-campus-host video {object-position:center center!important}
+/* Native 9:16 film plates must not be cropped back into the legacy 4:5 frame. */
+.st-story .st-campus-cutout-scene[data-native-portrait="true"] .st-campus-host{aspect-ratio:9/16!important;background-size:contain;background-repeat:no-repeat;background-position:center}
+.st-story .st-campus-cutout-scene[data-native-portrait="true"] .st-campus-host video{object-fit:contain!important;object-position:center!important}

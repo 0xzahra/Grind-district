@@ -25,6 +25,9 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  actor.playsInline=true;actor.muted=true;actor.defaultMuted=true;actor.loop=shot==='standing'
  actor.preload='none';actor.poster=source+'.webp'
  actor.setAttribute('aria-hidden','true')
+ // All eleven presenter plates and posters are native 1080 × 1920. Layout must
+ // be stable even for reduced-motion viewers who never fetch video metadata.
+ stage.dataset.nativePortrait='true'
  const voiced=!!narration(line)
  // Keep the words on their own dedicated strip, never on the mentor or the
  // instructional diagram. The full transcript remains below the stage.

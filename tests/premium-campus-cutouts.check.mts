@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync,statSync} from 'node:fs'
+import sharp from 'sharp'
 import {COURSES} from '../src/courses.ts'
 import {LIFE} from '../src/lifeLessons.ts'
 import {filmFor} from '../src/studio.ts'
@@ -16,5 +17,8 @@ for(const f of films)for(const [i,b] of f!.beats.entries()){
  for(const [, ,file] of spokenCoinMarks(b.text)){assert(existsSync('public/coins/'+file),file);logos++}
 }
 assert.equal(statSync('public/campus/video-credits.mp4').size,255509)
+for(const scene of sources){ const m=await sharp('public'+scene+'.webp').metadata(); assert.equal(m.width,1080,scene);assert.equal(m.height,1920,scene) }
+const credit=await sharp('public/campus/video-credits-clean.webp').metadata();assert.equal(credit.width,1080);assert.equal(credit.height,1920);assert(existsSync('public/campus/video-credits-clean.mp4'))
+for(const coin of ['btc','eth','ltc','xmr']){const m=await sharp('public/campus/brands/'+coin+'-hd.png').metadata();assert(m.width>=200&&m.height>=200,coin)}
 assert(films.length>=70&&beats===spoken)
 console.log('PASS',films.length,'films',beats,'narration and scene assets',props,'literal illustration matches',logos,'named coin/logo matches',sources.size,'scenic sources')

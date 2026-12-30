@@ -38,7 +38,8 @@ const coins = [
 ] as const
 export const spokenCoinMarks=(line:string)=>coins.filter(c=>c[3].test(line))
 const cache=new Map<string,HTMLImageElement>()
-function image(name:string){let im=cache.get(name);if(!im&&typeof Image!=='undefined'){im=new Image();im.decoding='async';im.src=(name.startsWith('brands/')||name.startsWith('cutouts/'))?'/campus/'+name:'/coins/'+name;cache.set(name,im)}return im}
+const hdMarks:Record<string,string>={'btc.png':'brands/btc-hd.png','eth.png':'brands/eth-hd.png','ltc.png':'brands/ltc-hd.png','xmr.png':'brands/xmr-hd.png'}
+function image(name:string){name=hdMarks[name]??name;let im=cache.get(name);if(!im&&typeof Image!=='undefined'){im=new Image();im.decoding='async';im.src=(name.startsWith('brands/')||name.startsWith('cutouts/'))?'/campus/'+name:'/coins/'+name;cache.set(name,im)}return im}
 const projectMarks=[['Hyperledger Fabric','fabric',/Hyperledger Fabric/i],['Energy Web','energyweb',/Energy Web/i],['Corda','corda',/Corda/i],['Dragonchain','dragonchain',/Dragonchain/i]] as const
 export async function warmLessonMarks(beat:Beat){const names=[...spokenCoinMarks(beat.text).map(c=>c[2]),...projectMarks.filter(([, ,pattern])=>pattern.test(beat.text)).map(([,file])=>'brands/'+file+'.png'),...narratedSubjects(beat.text).map(o=>'cutouts/'+o.kind+'.webp')];await Promise.all(names.map(name=>image(name)?.decode().catch(()=>undefined)))}
 // Open educational drawings. No data, generated network logos, or labels from a different beat.
