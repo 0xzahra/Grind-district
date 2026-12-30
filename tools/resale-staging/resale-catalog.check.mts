@@ -11,7 +11,7 @@ try{
  await db.exec('create role anon; create role authenticated; create role service_role bypassrls;')
  await db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
  for(const c of data) await q('insert into public.resale_stage_catalog(sku,category,price_cents,item_limit,attached) values($1,$2,$3,$4,$5)',[c.sku,c.category,c.price_cents,c.limit,c.attached])
- await q('insert into public.resale_stage_balance(player,credits_cents) values ($1,1000000000),($2,1000000000)',['a','b'])
+ await q('insert into public.resale_stage_balance(player,earned_cents) values ($1,1000000000),($2,1000000000)',['a','b'])
  for(const role of ['anon','authenticated']){
   await db.exec('set role '+role);await assert.rejects(()=>q('select public.resale_stage_sell($1,$2,$3)',['a',randomUUID(),0]),/permission denied/)
   await assert.rejects(()=>q('select public.resale_stage_buy($1,$2,$3,$4,$5)',['a','home:duplex',randomUUID(),null,0]),/permission denied/)
@@ -26,8 +26,7 @@ try{
  await assert.rejects(()=>sell(child,'b'),/no verified/)
  await assert.rejects(()=>buy('furn:f-beanbag',randomUUID(),parent,'b'),/own a home first/)
  await sell(child)
- const houseReceipt=data.find((c:any)=>c.sku==='home:duplex')
- let tested=0;const categories=new Set<string>()
+  let tested=0;const categories=new Set<string>()
  for(const item of data){
   const id=randomUUID(),initial=await bal()
   if(item.sku==='home:duplex'){const prior=await sell(parent);assert.equal(prior.returned,item.price_cents/2);await buy(item.sku,parent=randomUUID());continue}
@@ -50,5 +49,6 @@ try{
  await assert.rejects(()=>buy('free-shirt',randomUUID()),/eligible/)
  await assert.rejects(()=>sell(randomUUID()),/no verified/)
  assert.equal((await bal('b')).balance,1000000000)
- assert.equal(tested+1,data.length);await sell(parent);console.log('PASS',data.length,'actual positive-price catalog SKUs;',categories.size,'categories; original paid price, stale revision, double sale, repurchase, attached home, cross-player and free-item checks')
+ assert.equal(tested+1,data.length);await sell(parent);
+ await db.exec('reset role');await q('insert into public.resale_stage_balance(player,earned_cents,toppedup_cents) values($1,20000,50000)',['c']);await db.exec('set role service_role');const funded=randomUUID();const fundedPrice=data.find((x:any)=>x.sku==='boutique:watch-gold').price_cents+101;await buy('boutique:watch-gold',funded,null,'c');const snap=()=>q('select earned_cents,toppedup_cents from public.resale_stage_balance where player=$1',['c']);const d=(await snap()).rows[0];assert.equal(Number(d.earned_cents),0);assert.equal(Number(d.toppedup_cents),70000-fundedPrice);await sell(funded,'c');const e=(await snap()).rows[0];assert.equal(Number(e.earned_cents),10000);assert.equal(Number(e.toppedup_cents),70000-fundedPrice+Math.floor(fundedPrice/2)-10000);console.log('PASS',data.length,'actual positive-price catalog SKUs;',categories.size,'categories; original paid price, stale revision, double sale, repurchase, attached home, cross-player and free-item checks')
 }finally{await db.close()}
