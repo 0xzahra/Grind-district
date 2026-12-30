@@ -25,3 +25,7 @@ The actual ephemeral database regression passed all 170 catalog entries plus ori
 5. Use a dedicated preview backend, authenticated test account, no production keys, test UI and cross-device concurrency. Independent security review and scoped production approval before enabling real player balance changes.
 
 No production migration, no real wallet action, no existing player balance or ownership changes.
+
+## Funding provenance and discounts
+
+The separate receipt-allocation.ts reference (receipt-allocation.check.mts) verifies integer-cent earned-first funding, a 50% resale return that preserves the original earned/topped-up credit buckets without converting between them, and allocation of the actual discounted bundle price across purchased components using a deterministic largest-remainder calculation. 9,999 valid nonzero funding permutations and discounted bundle examples pass. This is not wired into the staging SQL balance or city runtime yet; the integration must enforce these source splits in the same authoritative DB transaction as ownership and receipt creation.
