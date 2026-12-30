@@ -1096,6 +1096,14 @@
     "source": "src/homesShop.ts#ROOFS"
   },
   {
+    "sku": "starter-chain:gold",
+    "category": "starter-chain",
+    "price_cents": 3000,
+    "limit": 1,
+    "attached": false,
+    "source": "src/logic.ts#CHAIN_USD"
+  },
+  {
     "sku": "style:cotswold",
     "category": "style",
     "price_cents": 120000,

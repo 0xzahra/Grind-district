@@ -22,7 +22,7 @@ for file,name,category,field,limit,attached in rules:
  for m in re.finditer(r"\{ id: '([^']+)'[^\n]*?\b"+field+r": (\d+(?:\.\d+)?)",block):
   id,price=m.groups();amount=int(Decimal(price)*100)
   if amount>0:items.append(dict(sku=category+':'+id,category=category,price_cents=amount,limit=limit,attached=attached,source=file+'#'+name))
-for file,const,sku,category,attached in [('src/homesShop.ts','GLASS_WALL_PRICE','glass:wall','glass',True),('src/makeup.ts','KIT_USD','makeup:kit','makeup',False),('src/cards.ts','PACK_USD','collectible:founders-pack','collectible',False)]:
+for file,const,sku,category,attached in [('src/homesShop.ts','GLASS_WALL_PRICE','glass:wall','glass',True),('src/makeup.ts','KIT_USD','makeup:kit','makeup',False),('src/cards.ts','PACK_USD','collectible:founders-pack','collectible',False),('src/logic.ts','CHAIN_USD','starter-chain:gold','starter-chain',False)]:
  text=(ROOT/file).read_text();price=re.search(r'export const '+const+r' = (\d+(?:\.\d+)?)',text).group(1)
  items.append(dict(sku=sku,category=category,price_cents=int(Decimal(price)*100),limit=1,attached=attached,source=file+'#'+const))
 items.sort(key=lambda i:i['sku'])
