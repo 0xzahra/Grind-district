@@ -141,7 +141,7 @@ export function openTokenResearchPractice(onClose?: () => void): void {
     const evm = fold('Using an EVM explorer instead?', 'ERC-20 defines an interface, not universal mint or freeze fields. Inspect the specific verified contract: mint roles, who can pause or restrict transfers, and whether an upgradeable proxy can replace the code. Read the current implementation, roles and admin controls. Missing or unverified evidence stays unknown.')
     const next = node('button', 'Write the evidence note', 'tr-primary')
     next.onclick = () => open('notebook')
-    main.append(switcher, record, note, limits, evm, next)
+    const investigate=node('button','Follow the Money · wallet investigation','tr-primary'); investigate.onclick=()=>void import('./followMoneyPractice.ts').then(m=>{if(dialog.open)m.openFollowMoneyPractice()}); main.append(switcher, record, note, limits, evm, next, investigate)
     return heading
   }
 

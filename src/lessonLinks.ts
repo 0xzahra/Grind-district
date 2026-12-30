@@ -65,7 +65,7 @@ export const practiceActionLabels: Readonly<Record<string,string>> = {
  internet:'Investigate a network failure', money:'Try a practice budget', webEras:'Compare digital ownership', solCheck:'Inspect token evidence', moneyPaths:'Test a risk decision', risk:'Test a risk decision',
  wallets:'Practise with a training wallet', custody:'Compare wallet custody',
  scams:'Investigate a scam message', w2Boss:'Open Scam Inbox', redFlags:'Investigate a scam message',
- airdrops:'Inspect a practice airdrop', marketing:'Practise marketing and selling',
+ airdrops:'Inspect a practice airdrop', memes:'Follow the Money · investigate wallets', marketing:'Practise marketing and selling',
  content:'Practise content creation', agents:'Try the AI agent lab',
 }
 export function playgroundPracticeButton(id:string, onOpen?:()=>void) {
@@ -77,6 +77,7 @@ export function playgroundPracticeButton(id:string, onOpen?:()=>void) {
  play.setAttribute('aria-haspopup','dialog')
  play.onclick=()=>{
   onOpen?.()
+  if(id==='memes'){void import('./followMoneyPractice.ts').then(m=>m.openFollowMoneyPractice());return}
   void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
    const target=home.spaceForCourse(id)
    void lab.runLab('risk',true,{space:target.space,tab:target.tab,chartMode:target.chartMode,drillPillar:target.drillPillar,aiMode:target.aiMode,lesson:id as import('./logic.ts').SkillId})

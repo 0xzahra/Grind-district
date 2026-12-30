@@ -4,7 +4,7 @@ export const standaloneLabs = {
   trading:'spot', spot:'spot', perps:'risk', defi:'defi', chart:'spot', chartDrills:'tradeCandles',
   wallets:'wallets', nft:'nfts', launchpad:'scams', agents:'agents', vibe:'building',
   dao:'daos', brand:'content', scamInbox:'w2Boss', bounty:'scams', airdrop:'airdrops', p2p:'p2pSharks',
-  arbitrage:'stables', contracts:'chainBlocks', tokenResearch:'solCheck', marketVenues:'spot',
+  arbitrage:'stables', contracts:'chainBlocks', tokenResearch:'solCheck', followMoney:'memes', marketVenues:'spot',
 } as const
 export type StandaloneLab = keyof typeof standaloneLabs
 export type StandalonePracticeEvent = 'practice_start' | 'practice_complete'

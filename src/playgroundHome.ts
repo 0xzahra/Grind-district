@@ -68,7 +68,7 @@ const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
   scamInbox: 'w2Boss', wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
-  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', corporateRecords: 'corporateRecords', careerReality: 'corporateRecords', webBasics: 'webEras', tokenEvidence: 'solCheck',
+  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', corporateRecords: 'corporateRecords', careerReality: 'corporateRecords', webBasics: 'webEras', tokenEvidence: 'solCheck', followMoney: 'memes',
 }
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
@@ -128,7 +128,7 @@ const courseSpaces: Record<string, PlaygroundTarget> = {
   internet: { space: 'networkBasics' }, money: { space: 'budgetBasics' }, webEras: { space: 'webBasics' },
   wallets: { space: 'wallets' }, custody: { space: 'wallets' }, quantumKeys: { space: 'wallets' }, records: { space: 'wallets' }, explorer: { space: 'wallets' },
   scams: { space: 'scamInbox' }, w2Boss: { space: 'scamInbox' }, redFlags: { space: 'scamInbox' }, solCheck: { space: 'tokenEvidence' },
-  airdrops: { space: 'airdrop' }, memes: { space: 'airdrop' },
+  airdrops: { space: 'airdrop' }, memes: { space: 'followMoney' },
   p2pSharks: { space: 'p2p' }, stables: { space: 'arbitrage' },
   // Blockchain & Smart Contracts
   chainBlocks: { space: 'contracts' }, chainTraits: { space: 'contracts' }, chainTypes: { space: 'contracts' },
@@ -479,7 +479,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         if (id === 'tokenEvidence') {
           const research=button('Open token research notebook', 'gd-pg-action gd-pg-primary')
           research.onclick=()=>void import('./tokenResearchPractice.ts').then(m=>{if(dlg.open)m.openTokenResearchPractice()})
-          card.append(research)
+          const investigate=button('Follow the Money · wallet investigation','gd-pg-action'); investigate.onclick=()=>void import('./followMoneyPractice.ts').then(m=>{if(dlg.open)m.openFollowMoneyPractice()}); card.append(research,investigate)
         }
         return
       }
@@ -552,7 +552,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         open('builder'); open('code'); open('launch')
         const research = button('Token research exercise', 'gd-pg-action')
         research.onclick = () => void import('./tokenResearchPractice.ts').then(m=>{if(dlg.open)m.openTokenResearchPractice()})
-        row.append(research)
+        const investigate=button('Follow the Money · wallet investigation','gd-pg-action'); investigate.onclick=()=>void import('./followMoneyPractice.ts').then(m=>{if(dlg.open)m.openFollowMoneyPractice()}); row.append(research,investigate)
         card.append(row)
         return
       }
@@ -637,6 +637,10 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         card.append(brandRow)
         return
       }
+      case 'followMoney': {
+        lead('A fictional launch has linked wallets, rising volume and unlocked liquidity. Investigate the evidence before deciding.');
+        const investigate=button('Open Follow the Money','gd-pg-action gd-pg-primary'); investigate.onclick=()=>void import('./followMoneyPractice.ts').then(m=>{if(dlg.open)m.openFollowMoneyPractice()}); card.append(investigate); return
+      }
       case 'peopleStories': { mountCryptoStoryPractice(card,start.storyId); return }
       case 'careerReality': { mountCareerReality(card, () => finishStandalonePractice('careerReality'), message => { mentorSay(message); armIdle() }); return }
       case 'corporateRecords': { mountCorporateRecords(card); return }
@@ -660,6 +664,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
           { label: 'Page A', ok: false, reply: 'Page A is a scam. Never type your recovery phrase.' },
           { label: 'Page B', ok: true, reply: 'Yes. Page B matches the official link and asks for nothing secret.' },
         ], 'airdrop'), out)
+        const investigate=button('Follow the Money · wallet investigation','gd-pg-action'); investigate.onclick=()=>void import('./followMoneyPractice.ts').then(m=>{if(dlg.open)m.openFollowMoneyPractice()});card.append(investigate)
         return
       }
       case 'p2p': {
