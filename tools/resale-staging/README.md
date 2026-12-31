@@ -151,3 +151,35 @@ Legacy reward migration and versioning of course content remain required.
 The bank test checks every actual choice. The isolated database test covers
 first-miss tracking, rounding, account isolation, permissions and replay.
 No handler is exposed, and no live account or production database is touched.
+
+## Storefront integration boundary
+
+The staged dispatcher accepts only named operations and derives prices,
+correctness and ownership from server data. The unmounted HTTP boundary
+requires verified identity, a known player and an explicit eligibility check.
+The optional authentication helper uses the existing Privy and NEAR session
+verification. No HTTP route is registered by this work.
+
+The city Realty panel now has an optional Resale tab. It remains hidden unless
+the isolated storefront binding has received a valid authoritative snapshot
+and its required readiness check passes. It displays only verified purchase
+receipts, quotes half the original paid amount and requires confirmation.
+The client coordinator rejects stale or foreign snapshots, serializes local
+mutations and refreshes after a failed response without repeating a purchase
+or sale. The binding disables quotes after an uncertain sale until refreshed.
+
+The binding is not enabled. Before enabling it, implement the authenticated
+preview route, server eligibility rules, verified legacy baseline, every
+remaining credit and payment mutation, and replacement of the old full-save
+and ownership merge paths. The projection must be applied to the actual city
+without reintroducing local ownership. A dedicated isolated backend and
+account are required. Do not enable it against production.
+
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/dispatch.check.mts
+    node --experimental-strip-types tools/resale-staging/http-boundary.check.mts
+    node --experimental-strip-types tools/resale-staging/client-coordinator.check.mts
+    node --experimental-strip-types tools/resale-staging/storefront-binding.check.mts
+
+The DOM test uses LinkeDOM 0.18.12 in a temporary test directory:
+
+    LINKEDOM_MODULE=file:///tmp/gd-postgres-qa/node_modules/linkedom/esm/index.js node --experimental-strip-types tools/resale-staging/resale-shelf.check.mts

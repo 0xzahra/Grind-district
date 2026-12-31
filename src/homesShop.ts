@@ -3,6 +3,8 @@
 // Kept beside the save (per save slot), so the save format is unchanged.
 import { getSave, slotKey, spendInGame } from './state.ts'
 import './realtyPhotos.css'
+import './resaleShelf.css'
+import {hasResaleShelf,resaleShelfView} from './resaleShelf.ts'
 
 export type HomeId = 'duplex' | 'mansion' | 'penthouse' | 'skyhouse'
 type OutsideHome = 'duplex' | 'mansion'
@@ -335,7 +337,7 @@ export function cleanLook(raw: unknown): HomeLook | null {
 type H = { para: (text: string, c?: string) => HTMLElement; button: (text: string, c: string, f: () => void) => HTMLElement; finish: (m: string) => void; reopen: () => void; starter?: { label: string; claimed: boolean; open: () => void; goHome?: () => void } }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`
-let tab: 'homes' | 'styles' | 'floors' | 'furniture' | 'luxe' | 'outside' = 'homes'
+let tab: 'homes' | 'styles' | 'floors' | 'furniture' | 'luxe' | 'outside' | 'resale' = 'homes'
 let furnGroup: FurnGroup = 'Seating'
 /** Open the Homes panel on a given tab next time (the in-home Lights key opens Furniture). */
 export function homesTab(t: typeof tab): void { tab = t }
@@ -354,11 +356,13 @@ export function homesNodes(h: H): HTMLElement[] {
     ? supportsOutside(homeInView) && s.owned.includes(homeInView) ? homeInView : null
     : [...s.owned].reverse().find(supportsOutside) ?? null
   if (!outer && tab === 'outside') tab = 'homes'
+  if (!hasResaleShelf() && tab === 'resale') tab = 'homes'
   const tabs = el('div', `homes-tabs${outer ? ' has-outside' : ''}`)
   tabs.setAttribute('role', 'group')
   tabs.setAttribute('aria-label', 'Realty categories')
-  for (const [id, label] of [['homes', 'Homes'], ['styles', 'Styles'], ['floors', 'Floors'], ['furniture', 'Furniture'], ['luxe', 'Luxury'], ['outside', 'Outside']] as const) {
+  for (const [id, label] of [['homes', 'Homes'], ['styles', 'Styles'], ['floors', 'Floors'], ['furniture', 'Furniture'], ['luxe', 'Luxury'], ['outside', 'Outside'], ['resale', 'Resale']] as const) {
     if (id === 'outside' && !outer) continue
+    if (id === 'resale' && !hasResaleShelf()) continue
     const control = h.button(label, 'realty-tab', () => {
       const wasFocused = document.activeElement === control
       tab = id
@@ -410,6 +414,8 @@ export function homesNodes(h: H): HTMLElement[] {
       catalog.append(card)
     }
     out.push(catalog)
+  } else if (tab === 'resale') {
+    out.push(resaleShelfView(h.reopen,h.finish))
   } else if (tab === 'styles') {
     out.push(h.para(target ? `A whole look in one tap for your ${HOMES.find((x) => x.id === target)!.title.toLowerCase()}: walls, floors, sofas, rugs, lamps and art change together. Try any look first; buy it once and use it in every home you own.` : 'Buy a home first. You can still try looks on during a free viewing.', 'muted'))
     const cur = target ? styleOf(target).id : 'classic'

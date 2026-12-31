@@ -1,0 +1,6 @@
+.resale-shelf { display: grid; gap: .8rem; padding: .8rem 0; }
+.resale-shelf h3, .resale-shelf p { margin: 0; }
+.resale-item { display: grid; gap: .45rem; padding: .9rem; border: 1px solid var(--border, #82958b); border-radius: .7rem; }
+.resale-shelf button { font: inherit; cursor: pointer; padding: .45rem .8rem; margin: .2rem; border-radius: .45rem; }
+.resale-shelf button:disabled { cursor: wait; opacity: .65; }
+.resale-shelf [role="status"] { font-size: .9rem; }
