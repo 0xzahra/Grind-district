@@ -37,7 +37,7 @@ export async function bindResaleStorefront(o:Options){
  valid=true;installResaleShelf(view)
  return {
   coordinator,
-  refresh:()=>coordinator.refresh(o.cosmetic()),
-  dispose:()=>{active=false;quotes=[];coordinator.reset('',[]);installResaleShelf(null)}
+  refresh:()=>view.refresh(),
+  dispose:()=>{active=false;quotes=[];coordinator.reset('',[]);removeResaleShelf(view)}
  }
 }

@@ -183,3 +183,26 @@ account are required. Do not enable it against production.
 The DOM test uses LinkeDOM 0.18.12 in a temporary test directory:
 
     LINKEDOM_MODULE=file:///tmp/gd-postgres-qa/node_modules/linkedom/esm/index.js node --experimental-strip-types tools/resale-staging/resale-shelf.check.mts
+
+## Isolated preview route
+
+`api/resale-preview.ts` provides the actual HTTP boundary for the dedicated
+staging branch only. It returns 404 outside Vercel preview on
+`studio-resale-staging`, unless an isolated project and explicit test
+allowlists are configured. It never creates a database or migrates accounts.
+The stage project URL must match its separately configured project reference
+and differ from the production URL. The separate service key stays on the
+server. Test players must already exist in the isolated ledger. The route
+rejects unauthenticated requests, unlisted accounts and unlisted purchase or
+course resources. No live settings or credentials were changed.
+
+The route, configuration gates, existing signed NEAR session and rejection
+paths were tested locally. The targeted TypeScript check for the route and
+binding passed. A real isolated backend and an approved test account are
+still required for authenticated preview verification. The city does not
+install the binding automatically. Do not enable it until the other economy
+and profile paths are authoritative.
+
+    node --experimental-strip-types tools/resale-staging/preview-config.check.mts
+    node --experimental-strip-types tools/resale-staging/server-auth.check.mts
+    node --experimental-strip-types tools/resale-staging/preview-route.check.mts
