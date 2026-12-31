@@ -61,7 +61,23 @@ export function hallCrowd(group: THREE.Group, spots: CrowdSpot[], cast: Cast[], 
       onReady: () => {
         const mesh = root.getObjectByName('Person') as THREE.SkinnedMesh | undefined
         if (!mesh?.isSkinnedMesh) return
-        const im = new THREE.InstancedMesh(bake(root, mesh), mesh.material, mine.length)
+        // Detailed figures have separately textured skin, hair and clothes.
+        // Bake each part independently so the crowd never loses its face or outfit.
+        const parts:THREE.Mesh[]=[]
+        const rich=!!mesh.userData.studioPart
+        if(rich)root.traverse(n=>{
+          const part=n as THREE.Mesh
+          if(part.isMesh&&part.visible&&(part.userData.studioPart||part.userData.studioAccessory))parts.push(part)
+        })
+        if(!parts.length)parts.push(mesh)
+        for(const part of parts){
+        let geometry:THREE.BufferGeometry
+        if((part as THREE.SkinnedMesh).isSkinnedMesh)geometry=bake(root,part as THREE.SkinnedMesh)
+        else{
+          root.updateMatrixWorld(true)
+          geometry=part.geometry.clone().applyMatrix4(new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(part.matrixWorld))
+        }
+        const im = new THREE.InstancedMesh(geometry, part.material, mine.length)
         mine.forEach((s, i) => {
           const h = hash(k * 977 + i)
           // A little turn of the head-and-shoulders way and a little difference in build, so no two look cloned.
@@ -76,6 +92,7 @@ export function hallCrowd(group: THREE.Group, spots: CrowdSpot[], cast: Cast[], 
         im.raycast = () => undefined // taps and camera rays pass through the crowd (a hundred figures to test otherwise)
         im.name = 'hall-crowd'
         group.add(im)
+        }
       },
     })
   })

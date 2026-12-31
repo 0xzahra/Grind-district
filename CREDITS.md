@@ -80,3 +80,14 @@ the [Kokoro model and voices](https://github.com/thewh1teagle/kokoro-onnx/releas
 are identified by the upstream project as Apache-2.0. The synthesis runtime,
 model weights and voice embeddings are not bundled with the game; only the
 rendered narration clips are distributed. The original game licence is unchanged.
+
+
+## Detailed Studio cast
+
+The full skinned Studio figures in `public/models/figures/r4/` are adapted from
+[Avatar Studio](https://github.com/memoriesrohit/avatar-studio/tree/2fd9ec82fbe1613d40ae38aadcca3f410725f740)
+by Rohit Biradar and the Microsoft Rocketbox Avatar Library. Both are MIT licensed.
+The figures retain their original skin weights, normal and roughness maps and
+selected facial morph targets. The game supplies its existing motion clips.
+See the licence notices in the figure directories. No external model service is
+called at runtime.

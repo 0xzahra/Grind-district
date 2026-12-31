@@ -1,5 +1,5 @@
 import { isEnglish } from './i18n.ts'
-import { narration, readingTime } from './studioVideo.ts'
+import { narration } from './studioVideo.ts'
 import './campusPresenter.css'
 
 export type VisualClock = (time:number,running:boolean,rate:number,duration?:number)=>void
@@ -22,43 +22,6 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  host.className='st-campus-host'
  // Native portrait composition keeps the animated performer separate from teaching art.
  stage.dataset.nativePortrait='true'
- // Keep the words on their own dedicated strip, never on the mentor or the
- // instructional diagram. The full transcript remains below the stage.
- const caption=document.createElement('p')
- caption.className='st-campus-kinetic'
- caption.setAttribute('aria-hidden','true')
- const phrases:string[]=[]
- for(const sentence of line.split(/(?<=[.!?;]|[.!?;][”’"])\s+/u)){
-  const words=sentence.trim().split(/\s+/).filter(Boolean)
-  const chunkSize=Math.ceil(words.length/Math.max(1,Math.ceil(words.length/7)))
-  for(let i=0;i<words.length;i+=chunkSize)phrases.push(words.slice(i,i+chunkSize).join(' '))
- }
- const ends:number[]=[]
- let wordCount=0
- for(const chunk of phrases){wordCount+=chunk.split(/\s+/).length;ends.push(wordCount)}
- const phrase=document.createElement('span')
- caption.append(phrase)
- let lastPhrase=-1
- const showPhrase=(seconds:number,duration=readingTime(line))=>{
-  const readWords=Math.max(0,seconds)/Math.max(.1,duration)*wordCount
-  const found=ends.findIndex(end=>readWords<end)
-  const index=found<0?phrases.length-1:found
-  if(index===lastPhrase)return
-  lastPhrase=index
-  const words=phrases[index]??line
-  // Accent one meaningful word in the exact spoken phrase. No word is inserted,
-  // removed or retimed and normal text remains available in the transcript.
-  const matches=[...words.matchAll(/[\p{L}\p{N}][\p{L}\p{N}'’-]{5,}/gu)]
-  const emphasis=matches.sort((a,b)=>b[0].length-a[0].length)[0]
-  if(emphasis&&emphasis.index!==undefined){
-   const start=emphasis.index,mark=document.createElement('strong');mark.textContent=emphasis[0]
-   phrase.replaceChildren(words.slice(0,start),mark,words.slice(start+emphasis[0].length))
-  }else phrase.textContent=words
-  phrase.classList.remove('st-caption-pop')
-  void phrase.offsetWidth
-  phrase.classList.add('st-caption-pop')
- }
- showPhrase(0)
  host.style.backgroundImage=`url('${campusScenery(lesson,beatIndex)}')`
  if(cutout){
   illustration.classList.add('st-cutout-art')
@@ -67,14 +30,12 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   const visual=document.createElement('div')
   visual.className='st-campus-visual'
   visual.append(illustration)
-  stage.append(host,caption,visual)
- }else {stage.append(host,caption,illustration)}
+  stage.append(host,visual)
+ }else {stage.append(host,illustration)}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection
- const saveData=!!connection?.saveData
  const motionButton=document.createElement('button')
  motionButton.type='button';motionButton.className='st-campus-motion-button'
- motionButton.textContent='Show animated mentor'
+ motionButton.textContent='Enable character motion'
  const hideButton=()=>{motionButton.hidden=true;motionButton.style.setProperty('display','none','important')}
  const showButton=()=>{motionButton.hidden=false;motionButton.style.removeProperty('display')}
  hideButton();host.append(motionButton)
@@ -83,9 +44,9 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  status.style.setProperty('display','none','important')
  host.append(status)
  let consent=false,requested=false,disposed=false,clock=0,running=false
- let live:ReturnType<typeof import('./campusAnimatedPortrait.ts').campusAnimatedPortrait>|null=null
+ let live:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>|null=null
  let timeout=0
- const allowed=()=>consent||(!reduced&&!saveData)
+ const allowed=()=>true
  function unavailable(){
   host.classList.remove('st-campus-loading')
   status.textContent='Animated mentor unavailable on this device. The lesson and diagrams remain available.'
@@ -97,10 +58,10 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   if(!allowed()){showButton();return}
   requested=true
   host.classList.add('st-campus-loading')
-  void import('./campusAnimatedPortrait.ts').then(({campusAnimatedPortrait})=>{
+  void import('./campusLiveMentor.ts').then(({campusLiveMentor})=>{
    if(disposed||!stage.isConnected)return
    // The approved capless portrait is animated independently of the diagram.
-   const candidate=campusAnimatedPortrait(narration(line))
+   const candidate=campusLiveMentor(narration(line),shot==='seated'?'standing':shot)
    if(!candidate){unavailable();return}
    live=candidate;candidate.canvas.style.display='none';host.append(candidate.canvas)
    const show=()=>{
@@ -108,7 +69,8 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
     clearTimeout(timeout)
     stage.classList.add('st-campus-rigged');host.classList.remove('st-campus-loading')
     candidate.canvas.style.display='block';hideButton();status.hidden=true;status.style.setProperty('display','none','important')
-    candidate.sync(clock,running)
+    candidate.sync(clock,running&&(!reduced||consent))
+    if(reduced&&!consent)showButton()
    }
    timeout=window.setTimeout(()=>{
     if(!candidate.ready){candidate.dispose();live=null;unavailable()}
@@ -126,11 +88,11 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   }).catch(()=>{if(!disposed)unavailable()})
  }
  motionButton.onclick=()=>{consent=true;hideButton();requestLive()}
- function sync(time:number,on:boolean,_rate:number,duration?:number) {
-  showPhrase(time,duration)
+ function sync(time:number,on:boolean,_rate:number,_duration?:number) {
+  // The lesson copy already provides the transcript; do not duplicate it over the scene.
   clock=time;running=on
   if(on)requestLive()
-  if(live?.ready)live.sync(time,on)
+  if(live?.ready)live.sync(time,on&&(!reduced||consent))
  }
  return {stage,sync}
 }

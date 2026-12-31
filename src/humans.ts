@@ -1,3 +1,4 @@
+import { detailedCastFile, prepareDetailedCast, paintDetailedCast, detailedFaceAnimator, compactCastNormal } from './studioHumanRig.ts'
 import { gazeTarget, easeGaze } from './studioGaze.ts'
 // Real rigged, animated people: figures from the Microsoft Rocketbox Avatar Library (MIT; see CREDITS.md),
 // packed by tools/pack-rocketbox.mjs. Each person is ONE skinned mesh with ONE texture atlas (one draw call on
@@ -64,6 +65,7 @@ type Motion = { clips: THREE.AnimationClip[]; hip: number; speed: Record<string,
 type Template = {
   name: HumanModel; scene: THREE.Group; material: THREE.MeshStandardMaterial; clips: THREE.AnimationClip[]; speed: Record<string, number>
   motionSex: keyof typeof footLead; height: number; regions: Partial<Record<Region, [number, number, number]>>; eye: [number, number, number, number] | null; crown: number
+  rich?: boolean
   pixels?: Promise<{ base: ImageData; mask: ImageData } | null>
   fit?: Fit | null
 }
@@ -151,7 +153,7 @@ function motion(sex: string): Promise<Motion> {
   return p
 }
 
-function load(name: HumanModel): Promise<Template> {
+function loadLegacy(name: HumanModel): Promise<Template> {
   let p = cache.get(name)
   if (!p) {
     // Keep the original, cap-free, skinned figure. Its motion library is
@@ -173,6 +175,10 @@ function load(name: HumanModel): Promise<Template> {
       // layered outward, so nothing else needs its back drawn.
       const material = new THREE.MeshStandardMaterial({ map: src.map, roughness: __STUDIO_TITLE__ ? 0.74 : 0.82, metalness: 0, envMapIntensity: 0.5, alphaTest: src.alphaTest || 0, side: THREE.FrontSide })
       if (material.map) material.map.anisotropy = 4
+      if(__STUDIO_TITLE__&&material.map){
+        material.normalMap=compactCastNormal(material.map)??null
+        material.normalScale.set(.18,.18)
+      }
       body.material = material
       const m = await motion(info.sex === 'f' ? 'f' : 'm')
       // The clips carry the hips' height for the mocap actor: rescale it to this figure's own leg length.
@@ -187,6 +193,36 @@ function load(name: HumanModel): Promise<Template> {
     cache.set(name, p)
   }
   return p
+}
+
+// Rich Studio figures retain their full skinned meshes, PBR maps and facial
+// targets. Keep the compact original path for custom wardrobes and load failure.
+const detailedCache=new Map<HumanModel,Promise<Template>>()
+function load(name:HumanModel,detailed=true):Promise<Template> {
+ const file=__STUDIO_TITLE__&&detailed?detailedCastFile(name):undefined
+ if(!file)return loadLegacy(name)
+ let p=detailedCache.get(name)
+ if(!p){
+  p=(async()=>{
+   try{
+    const gltf=await loader.loadAsync('/models/figures/r4/'+file+'.glb')
+    const scene=gltf.scene as THREE.Group
+    const mesh=prepareDetailedCast(scene,name)
+    scene.updateMatrixWorld(true)
+    const box=new THREE.Box3().setFromObject(scene,true),height=box.max.y-box.min.y
+    if(!Number.isFinite(height)||height<1.2||height>2.2)throw Error('Invalid detailed figure scale')
+    const sex=(name.startsWith('woman')||name==='zahra-mentor-official')?'f':'m'
+    const m=await motion(sex)
+    return {name,scene,material:mesh.material as THREE.MeshStandardMaterial,clips:m.clips,
+     speed:m.speed,motionSex:sex,height,regions:{},eye:null,crown:.22,rich:true} as Template
+   }catch(error){
+    detailedCache.delete(name)
+    return loadLegacy(name)
+   }
+  })()
+  detailedCache.set(name,p)
+ }
+ return p
 }
 
 /** Warm the cache so the first city frame does not wait on people. */
@@ -393,6 +429,7 @@ function dressBeads(person: THREE.Object3D, t: Template, c: Couture | undefined)
 
 /** Wear a look: the person gets its own material with the recoloured texture (or goes back to the shared one). */
 function paint(mesh: THREE.SkinnedMesh, t: Template, look: Look | undefined, detail: number): Promise<void> {
+  if(t.rich){paintDetailedCast(mesh,look);return Promise.resolve()}
   const stamp = (mesh.userData.paint = ((mesh.userData.paint as number | undefined) ?? 0) + 1)
   // A texture nobody wears any more is freed once the wardrobe has grown past a handful.
   const release = () => { const s = mesh.userData.skin as Skin | undefined; if (!s) return; s.users -= 1; mesh.userData.skin = undefined; if (s.users <= 0 && skins.size > 14) { s.texture.dispose(); skins.delete(s.key) } }
@@ -431,22 +468,27 @@ function measure(t: Template): Fit | null {
   const mesh = t.scene.getObjectByName('Person') as THREE.SkinnedMesh | undefined
   if (!mesh) return null
   t.scene.updateMatrixWorld(true)
-  const pos = mesh.geometry.getAttribute('position'), si = mesh.geometry.getAttribute('skinIndex'), sw = mesh.geometry.getAttribute('skinWeight')
+  const parts:THREE.SkinnedMesh[]=[]
+  if(t.rich)t.scene.traverse(n=>{if((n as THREE.SkinnedMesh).isSkinnedMesh)parts.push(n as THREE.SkinnedMesh)})
+  if(!parts.length)parts.push(mesh)
   const names = mesh.skeleton.bones.map((b) => b.name)
   const bone = (n: string) => { const b = t.scene.getObjectByName(n); return b ? b.getWorldPosition(new THREE.Vector3()) : null }
   const head = bone(B.head), neck = bone(B.neck), hand = bone('Bip01_L_Hand')
   if (!head || !neck) return null
   const eyeY = head.y + (t.eye?.[1] ?? 0.095)
   const v = new THREE.Vector3()
-  const lead = (i: number) => { let best = 0; for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) > sw.getComponent(i, best)) best = k; return [names[si.getComponent(i, best)] ?? '', sw.getComponent(i, best)] as const }
   let earL: THREE.Vector3 | null = null, earR: THREE.Vector3 | null = null
   let chest: THREE.Vector3 | null = null, nape: THREE.Vector3 | null = null, scapula: THREE.Vector3 | null = null, neckHalf = 0.055
   const handVerts: THREE.Vector3[] = []
   const lipY = eyeY - 0.063
   let lipZ = -Infinity
-  for (let i = 0; i < pos.count; i++) {
-    mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld)
-    const [name, w] = lead(i)
+  for(const part of parts){
+   part.skeleton.update()
+   const pos=part.geometry.getAttribute('position'),si=part.geometry.getAttribute('skinIndex'),sw=part.geometry.getAttribute('skinWeight')
+   for (let i = 0; i < pos.count; i++) {
+    part.getVertexPosition(i, v).applyMatrix4(part.matrixWorld)
+    let best=0;for(let k=1;k<4;k++)if(sw.getComponent(i,k)>sw.getComponent(i,best))best=k
+    const name=names[si.getComponent(i,best)]??'',w=sw.getComponent(i,best)
     if (name === B.head && w > 0.85 && v.y > eyeY - 0.05 && v.y < eyeY - 0.012 && v.z < head.z + 0.05) {
       if (!earL || v.x > earL.x) earL = v.clone()
       if (!earR || v.x < earR.x) earR = v.clone()
@@ -460,6 +502,7 @@ function measure(t: Template): Fit | null {
     if (hand && name === 'Bip01_L_Hand' && w > 0.6) handVerts.push(v.clone())
     // The lips: the front-most point of the face on the centre line, a mouth's height below the eyes.
     if (Math.abs(v.x - head.x) < 0.011 && Math.abs(v.y - lipY) < 0.007 && v.z > head.z && v.z > lipZ && name === B.head) lipZ = v.z
+   }
   }
   let finger: Fit['finger'] = null
   if (hand && handVerts.length > 8) {
@@ -730,7 +773,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
 
   const mount = (name: HumanModel, first: Look | undefined) => {
     pending = name
-    void load(name).then((t) => {
+    void load(name,!first?.couture).then((t) => {
       if (pending === name) pending = null
       if (root.userData.masked) { bodyRef.visible = true; return }
       // The outfit may have changed while the figure loaded: wear the latest, or stand down for the right figure.
@@ -796,7 +839,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         person.userData.disposeBoutique = () => { shadeMaterial.dispose(); capMaterial.dispose() }
         root.userData.setExtras = setExtras
       }
-      const mouth = fitMouth(person, t)
+      const mouth = t.rich?null:fitMouth(person, t)
       root.userData.mouth = mouth
       const dropOld = () => { if (old && old.parent) { old.removeFromParent(); old.userData.disposeBoutique?.(); const om = old.getObjectByName('Person') as THREE.SkinnedMesh | undefined; if (om) paint(om, om.userData.template as Template, undefined, detail) } }
       mesh.userData.template = t
@@ -885,6 +928,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       const w = [1, 0, 0, 0, 0]
       let danceT = 0, rig: Limbs | null = null
       const speechShape = __STUDIO_TITLE__ ? studioSpeechMotion() : null
+      const faceAnimation=t.rich?detailedFaceAnimator(person):null
       const pace = { walk: t.speed.Walk || 1.1, jog: t.speed.Jog || 2.8, run: t.speed.Run || 5.6 }
       // Where each foot and toe sits in the figure's own standing (bind) pose, in the figure's units.
       const plant = (() => {
@@ -914,6 +958,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           ? (root.userData.speechActive?(root.userData.speechMouth?.()??mouthOpen(now/1000+(root.id%7))):0)
           : mouthOpen(now/1000+(root.id%7))
         const motionSpeaking=speaking&&(!root.userData.speechExpected||!!root.userData.speechActive)
+        faceAnimation?.(now/1000,motionSpeaking?open:0)
         const shape=speechShape?.update(dt,motionSpeaking,open)
         const chatWeight=chat?(shape?.phrase??1):0
         if (mouth) {
@@ -998,7 +1043,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
     const want = figure(model, next)
     const person = root.userData.person as THREE.Object3D | undefined
     if (pending === want) return // already on its way: it will wear root.userData.look, or this look
-    if (want !== mounted || !person) { mount(want, next); return }
+    if (want !== mounted || !person || (person.userData.studioDetailed && next.couture)) { mount(want, next); return }
     const mesh = person.getObjectByName('Person') as THREE.SkinnedMesh | undefined
     if (mesh) {
       const painted = paint(mesh, mesh.userData.template as Template, next, detail)

@@ -19,11 +19,11 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  const device=typeof navigator==='undefined'?null:navigator as Navigator & {deviceMemory?:number}
  const lowPower=!offline&&!!device&&((device.deviceMemory!==undefined&&device.deviceMemory<=4)||
   (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4))
- renderer.setSize(offline?720:lowPower?360:540,offline?1280:lowPower?640:960,false)
+ renderer.setSize(offline?720:lowPower?480:720,offline?1280:lowPower?360:540,false)
  renderer.setClearColor(0x000000,0)
  renderer.outputColorSpace=THREE.SRGBColorSpace
  const scene=new THREE.Scene()
- const camera=new THREE.PerspectiveCamera(36,9/16,.1,30)
+ const camera=new THREE.PerspectiveCamera(36,offline?9/16:4/3,.1,30)
  camera.position.set(0,1.22,3.65)
  camera.lookAt(0,1.13,0)
  scene.add(new THREE.HemisphereLight(0xfff5df,0x92b4a2,2.1))
@@ -34,7 +34,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  const avatar=createZuri(),root=avatar.object
  root.userData.cinematic=true
  root.userData.speechExpected=true
- root.position.x=-.25
+ root.position.x=offline?-.25:0
  scene.add(root)
  let ready=false,disposed=false,running=false,clock=0,frame=0,last=0,energy:Float32Array|undefined
  const abort=new AbortController()
@@ -100,9 +100,19 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   // camera moves from an establishing frame to a closer explanation.
   avatar.face(-root.position.x,Math.max(1,mentorCameraFrame(running?sceneTime:0,pose==='walking').distance-root.position.z),dt,true)
   const frame=mentorCameraFrame(running?sceneTime:0,pose==='walking')
-  camera.fov=frame.fov
-  camera.position.set(0,frame.cameraY,frame.distance)
-  camera.lookAt(frame.targetX,frame.targetY,0)
+  if(offline){
+   camera.fov=frame.fov
+   camera.position.set(0,frame.cameraY,frame.distance)
+   camera.lookAt(frame.targetX,frame.targetY,0)
+  }else{
+   // Establish the full figure, then move toward the face as the mentor speaks.
+   const t=running?sceneTime:0
+   const ease=(v:number)=>{const q=THREE.MathUtils.clamp(v,0,1);return q*q*(3-2*q)}
+   const close=ease((t-.55)/1.65)*(1-.40*ease((t-5)/2))
+   camera.fov=36-3*close
+   camera.position.set(0,1.08+.39*close,3.05-1.45*close)
+   camera.lookAt(0,.97+.50*close,0)
+  }
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
  }
