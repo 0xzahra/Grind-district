@@ -107,3 +107,25 @@ and economy records. Do not route the old full-save endpoint into this RPC.
 The isolated database test checks role restrictions, invalid fields and values,
 stale writes from another device, and reads after purchase and sale. No live
 accounts or wallets are accessed.
+
+## Course reward verification boundary (isolated)
+
+`course-rewards.sql` adds a separate trusted grader role and immutable
+per-player, per-course reward evidence. The claim RPC accepts only the player,
+course and ledger revision. It checks the stored pass and server-calculated
+bonus (up to the existing $15 cap), materializes the event proof and settles
+once on the shared ledger. A missing or failed grade cannot pay. A zero bonus
+does not move credits. Neither browser roles nor the service role can insert
+grades or directly create proof rows.
+
+The current quick-check runs on the client and is not yet a trusted grader.
+Do not connect this claim to client-reported scores. A future server grading
+handler must validate actual course questions and first-attempt reward logic,
+write the immutable grade under the separate grader authority, and derive the
+player from the authenticated session. The separate role must be provisioned
+only in the isolated test environment; the test does not deploy it anywhere.
+
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/course-rewards.check.mts
+
+The local database regression covers denied proof writes, failed grades,
+cross-account claims, stale revisions, zero rewards and replay protection.
