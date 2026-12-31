@@ -1,7 +1,7 @@
 // Studio's original, lightweight editorial portrait. This is a still cutout, not
 // a replacement for the speaking 3D rig. Only the camera framing moves.
-export const studioPortraitUrl = '/campus/mentor/studio-mentor-portrait-v1.webp'
-export const studioPortraitIcon = '/campus/mentor/studio-mentor-icon-v1.webp'
+export const studioPortraitUrl = '/campus/mentor/rocketbox-mentor-full.webp'
+export const studioPortraitIcon = '/campus/mentor/rocketbox-mentor-icon.webp'
 
 export function portraitFraming(time:number, reduced=false) {
  const t=Number.isFinite(time)?Math.max(0,time):0

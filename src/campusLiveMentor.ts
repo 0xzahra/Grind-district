@@ -34,7 +34,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  const avatar=createZuri(),root=avatar.object
  root.userData.cinematic=true
  root.userData.speechExpected=true
- root.position.x=offline?-.25:0
+ root.position.x=offline?-.25:-.55
  scene.add(root)
  let ready=false,disposed=false,running=false,clock=0,frame=0,last=0,energy:Float32Array|undefined
  const abort=new AbortController()
@@ -53,7 +53,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  })
  visibility?.observe(canvas)
  upgradeToHuman(avatar,'zahra-mentor-official',{
-  look:{figure:'zahra-mentor-official'},height:1.74,detail:.7,
+  look:{figure:'zahra-mentor-official'},height:1.74,detail:.7,legacyRig:true,
   appearanceReady:()=>{
    if(disposed||!root.userData.person)return
    avatar.face(0,1,1,true)
@@ -100,19 +100,9 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   // camera moves from an establishing frame to a closer explanation.
   avatar.face(-root.position.x,Math.max(1,mentorCameraFrame(running?sceneTime:0,pose==='walking').distance-root.position.z),dt,true)
   const frame=mentorCameraFrame(running?sceneTime:0,pose==='walking')
-  if(offline){
-   camera.fov=frame.fov
-   camera.position.set(0,frame.cameraY,frame.distance)
-   camera.lookAt(frame.targetX,frame.targetY,0)
-  }else{
-   // Establish the full figure, then move toward the face as the mentor speaks.
-   const t=running?sceneTime:0
-   const ease=(v:number)=>{const q=THREE.MathUtils.clamp(v,0,1);return q*q*(3-2*q)}
-   const close=ease((t-.55)/1.65)*(1-.40*ease((t-5)/2))
-   camera.fov=36-3*close
-   camera.position.set(0,1.08+.39*close,3.05-1.45*close)
-   camera.lookAt(0,.97+.50*close,0)
-  }
+  camera.fov=frame.fov
+  camera.position.set(offline?0:.18,frame.cameraY,frame.distance)
+  camera.lookAt(offline?frame.targetX:.18,frame.targetY,0)
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
  }

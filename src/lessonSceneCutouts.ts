@@ -115,7 +115,7 @@ export function narratedSubjects(line:string){
  const pick=found.sort((a,b)=>(a.rank<10?0:1)-(b.rank<10?0:1)||a.at-b.at).slice(0,3).sort((a,b)=>a.at-b.at)
  return pick.map(({kind,label})=>({kind,label}))
 }
-export function drawNarratedCutout(g:CanvasRenderingContext2D,beat:Beat,seconds:number){
+export function drawNarratedCutout(g:CanvasRenderingContext2D,beat:Beat,seconds:number,maxSubjects=3){
  g.clearRect(0,0,720,540);g.save();g.lineJoin='round';g.lineCap='round'
  const paper='#fff8dd',green='#b0f1c8',gold='#f5c773',ink='#153b2b'
  const txt=(v:string,x:number,y:number,size:number,max=690)=>{g.font=`800 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.strokeStyle=ink;g.lineWidth=5;g.strokeText(v,x,y,max);g.fillStyle=paper;g.fillText(v,x,y,max)}
@@ -123,7 +123,7 @@ export function drawNarratedCutout(g:CanvasRenderingContext2D,beat:Beat,seconds:
  const markLine=(pts:number[][],c=green,w=8)=>{g.beginPath();for(const [i,p] of pts.entries()){if(i)g.lineTo(p[0]!,p[1]!);else g.moveTo(p[0]!,p[1]!)}g.strokeStyle=c;g.lineWidth=w;g.stroke()}
  const rect=(x:number,y:number,w:number,h:number,r:number,c:string)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();g.strokeStyle=ink;g.lineWidth=3;g.stroke()}
  const circle=(x:number,y:number,r:number,c:string)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill();g.strokeStyle=ink;g.lineWidth=3;g.stroke()}
- const shown=narratedSubjects(beat.text),logos=[...spokenCoinMarks(beat.text),...projectMarks.filter(([, ,pattern])=>pattern.test(beat.text)).map(([name,file,pattern])=>[name,'',('brands/'+file+'.png'),pattern] as const)]
+ const shown=narratedSubjects(beat.text).slice(0,maxSubjects),logos=[...spokenCoinMarks(beat.text),...projectMarks.filter(([, ,pattern])=>pattern.test(beat.text)).map(([name,file,pattern])=>[name,'',('brands/'+file+'.png'),pattern] as const)]
  const count=shown.length
  function icon(k:string){switch(k){
  case 'bridge': {rect(-77,-30,45,65,6,green);rect(32,-30,45,65,6,green);markLine([[-52,-16],[-52,-54],[0,-19],[52,-54],[52,-16]],gold,6);rect(-55,-18,110,16,3,paper);break}

@@ -12,6 +12,7 @@ import { buildGalleryExhibit, registerCuratedGalleryArt } from './galleryExhibit
 import { galleryDirectory } from './galleryDirectory.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 import { addMuseumStudyWall } from './studioArtPavilion.ts'
+import { museumLantern, museumReception } from './studioMuseumSignature.ts'
 import type { Obstacle } from './physics.ts'
 
 export const GAL = { x: 120, z: 1400 }
@@ -212,6 +213,7 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
       }
       // Suspended original studies and a quiet lounge make each upper floor a gallery, not a directory wall.
       addMuseumStudyWall(levelGroup,C,y,l)
+      museumLantern(levelGroup,C.x,y+H-1.45,C.z-2.8,1.25)
       for(const dx of [-13,-9,-5,5,9,13]){
         A.block(l,{x0:C.x+dx-1.1,z0:C.z+15.32,x1:C.x+dx+1.1,z1:C.z+15.56})
       }
@@ -322,8 +324,7 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
   // Benches in the middle of the room, facing the Beeple wall.
   for (const z of [-3.2, 1.6]) { cube(g, 4.2, 0.08, 0.7, std(0x6b4a30, 0.5), C.x, 0.46, C.z + z); for (const sx of [-1.8, 1.8]) cube(g, 0.1, 0.42, 0.6, dark, C.x + sx, 0.21, C.z + z); A.block(0, { x0: C.x - 2.15, z0: C.z + z - 0.4, x1: C.x + 2.15, z1: C.z + z + 0.4 }) }
   // The front desk and the guide.
-  cube(g, 3.4, 1.05, 0.7, std(0xf7f6f2, 0.4), C.x - 5.2, 0.52, C.z + HZ - 3.2)
-  cube(g, 3.5, 0.05, 0.8, dark, C.x - 5.2, 1.07, C.z + HZ - 3.2)
+  museumReception(g,C.x-5.2,0,C.z+HZ-3.2,3.4)
   A.block(0, { x0: C.x - 7.0, z0: C.z + HZ - 3.6, x1: C.x - 3.4, z1: C.z + HZ - 2.8 })
   const guide = person('woman2', { pose: 'stand', height: 1.68, look: { top: 0x16181b, bottom: 0x16181b, shoes: 0x111111, skin: 0x6e4630, hair: 0x16110e } })
   guide.position.set(C.x - 5.2, 0, C.z + HZ - 4.15); guide.rotation.y = 0; g.add(guide)

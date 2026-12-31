@@ -7,7 +7,7 @@ type G = CanvasRenderingContext2D
 let lecturer:HTMLImageElement|undefined
 function studioLecturer(){
  if(!lecturer&&typeof Image!=='undefined'){
-  lecturer=new Image();lecturer.decoding='async';lecturer.src='/campus/mentor/zahra-full.webp'
+  lecturer=new Image();lecturer.decoding='async';lecturer.src='/campus/mentor/rocketbox-mentor-full.webp'
  }
  return lecturer?.complete&&lecturer.naturalWidth>0?lecturer:undefined
 }

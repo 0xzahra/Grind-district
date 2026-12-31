@@ -1,6 +1,7 @@
 // Furnished waterfront museum. This is a visual shell; the existing gallery
 // entrance opens the full playable museum. No accounts or wallets are touched.
 import * as THREE from 'three'
+import { museumLantern, museumReception } from './studioMuseumSignature.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 type Model = 'woman1'|'woman2'|'woman3'|'woman4'|'man1'|'man2'|'man3'|'man4'
@@ -142,6 +143,13 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
    box(mats.brass,3.3,.08,.4,x,y+4.48,.1)
    box(mats.light,3.0,.03,.28,x,y+4.43,.1)
   }
+  museumLantern(root,-3.8,y+3.92,2.2,.92)
+  // Flush brass inlays define the viewing bays without blocking circulation.
+  for(const z of [-5.45,4.75]){
+   box(mats.brass,23.5,.009,.028,0,y-.014,z)
+   for(const x of [-10.8,-5.4,0,5.4,10.8])
+    box(mats.stone,.18,.012,.18,x,y-.012,z)
+  }
   bench(8.6,y,3.35);chair(5.9,y,3.3)
   if(level>0){bench(-8.2,y,3.35);chair(-5.8,y,3.3)}
   for(const x of [-4.5,4.5]){
@@ -155,14 +163,8 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
    box(mats.light,2.85,.025,.38,x,y+4.39,3.3)
   }
   if(level===0){
-   // Welcome desk faces the revolving entrance, with a worktop and fluted front.
-   box(mats.green,3.25,1.00,.78,-8.3,y,3.45)
-   box(mats.stone,3.5,.13,.94,-8.3,y+1,3.45)
-   box(mats.brass,3.3,.055,.82,-8.3,y+.08,3.45)
-   for(let k=0;k<15;k++)box(mats.brass,.025,.72,.03,-9.8+k*.215,y+.19,3.855)
-   box(mats.ink,.52,.34,.045,-8.9,y+1.12,3.37)
-   box(mats.brass,.12,.12,.12,-8.9,y+1.1,3.38)
-   box(mats.stone,.48,.035,.34,-7.5,y+1.13,3.48)
+   // A curved, fluted welcome counter faces the revolving entrance.
+   museumReception(root,-8.3,y,3.45,3.25)
   }
  }
  for(const [m,geos] of bins){

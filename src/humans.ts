@@ -197,9 +197,11 @@ function loadLegacy(name: HumanModel): Promise<Template> {
 
 // Rich Studio figures retain their full skinned meshes, PBR maps and facial
 // targets. Keep the compact original path for custom wardrobes and load failure.
+const USE_DETAILED_STUDIO_CAST: boolean = false
 const detailedCache=new Map<HumanModel,Promise<Template>>()
 function load(name:HumanModel,detailed=true):Promise<Template> {
- const file=__STUDIO_TITLE__&&detailed?detailedCastFile(name):undefined
+ // Keep the original Rocketbox rig across the city until a full replacement is approved.
+ const file=USE_DETAILED_STUDIO_CAST&&__STUDIO_TITLE__&&detailed?detailedCastFile(name):undefined
  if(!file)return loadLegacy(name)
  let p=detailedCache.get(name)
  if(!p){
@@ -731,7 +733,7 @@ function wireGlasses(ipd: number): THREE.Group {
  * Swap a procedural avatar's body for a real animated person once the model loads.
  * The procedural body stays as the instant fallback (and if loading fails). Masks keep the procedural body.
  */
-export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { look?: Look; extras?: Extras; glasses?: boolean; height?: number; detail?: number; makeup?: unknown; appearanceReady?: () => void } = {}): void {
+export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { look?: Look; extras?: Extras; glasses?: boolean; height?: number; detail?: number; makeup?: unknown; legacyRig?: boolean; appearanceReady?: () => void } = {}): void {
   const root = avatar.object
   // The procedural body is the root child with the most descendants (it is the one face() rotates).
   let body: THREE.Object3D | null = null
@@ -773,7 +775,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
 
   const mount = (name: HumanModel, first: Look | undefined) => {
     pending = name
-    void load(name,!first?.couture).then((t) => {
+    void load(name,!first?.couture&&!opts.legacyRig).then((t) => {
       if (pending === name) pending = null
       if (root.userData.masked) { bodyRef.visible = true; return }
       // The outfit may have changed while the figure loaded: wear the latest, or stand down for the right figure.

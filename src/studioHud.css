@@ -670,7 +670,7 @@ html[data-ui='light'] body.studio-hud-mounted :is(#city-quick-dock,#cam-dock,#as
 
 @layer cityMentor{
  html.studio-mentor-art body.studio-hud-mounted #ask-zahra.gd-city-face .azh-face{
-  background:#f5f1e6 url(/campus/mentor/studio-mentor-icon-v1.webp) center/cover no-repeat!important;
+  background:#f5f1e6 url(/campus/mentor/rocketbox-mentor-icon.webp) center/cover no-repeat!important;
  }
 }
 html.studio-mentor-art body #city-mentor .azh-face,html.studio-mentor-art body #city-mentor .cm-face{background-color:#fff!important}
@@ -694,3 +694,6 @@ html[data-ui='light'] body.studio-hud-mounted #studio-hud-top .studio-hud-wallet
 html[data-ui='light'] body.studio-hud-mounted #studio-hud-top .studio-hud-wallet small {
   color:#496255!important;-webkit-text-fill-color:currentColor!important;
 }
+
+/* Studio guide bubbles use the same original Rocketbox mentor as the city. */
+html.studio-mentor-art body { --gd-mentor-icon: url(/campus/mentor/rocketbox-mentor-icon.webp); }

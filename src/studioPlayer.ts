@@ -1,3 +1,4 @@
+import { drawNarratedCutout } from './lessonSceneCutouts.ts'
 import { describeCutaway } from './campusWorkedVisuals.ts'
 import { campusPresenter } from './campusPresenter.ts'
 import { warmLessonMarks } from './lessonSceneCutouts.ts'
@@ -99,7 +100,7 @@ export function studio(f:Film,o:Options){
  // browsers grant unmuted playback to an element, not to the entire page.
  const mentorVideo=node('video','st-mentor-video')
  mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=__STUDIO_TITLE__?'none':'metadata'
- if(studioStarter)mentorVideo.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
+ if(studioStarter)mentorVideo.poster='/campus/posters/'+videoCovers[f.id]+'-rocketbox.webp'
  try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const params=new URLSearchParams(location.search)
@@ -143,7 +144,8 @@ export function studio(f:Film,o:Options){
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
  const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true,overlay=false)=>{
-  if(guided)drawInternetLesson(g,at,t,motion,studioStarter)
+  if(guided&&overlay)drawNarratedCutout(g,f.beats[at]!,t,2)
+  else if(guided)drawInternetLesson(g,at,t,motion,studioStarter)
   else illustrate(g,f.beats[at]!,t,at,__STUDIO_TITLE__,overlay,f.id)
  }
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
@@ -329,7 +331,7 @@ export function studio(f:Film,o:Options){
    editionSeek=undefined
    if(studioMotion){
     wrap.classList.add('st-studio-film');if(activeHD)wrap.classList.add('st-hd-film');if(alternate!.portrait)wrap.classList.add('st-portrait-film');video.poster=alternate!.poster
-   }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
+   }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'-rocketbox.webp'
    else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');clipStatus.textContent=recoveryNotice;recoveryNotice='';if(activeHD)video.title=hd!.qualityLabel+' • use Film options for Data Saver';else video.removeAttribute('title')
@@ -583,8 +585,10 @@ export function studio(f:Film,o:Options){
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
   const heading=guided?.chapters[i]??beat.heading
-  if(heading!==f.title)copy.append(node('h3','',heading))
-  const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
+  if(heading!==f.title&&!presenter)copy.append(node('h3','',heading))
+  const caption=node('p','',beat.text);caption.dir='auto'
+  if(presenter){const transcript=node('details','st-more');transcript.append(node('summary','','Read transcript'),caption);copy.append(transcript)}
+  else copy.append(caption)
   if(cinematicMode&&availableMentorSegment){const filmChoice=node('details','st-more');filmChoice.append(node('summary','','Film options'),btn('Watch recorded masterclass',()=>{cinematicMode=false;showMentorFilm=true;paint(at)}));filmChoice.ontoggle=()=>{if(filmChoice.open)pause()};copy.append(filmChoice)}
   if(plannedP2PMentor&&(i===4||i===5))copy.append(node('small','st-note','Updated text · no recording for this card yet.'))
   if(replay>=0){
@@ -607,7 +611,7 @@ export function studio(f:Film,o:Options){
    ?()=>prefetchVoice([following.text]):undefined
   const motion=!guided||!matchMedia('(prefers-reduced-motion: reduce)').matches
   let shown='',lastArtTime=0
-  const artOverlay=!!presenter&&!guided
+  const artOverlay=!!presenter
   if(artOverlay)void warmLessonMarks(beat).then(()=>{if(panel.isConnected)drawBeat(g,lastArtTime,at,motion,true)})
   const clip=playback.play(beat.text,meter,t=>{
    if(guided){
