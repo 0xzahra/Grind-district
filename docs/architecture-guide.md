@@ -4,6 +4,8 @@
 
 The browser runs the city and learning interface. TypeScript and Three.js support the 3D scene, while Vite builds the client. Server routes handle protected operations. Supabase supports persistence for configured services, and Vercel hosts the application.
 
+![Learning journey from exploration to a CV record](https://raw.githubusercontent.com/0xzahra/Grind-district/main/docs/illustrations/learning-flow.svg)
+
 ## Learning flow
 
 | Stage | Responsibility |
