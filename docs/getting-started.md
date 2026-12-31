@@ -4,6 +4,10 @@
 
 Open [Grind District](https://www.grinddistrict.app/) in a browser with JavaScript and WebGL enabled. You can start as a guest.
 
+![Campus entrance in Grind District](https://raw.githubusercontent.com/0xzahra/Grind-district/main/public/screens/studio/hd/populated-campus-entrance-premium-l.webp)
+
+*Campus is the starting point for lessons and assessments.*
+
 ## Your first lesson
 
 1. Select **Try First Lesson** or enter the city.
@@ -15,6 +19,10 @@ Open [Grind District](https://www.grinddistrict.app/) in a browser with JavaScri
 {% hint style="info" %}
 A lesson pass is not the same as a verified section certificate. Follow the separate assessment instructions for a certificate.
 {% endhint %}
+
+![Learners seated inside Campus](https://raw.githubusercontent.com/0xzahra/Grind-district/main/public/screens/studio/hd/populated-campus-interior-p.webp)
+
+*Inside Campus.*
 
 ## Move around
 
