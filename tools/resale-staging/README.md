@@ -279,3 +279,23 @@ has been changed.
 
     node --experimental-strip-types tools/resale-staging/checkpoint-client.check.mts
     node --experimental-strip-types tools/resale-staging/http-boundary.check.mts
+
+## Isolated city session lifecycle
+
+`city-session.ts` composes the existing verified snapshot projector,
+storefront, and versioned checkpoint client behind an explicit authority
+gate. It serializes sale controls and checkpoint writes, refreshes the
+checkpoint revision after mutations, and disposes the shelf on account
+change. A pending startup cannot install a shelf after disposal.
+
+The caller must supply a verified account-scoped transport and a genuine
+complete-authority gate. This helper does not install itself in the city,
+disable legacy writes, or migrate accounts. Do not enable it until all
+credit, ownership, progress and profile paths have been moved to the
+same server authority and the isolated authenticated preview is verified.
+
+The integration test exercises the real sale controls against a simulated
+server, including a sale in flight while a checkpoint is queued:
+
+    node --experimental-strip-types tools/resale-staging/city-session.check.mts
+    node --experimental-strip-types tools/resale-staging/storefront-binding.check.mts

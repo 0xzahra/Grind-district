@@ -12,6 +12,8 @@ type Options={
  apply:(projection:Projection,prefs:Record<string,unknown>)=>void
  label:(sku:string)=>string
  cosmetic:()=>Cosmetic
+ // Optional shared session queue, used by the isolated city runtime.
+ runMutation?:(action:Record<string,unknown>,perform:()=>Promise<unknown>)=>Promise<unknown>
 }
 export async function bindResaleStorefront(o:Options){
  if(!o.authorityReady())throw Error('Complete account authority required')
@@ -33,7 +35,11 @@ export async function bindResaleStorefront(o:Options){
   label:o.label,
   sell:async receipt=>{
    if(!active||!valid||!o.authorityReady()||!quotes.some(q=>q.id===receipt))throw Error('Sale unavailable')
-   try{await coordinator.mutate({op:'sell',receipt},o.cosmetic())}catch(e){valid=false;throw e}
+   try{
+    const action={op:'sell',receipt}
+    const perform=()=>coordinator.mutate(action,o.cosmetic())
+    await (o.runMutation?o.runMutation(action,perform):perform())
+   }catch(e){valid=false;throw e}
   }
  }
  valid=true;installResaleShelf(view)
