@@ -19,7 +19,7 @@ try{
  await worker.evaluate(()=>{const native=self.registration.showNotification.bind(self.registration);self.registration.showNotification=async(title,options)=>{self.__qaNotice={title,...options};await native(title,options)}})
  await cdp.send('ServiceWorker.deliverPushMessage',{origin,registrationId:registrationID,data:JSON.stringify({title:'Review the action, not just the answer',body:'Inspect a practice agent’s tool results and whether it respected permissions.',tag:'reminder',icon:'https://outside.invalid/old-portrait.png',cta:'Try Playground',url:'/demo'})})
  const value=await worker.evaluate(async()=>{for(let i=0;i<200;i++){const n=self.__qaNotice;if(n){const f=await fetch(n.icon);const bitmap=await createImageBitmap(await f.blob());return{title:n.title,icon:n.icon,badge:n.badge,tag:n.tag,actions:n.actions.map(a=>a.title),url:n.data.url,width:bitmap.width,height:bitmap.height,type:f.headers.get('content-type')}}await new Promise(r=>setTimeout(r,25))}throw Error('No service-worker notification captured')})
- assert.equal(value.icon,origin+'/icons/notification-logo-v2.png');assert.equal(value.badge,origin+'/icons/badge-96.png');assert.equal(value.width,256);assert.equal(value.height,256);assert.match(value.type,/image\/png/);assert.equal(value.actions[0],'Try Playground');assert.equal(value.url,'/demo')
+ assert.equal(value.icon,origin+'/icons/notification-shrimp-v3.png');assert.equal(value.badge,origin+'/icons/badge-96.png');assert.equal(value.width,256);assert.equal(value.height,256);assert.match(value.type,/image\/png/);assert.equal(value.actions[0],'Try Playground');assert.equal(value.url,'/demo')
  console.log('PASS actual Chromium notification',value)
  await ctx.close()
 }finally{await browser.close();await app.close()}

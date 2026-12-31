@@ -1,5 +1,5 @@
 // Grind District service worker: Web Push plus a public offline recovery screen and bounded static cache.
-// A notification carries the actual Grind District logo (icon), the white shrimp for the status bar (badge), and for reminders
+// A notification carries the Grind District shrimp icon and the white shrimp badge, and for reminders
 // and updates a big picture (Zahra beside the message, drawn by /api/og?kind=note) with Open / Later keys.
 const CACHE_PREFIX = 'gd-pwa-'
 const CACHE_VERSION = CACHE_PREFIX + 'v1'
@@ -95,7 +95,7 @@ self.addEventListener('push', (e) => {
     body: d.body || '',
     // Resolve locally so both www and alternate/preview origins load the real logo.
     // Ignore obsolete portrait or cross-origin payload icons; Android otherwise falls back to the site initial.
-    icon: new URL('/icons/notification-logo-v2.png', self.location.origin).href,
+    icon: new URL('/icons/notification-shrimp-v3.png', self.location.origin).href,
     badge: new URL('/icons/badge-96.png', self.location.origin).href,
     tag: d.tag || 'gd',
     renotify: d.tag !== 'reminder',
@@ -104,7 +104,18 @@ self.addEventListener('push', (e) => {
     data: { url: d.url || '/' },
     actions: [{ action: 'open', title: d.cta || 'Open' }, { action: 'later', title: 'Later' }],
   }
-  if (d.image) options.image = d.image
+  if (typeof d.image === 'string') {
+    // Old queued reminders may still contain the cached capped portrait.
+    // Version only our own note artwork; leave other image URLs untouched.
+    try {
+      const image = new URL(d.image, self.location.origin)
+      if ((image.origin === self.location.origin || image.origin === 'https://www.grinddistrict.app') &&
+          image.pathname === '/api/og' && image.searchParams.get('kind') === 'note') {
+        image.searchParams.set('v', 'mentor3')
+        options.image = image.href
+      } else options.image = d.image
+    } catch { /* Ignore malformed artwork URLs; the text notification still works. */ }
+  }
   e.waitUntil(self.registration.showNotification(d.title || 'Grind District', options))
 })
 self.addEventListener('notificationclick', (e) => {

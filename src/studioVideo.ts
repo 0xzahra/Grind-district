@@ -1,9 +1,8 @@
-import { drawStudioPortrait, loadStudioPortrait } from './campusPortrait.ts'
 import qrcode from 'qrcode-generator'
 import { nextLesson } from './lessonSequence.ts'
 import { clipKey } from './speech.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
-import { campusVideoSource,campusScenery,campusLocation } from './campusScenePlan.ts'
+import { campusScenery,campusLocation } from './campusScenePlan.ts'
 
 export const narration = (line:string) => {
  const key=clipKey(line)
@@ -104,27 +103,9 @@ function nextCard(id:string){
  return card
 }
 // Portrait video renderer uses the same actual city performances as Campus.
-type FilmScene={video:HTMLVideoElement;poster:HTMLImageElement;ready:boolean;playing:boolean}
 const drawCover=(g:CanvasRenderingContext2D,img:CanvasImageSource,iw:number,ih:number,x:number,y:number,w:number,h:number)=>{
  const ratio=Math.max(w/iw,h/ih),sw=w/ratio,sh=h/ratio
  g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)
-}
-async function filmScene(source:string,signal:AbortSignal):Promise<FilmScene>{
- const video=document.createElement('video'),poster=new Image()
- video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto'
- poster.src=source+'.webp'
- // Decode the poster before recording. A supported browser can render the
- // original scene even if autoplay fails; never substitute an invented frame.
- await poster.decode()
- const prepared:FilmScene={video,poster,ready:false,playing:false}
- await new Promise<void>((resolve,reject)=>{
-  const finish=()=>{clearTimeout(timer);video.removeEventListener('loadeddata',loaded);video.removeEventListener('error',finish);signal.removeEventListener('abort',aborted);resolve()}
-  const loaded=()=>{prepared.ready=true;finish()}
-  const aborted=()=>{clearTimeout(timer);reject(signal.reason)}
-  const timer=window.setTimeout(finish,12000)
-  video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('error',finish,{once:true});signal.addEventListener('abort',aborted,{once:true});video.src=source+'.mp4';video.load()
- })
- return prepared
 }
 export function spokenCaption(g:CanvasRenderingContext2D,text:string,elapsed:number,duration:number){
  const words=text.trim().split(/\s+/).filter(Boolean),parts:string[][]=[]
@@ -153,10 +134,8 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t))
  const parts:Blob[]=[]
  let recorder:MediaRecorder|undefined,failed=false
- const scenes=new Map<string,FilmScene>();let activeScene:FilmScene|undefined
  let rig:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>=null
  const scenery=new Map<string,HTMLImageElement>()
- let portrait:HTMLImageElement|undefined
  try{
   const [allowed]=await Promise.all([exportAccess(signal),audio.resume(),logo.decode(),document.fonts.ready])
   if(!allowed)throw Error('Please sign in again before downloading.')
@@ -166,46 +145,22 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   if(film.cinematicDraw){
    progress('Preparing the city performances and teaching cutouts')
    await film.warmVisuals?.()
-   const device=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean;effectiveType?:string}}
-   const light=(device.deviceMemory!==undefined&&device.deviceMemory<=4)||
-    (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4)||device.connection?.saveData||
-    /2g$|3g$/.test(device.connection?.effectiveType??'')||matchMedia('(prefers-reduced-motion: reduce)').matches
-   if(light){
-    // Keep downloads lightweight: one cached cutout instead of a WebGL context
-    // or a different full-length video for each location.
-    try{
-     portrait=await loadStudioPortrait()
-     for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
-      signal.throwIfAborted()
-      const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
-     }
-    }catch{portrait=undefined;scenery.clear();signal.throwIfAborted()}
+   // A cinematic download must use the same moving, cap-free rig as the
+   // lesson. Fail clearly rather than silently exporting a still portrait or
+   // the older capped footage.
+   const {campusLiveMentor}=await import('./campusLiveMentor.ts')
+   const candidate=campusLiveMentor(narration(film.beats[0]!.text),'standing',true)
+   if(!candidate)throw Error('Animated mentor requires WebGL. Try another browser or download the original recording.')
+   if(!candidate.ready)await new Promise<void>((resolve,reject)=>{
+    const timer=window.setTimeout(()=>reject(Error('The animated mentor did not load. Please retry.')),15000)
+    candidate.canvas.addEventListener('mentorready',()=>{clearTimeout(timer);resolve()},{once:true})
+   }).catch(e=>{candidate.dispose();throw e})
+   candidate.setAudio(track.getChannelData(0),track.sampleRate)
+   rig=candidate
+   for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
+    signal.throwIfAborted()
+    const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
    }
-   if(!light){
-    try{
-     const {campusLiveMentor}=await import('./campusLiveMentor.ts')
-     const candidate=campusLiveMentor(narration(film.beats[0]!.text),'standing',true)
-     if(candidate){
-      if(!candidate.ready)await new Promise<void>(resolve=>{
-       const timer=window.setTimeout(resolve,10000)
-       candidate.canvas.addEventListener('mentorready',()=>{clearTimeout(timer);resolve()},{once:true})
-      })
-      if(candidate.ready){
-       candidate.setAudio(track.getChannelData(0),track.sampleRate)
-       rig=candidate
-       for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
-        signal.throwIfAborted()
-        const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
-       }
-      }else candidate.dispose()
-     }
-    }catch{rig?.dispose();rig=null;scenery.clear()}
-   }
-   // The seated performance remains the original seated plate. Standing and
-   // walking use the same rig as the interactive lesson when available.
-   const sources=[...new Set(film.beats.flatMap((_,i)=>
-    !portrait&&(!rig||campusLocation(film.id,i).shot==='seated')?[campusVideoSource(film.id,i)]:[]))]
-   for(const source of sources){signal.throwIfAborted();scenes.set(source,await filmScene(source,signal))}
   }
   const expected=track.duration,legacyOutro=film.cinematicDraw?0:3.5,recordDuration=expected+legacyOutro+6
   const card=legacyOutro?nextCard(film.id):null
@@ -219,32 +174,19 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   const last=film.beats.length-1
   let i=-1
   const draw=(time:number)=>{
-    if(time>=expected){if(activeScene&&!activeScene.video.paused)activeScene.video.pause();if(card&&time<expected+legacyOutro){g.fillStyle='#07171e';g.fillRect(0,0,720,1280);g.drawImage(card,0,340)}else g.drawImage(credit,0,0,720,1280);return}
+    if(time>=expected){if(card&&time<expected+legacyOutro){g.fillStyle='#07171e';g.fillRect(0,0,720,1280);g.drawImage(card,0,340)}else g.drawImage(credit,0,0,720,1280);return}
     while(i<last&&time>=starts[i+1]!){
      i++
-     if(activeScene){activeScene.video.pause();activeScene.playing=false}
-     activeScene=!rig||campusLocation(film.id,i).shot==='seated'?scenes.get(campusVideoSource(film.id,i)):undefined
-     const entering=activeScene
-     if(entering?.ready){entering.video.currentTime=0;void entering.video.play().then(()=>{if(activeScene===entering)entering.playing=true}).catch(()=>{})}
      progress('Recording clip '+(i+1)+' / '+film.beats.length)
     }
     const t=time-starts[i]!,beat=film.beats[i]!
-    if(film.cinematicDraw&&(activeScene||rig||portrait)){
+    if(film.cinematicDraw&&rig){
      g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
-     if(portrait){
-      const img=scenery.get(campusScenery(film.id,i))
-      if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
-      drawStudioPortrait(g,portrait,t,0,0,720,1280)
-     }else if(rig&&campusLocation(film.id,i).shot!=='seated'){
-      const img=scenery.get(campusScenery(film.id,i))
-      if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
-      if(!rig.renderAt(time,t,1/24,campusLocation(film.id,i).shot))throw Error('The mentor renderer stopped. Please retry the recording.')
-      g.drawImage(rig.canvas,0,0,720,1280)
-     }else if(activeScene){
-      const source=activeScene.video,poster=activeScene.poster
-      if(source.readyState>=2&&source.videoWidth&&activeScene.playing)drawCover(g,source,source.videoWidth,source.videoHeight,0,0,720,1280)
-      else drawCover(g,poster,poster.naturalWidth,poster.naturalHeight,0,0,720,1280)
-     }
+     const img=scenery.get(campusScenery(film.id,i))
+     if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
+     const shot=campusLocation(film.id,i).shot
+     if(!rig.renderAt(time,t,1/24,shot==='seated'?'standing':shot))throw Error('The mentor renderer stopped. Please retry the recording.')
+     g.drawImage(rig.canvas,0,0,720,1280)
      const shade=g.createLinearGradient(0,670,0,1280);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231b42');shade.addColorStop(1,'#0a231bd1');g.fillStyle=shade;g.fillRect(0,670,720,610)
      og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,680,720,410)
      // A modest topic label and standalone caption, rather than a panel.
@@ -287,7 +229,6 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  }finally{
   if(recorder?.state==='recording')recorder.stop()
   rig?.dispose()
-  for(const {video} of scenes.values()){video.pause();video.removeAttribute('src');video.load()}
   stream.getTracks().forEach(t=>t.stop());void audio.close()
  }
 }

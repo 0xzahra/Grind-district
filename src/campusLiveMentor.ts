@@ -7,7 +7,7 @@ import { releaseHuman, upgradeToHuman } from './humans.ts'
  * camera here. Its mouth follows the recorded lesson audio envelope; gestures
  * use the figure's native talk animation. The existing film remains the fallback. */
 export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walking"="standing",offline=false) {
- if(!voiceUrl||typeof WebGL2RenderingContext==='undefined')return null
+ if(typeof WebGL2RenderingContext==='undefined')return null
  const canvas=document.createElement('canvas')
  canvas.className='st-campus-live-mentor'
  canvas.setAttribute('aria-hidden','true')
@@ -16,7 +16,10 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  catch{return null}
  renderer.debug.checkShaderErrors=import.meta.env.DEV
  renderer.setPixelRatio(1)
- renderer.setSize(offline?720:540,offline?1280:960,false)
+ const device=typeof navigator==='undefined'?null:navigator as Navigator & {deviceMemory?:number}
+ const lowPower=!offline&&!!device&&((device.deviceMemory!==undefined&&device.deviceMemory<=4)||
+  (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4))
+ renderer.setSize(offline?720:lowPower?360:540,offline?1280:lowPower?640:960,false)
  renderer.setClearColor(0x000000,0)
  renderer.outputColorSpace=THREE.SRGBColorSpace
  const scene=new THREE.Scene()
@@ -35,6 +38,13 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  scene.add(root)
  let ready=false,disposed=false,running=false,clock=0,frame=0,last=0,energy:Float32Array|undefined
  const abort=new AbortController()
+ // Android can reclaim a WebGL context while the page remains visible.
+ // Report it to the lesson rather than leaving a frozen frame on screen.
+ canvas.addEventListener('webglcontextlost',event=>{
+  if(disposed)return
+  event.preventDefault()
+  canvas.dispatchEvent(new Event('mentorlost'))
+ })
  let visible=true
  const visibility=offline||typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
   visible=entries[0]?.isIntersecting??true
@@ -71,7 +81,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   const peak=Math.max(.025,sorted[Math.floor(sorted.length*.95)]??.05)
   energy=levels.map(v=>Math.min(1,Math.max(0,(v/peak-.055)*1.15)))
  }
- if(!offline)void (async()=>{
+ if(!offline&&voiceUrl)void (async()=>{
   try{
    const r=await fetch(voiceUrl,{signal:abort.signal})
    if(!r.ok)return
@@ -81,12 +91,14 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  })()
  function paint(dt:number,sceneTime:number,pose:typeof shot){
   root.userData.speechActive=running
-  const walking=pose==='walking'&&sceneTime<1.05&&running
-  root.position.z=walking?-.28+sceneTime*.5:0
+  // Walk into the shot, then stop and address the learner. The camera
+  // tracks this bounded move; gestures continue after the walk.
+  const walking=pose==='walking'&&sceneTime<1.8&&running
+  root.position.z=pose==='walking'?Math.min(0,-.72+Math.max(0,sceneTime)*.4):0
   avatar.step(dt,walking,walking?.8:0)
   // Keep the performer oriented toward the lens while the narration-led
   // camera moves from an establishing frame to a closer explanation.
-  avatar.face(0,1,dt,true)
+  avatar.face(-root.position.x,Math.max(1,mentorCameraFrame(running?sceneTime:0,pose==='walking').distance-root.position.z),dt,true)
   const frame=mentorCameraFrame(running?sceneTime:0,pose==='walking')
   camera.fov=frame.fov
   camera.position.set(0,frame.cameraY,frame.distance)
@@ -104,7 +116,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   frame=0
   if(disposed||!ready||!visible||document.hidden)return
   const dt=last?Math.min(.06,(now-last)/1000):1/30
-  if(running&&last&&dt<.029){frame=requestAnimationFrame(draw);return}
+  if(running&&last&&dt<(lowPower?.041:.029)){frame=requestAnimationFrame(draw);return}
   last=now
   paint(dt,clock,shot)
   if(running)frame=requestAnimationFrame(draw)

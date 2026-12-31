@@ -1,11 +1,10 @@
-import { portraitFraming, studioPortraitUrl } from './campusPortrait.ts'
 import { isEnglish } from './i18n.ts'
 import { narration, readingTime } from './studioVideo.ts'
 import './campusPresenter.css'
 
 export type VisualClock = (time:number,running:boolean,rate:number,duration?:number)=>void
 
-import {campusLocation,campusVideoSource,campusScenery} from './campusScenePlan.ts'
+import {campusLocation,campusScenery} from './campusScenePlan.ts'
 export {campusSet,campusShot,campusScenery,campusLocation,campusVideoSource} from './campusScenePlan.ts'
 export type {CampusShot} from './campusScenePlan.ts'
 
@@ -14,7 +13,6 @@ export type {CampusShot} from './campusScenePlan.ts'
 export function campusPresenter(lesson:string, line:string, illustration:HTMLCanvasElement, junior=false, beatIndex=0, cutout=true) {
  if (!__STUDIO_TITLE__ || junior || !isEnglish() || new URLSearchParams(location.search).get('mentorClipPilot')==='0') return
  const {set,shot,location:outdoor}=campusLocation(lesson,beatIndex)
- const source=campusVideoSource(lesson,beatIndex)
  const stage=document.createElement('div')
  stage.className='st-campus-presenter'+(cutout?' st-campus-cutout-scene':'')
  stage.dataset.campusSet=set
@@ -22,14 +20,8 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  stage.dataset.campusLocation=outdoor
  const host=document.createElement('div')
  host.className='st-campus-host'
- const actor=document.createElement('video')
- actor.playsInline=true;actor.muted=true;actor.defaultMuted=true;actor.loop=shot==='standing'
- actor.preload='none';actor.poster=source+'.webp'
- actor.setAttribute('aria-hidden','true')
- // All eleven presenter plates and posters are native 1080 × 1920. Layout must
- // be stable even for reduced-motion viewers who never fetch video metadata.
+ // The speaking character is always the live skinned figure, not an image.
  stage.dataset.nativePortrait='true'
- const voiced=!!narration(line)
  // Keep the words on their own dedicated strip, never on the mentor or the
  // instructional diagram. The full transcript remains below the stage.
  const caption=document.createElement('p')
@@ -67,105 +59,72 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   phrase.classList.add('st-caption-pop')
  }
  showPhrase(0)
+ host.style.backgroundImage=`url('${campusScenery(lesson,beatIndex)}')`
  if(cutout){
-  host.style.backgroundImage=`url('${source}.webp')`
   illustration.classList.add('st-cutout-art')
-  host.append(actor,illustration,caption);stage.append(host)
-
- }else {host.append(actor);stage.append(host,caption,illustration)}
- const device=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean;effectiveType?:string}}
- const connection=device.connection
- // Small devices and slow connections keep the sharp poster and cutouts.
- // They never download a presenter video or load the 3D renderer.
- const constrained=(device.deviceMemory!==undefined&&device.deviceMemory<=4)||
-  (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4)||!!connection?.saveData||
-  /(^|-)2g$|^3g$/.test(connection?.effectiveType??'')
- const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!constrained
- // Use the approved editorial cutout while the native performer loads, and
- // retain it on low-memory/reduced-motion devices without another GPU context.
- const portrait=document.createElement('img')
- portrait.className='st-campus-portrait'
- portrait.alt='';portrait.decoding='async';portrait.setAttribute('aria-hidden','true')
- let replaced=false,portraitReady=false,portraitPending=true
- const clearPortrait=()=>{
-  replaced=true
-  stage.classList.remove('st-campus-portrait-active')
-  portrait.remove()
- }
- {
-  portrait.onload=()=>{
-   if(replaced)return
-   portraitPending=false;portraitReady=true
-   host.style.backgroundImage="url('"+campusScenery(lesson,beatIndex)+"')"
-   stage.classList.add('st-campus-portrait-active')
-  }
-  portrait.onerror=()=>{portraitPending=false;portraitReady=false;portrait.remove();stage.classList.remove('st-campus-portrait-active')}
-  host.prepend(portrait)
-  portrait.src=studioPortraitUrl
- }
- actor.addEventListener('playing',clearPortrait,{once:true})
+  host.append(illustration,caption);stage.append(host)
+ }else {stage.append(host,caption,illustration)}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection
+ const saveData=!!connection?.saveData
+ const motionButton=document.createElement('button')
+ motionButton.type='button';motionButton.className='st-campus-motion-button'
+ motionButton.textContent='Show animated mentor'
+ const hideButton=()=>{motionButton.hidden=true;motionButton.style.setProperty('display','none','important')}
+ const showButton=()=>{motionButton.hidden=false;motionButton.style.removeProperty('display')}
+ hideButton();host.append(motionButton)
+ const status=document.createElement('p')
+ status.className='st-campus-motion-status';status.setAttribute('role','status');status.hidden=true
+ status.style.setProperty('display','none','important')
+ host.append(status)
+ let consent=false,requested=false,disposed=false,clock=0,running=false
  let live:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>|null=null
- let liveRequested=false,liveFailed=false,liveClock=0,liveRunning=false
+ let timeout=0
+ const allowed=()=>consent||(!reduced&&!saveData)
+ function unavailable(){
+  status.textContent='Animated mentor unavailable on this device. The lesson and diagrams remain available.'
+  status.hidden=false;status.style.removeProperty('display')
+  hideButton()
+ }
  function requestLive(){
-  if(liveRequested||!motion||!voiced||shot==='seated')return
-  liveRequested=true
+  if(requested||disposed)return
+  if(!allowed()){showButton();return}
+  requested=true
   void import('./campusLiveMentor.ts').then(({campusLiveMentor})=>{
-   if(!stage.isConnected)return
-   const candidate=campusLiveMentor(narration(line),shot)
-   if(!candidate){liveFailed=true;return}
-   live=candidate
-   live.canvas.style.display='none';host.append(live.canvas)
+   if(disposed||!stage.isConnected)return
+   // The native seated footage contains a cap. Use the same cap-free
+   // standing rig for those scenes until a seated animation is available.
+   const candidate=campusLiveMentor(narration(line),shot==='seated'?'standing':shot)
+   if(!candidate){unavailable();return}
+   live=candidate;candidate.canvas.style.display='none';host.append(candidate.canvas)
    const show=()=>{
-    if(!stage.isConnected)return
-    clearPortrait()
-    actor.pause();actor.removeAttribute('src');actor.load();actor.style.display='none'
-    host.style.backgroundImage="url('"+campusScenery(lesson,beatIndex)+"')"
+    if(disposed||!stage.isConnected)return
+    clearTimeout(timeout)
     stage.classList.add('st-campus-rigged')
-    candidate.canvas.style.display='block';candidate.sync(liveClock,liveRunning)
+    candidate.canvas.style.display='block';hideButton();status.hidden=true;status.style.setProperty('display','none','important')
+    candidate.sync(clock,running)
    }
-   const timeout=window.setTimeout(()=>{
-    if(!candidate.ready){candidate.dispose();live=null;liveFailed=true}
-   },10000)
-   candidate.canvas.addEventListener('mentorready',()=>{clearTimeout(timeout);show()},{once:true})
-   if(candidate.ready){clearTimeout(timeout);show()}
+   timeout=window.setTimeout(()=>{
+    if(!candidate.ready){candidate.dispose();live=null;unavailable()}
+   },15000)
+   candidate.canvas.addEventListener('mentorready',show,{once:true})
+   candidate.canvas.addEventListener('mentorlost',()=>{
+    clearTimeout(timeout);candidate.dispose();candidate.canvas.remove()
+    stage.classList.remove('st-campus-rigged');live=null;unavailable()
+   },{once:true})
+   if(candidate.ready)show()
    const observer=new MutationObserver(()=>{
-    if(!stage.isConnected){observer.disconnect();clearTimeout(timeout);candidate.dispose()}
+    if(!stage.isConnected){disposed=true;observer.disconnect();clearTimeout(timeout);candidate.dispose()}
    })
    observer.observe(document.body,{childList:true,subtree:true})
-  }).catch(()=>{liveFailed=true})
+  }).catch(()=>{if(!disposed)unavailable()})
  }
- let enabled=false,failed=false
- actor.addEventListener('error',()=>{failed=true;actor.removeAttribute('src');actor.load()},{once:true})
- function sync(time:number,running:boolean,rate:number,duration?:number) {
+ motionButton.onclick=()=>{consent=true;hideButton();requestLive()}
+ function sync(time:number,on:boolean,_rate:number,duration?:number) {
   showPhrase(time,duration)
-  if(portraitReady&&!replaced){
-   const frame=portraitFraming(time,!motion)
-   portrait.style.setProperty('--portrait-zoom',String(frame.zoom))
-   portrait.style.setProperty('--portrait-x',frame.x*100+'%')
-  }
-  liveClock=time;liveRunning=running
-  if(running)requestLive()
-  if(live?.ready){live.sync(time,running);return}
-  if(liveRequested&&!liveFailed)return
-  // Keep the approved cutout if the rig is unavailable; the recorded masterclass
-  // remains an explicit Film options choice rather than replacing the new look.
-  if((portraitPending||portraitReady)&&!replaced)return
-  if(failed||!voiced||!motion)return
-  if(!running){enabled=false;if(!actor.paused)actor.pause();return}
-  if(!actor.hasAttribute('src'))actor.src=source+'.mp4'
-  // Alternate the editorial start within the actual scene rather than replaying the same opening pose on every card.
-  const sceneDuration=actor.duration
-  if(Number.isFinite(sceneDuration)&&sceneDuration>0){
-   const offset=shot==='standing'?(beatIndex*.73)%sceneDuration:0
-   // A walking shot has a real start and finish; looping it would teleport the mentor.
-   // Hold the final frame through the rest of the narrated explanation.
-   const target=shot==='standing'?(time+offset)%sceneDuration:Math.min(time,Math.max(0,sceneDuration-.045))
-   const distance=Math.abs(actor.currentTime-target)
-   if((shot==='standing'?Math.min(distance,sceneDuration-distance):distance)>.55)actor.currentTime=target
-   if(shot!=='standing'&&time>=sceneDuration-.045){if(!actor.paused)actor.pause();enabled=false;return}
-  }
-  if(actor.playbackRate!==rate)actor.playbackRate=rate
-  if(!enabled){enabled=true;void actor.play().catch(()=>{ /* Keep the poster if the device blocks motion. */ })}
+  clock=time;running=on
+  if(on)requestLive()
+  if(live?.ready)live.sync(time,on)
  }
  return {stage,sync}
 }

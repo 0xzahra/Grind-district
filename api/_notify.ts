@@ -13,7 +13,7 @@ import { PrivyClient } from '@privy-io/server-auth'
 const BUCKET = 'notify'
 const ORIGIN = 'https://www.grinddistrict.app'
 // Explicit public PNG for clients using an older worker; the current worker resolves it on its own origin.
-const PUSH_ICON = ORIGIN + '/icons/notification-logo-v2.png'
+const PUSH_ICON = ORIGIN + '/icons/notification-shrimp-v3.png'
 const secret = () => process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 const b64u = (b: Buffer) => b.toString('base64url')
 
@@ -259,7 +259,7 @@ async function sendUpdateMail(db: SupabaseClient, user: string, note: Update) {
 
 /** The big picture for a notification: Zahra beside the words (api/og.ts, kind=note). */
 export const notePicture = (title: string, body: string, cta: string) =>
-  `${ORIGIN}/api/og?kind=note&v=studio2&t=${encodeURIComponent(title.slice(0, 70))}&b=${encodeURIComponent(body.slice(0, 120))}&c=${encodeURIComponent(cta.slice(0, 24))}`
+  `${ORIGIN}/api/og?kind=note&v=mentor3&t=${encodeURIComponent(title.slice(0, 70))}&b=${encodeURIComponent(body.slice(0, 120))}&c=${encodeURIComponent(cta.slice(0, 24))}`
 
 // ---- Come-back reminders: once a day the server looks for players who have been away ----
 // A player away two days or more gets one reminder from Zahra: their first lesson if they have not passed one,

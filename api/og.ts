@@ -43,7 +43,10 @@ const inviteLink = (u: string) => `${ORIGIN}/?src=invite${u ? `&ref=${u}` : ''}`
  *  it under the title when the notification is opened; it is cached hard, as the same words make the same picture. */
 function notePicture(q: URLSearchParams): Response {
   // Preview cards must use preview assets, never the old production portrait.
-  const artOrigin = process.env.VERCEL_ENV === 'preview' ? 'https://grind-district-git-studio-redesign-zahra-projects.vercel.app' : ORIGIN
+  const previewHost = process.env.VERCEL_URL ?? ''
+  const artOrigin = process.env.VERCEL_ENV === 'preview'
+    ? (/^[a-z0-9-]+\.vercel\.app$/i.test(previewHost) ? 'https://' + previewHost : 'https://grind-district-git-studio-redesign-zahra-projects.vercel.app')
+    : ORIGIN
   const title = (q.get('t') ?? 'Grind District').slice(0, 70)
   const body = (q.get('b') ?? '').slice(0, 120)
   const cta = (q.get('c') ?? 'Tap to play').slice(0, 24)
@@ -51,7 +54,7 @@ function notePicture(q: URLSearchParams): Response {
     // A warm light behind Zahra, and a thin gold line along the foot.
     h('div', { position: 'absolute', left: -80, top: 40, width: 520, height: 520, borderRadius: 260, background: 'radial-gradient(circle, rgba(233,207,142,0.38) 0%, rgba(233,207,142,0.08) 55%, rgba(233,207,142,0) 70%)' }),
     h('div', { position: 'absolute', left: 0, bottom: 0, width: 1024, height: 6, background: 'linear-gradient(90deg, #b8923f 0%, #e9cf8e 50%, #b8923f 100%)' }),
-    { type: 'img', props: { src: artOrigin + '/notify/zahra-studio.png', width: 270, height: 502, style: { position: 'absolute', left: 65, top: 10 } } },
+    { type: 'img', props: { src: artOrigin + '/notify/zahra-notification-v3.png', width: 330, height: 402, style: { position: 'absolute', left: 30, top: 100 } } },
     h('div', { position: 'absolute', left: 390, top: 46, width: 590, height: 420, flexDirection: 'column', justifyContent: 'center' },
       { type: 'img', props: { src: artOrigin + '/brand/logo-new.png', width: 150, height: 93, style: { marginBottom: 22 } } },
       h('div', { fontSize: title.length > 52 ? 38 : title.length > 34 ? 44 : 52, fontWeight: 800, color: '#f7f3ea', lineHeight: 1.12 }, title),

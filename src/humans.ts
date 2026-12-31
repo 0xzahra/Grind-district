@@ -1,3 +1,4 @@
+import { gazeTarget, easeGaze } from './studioGaze.ts'
 // Real rigged, animated people: figures from the Microsoft Rocketbox Avatar Library (MIT; see CREDITS.md),
 // packed by tools/pack-rocketbox.mjs. Each person is ONE skinned mesh with ONE texture atlas (one draw call on
 // phones) on a 23-bone rig, and everyone shares the motion-capture clips for their sex (idle, walk, jog, run,
@@ -153,11 +154,9 @@ function motion(sex: string): Promise<Motion> {
 function load(name: HumanModel): Promise<Template> {
   let p = cache.get(name)
   if (!p) {
-    // Studio's mentor uses the same rig and motion library with a separate
-    // portrait atlas. The original immutable model remains available to production.
-    const modelUrl=__STUDIO_TITLE__&&name==='zahra-mentor-official'
-      ? '/models/figures/r3/zahra-mentor-studio.glb' : `${FIGURES}${name}.glb`
-    p = loader.loadAsync(modelUrl).then(async (gltf) => {
+    // Keep the original, cap-free, skinned figure. Its motion library is
+    // shared with the city; a portrait atlas is not a replacement for a rig.
+    p = loader.loadAsync(`${FIGURES}${name}.glb`).then(async (gltf) => {
       const scene = gltf.scene
       const info = (scene.userData ?? {}) as { sex?: string; height?: number; hip?: number; regions?: Template['regions']; eye?: Template['eye']; crown?: number }
       let mesh: THREE.SkinnedMesh | null = null
@@ -712,6 +711,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
   // painted. (Copying the stand-in body's turn relied on finding that body among the root's children, and an
   // outgoing figure kept its last turn: either way a player could be seen walking backwards.)
   let turnIntent = 0
+  let gazeGoal=0,gazeAngle=0,gazeTouched=false
   let heading = bodyRef.rotation.y
   root.userData.heading = () => heading
   avatar.face = (x, z, dt, moving) => {
@@ -721,6 +721,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       const d = Math.atan2(Math.sin(Math.atan2(x, z) - heading), Math.cos(Math.atan2(x, z) - heading))
       turnIntent = dt < 0.20 ? d : 0 // scene placements are not gait pivots
       heading += d * (1 - Math.exp(-10 * dt))
+      if(__STUDIO_TITLE__){gazeGoal=gazeTarget(Math.atan2(x,z),heading);gazeTouched=true}
       if (heading > Math.PI) heading -= Math.PI * 2; else if (heading < -Math.PI) heading += Math.PI * 2
     }
     for (const c of root.children) if (c.userData.isPerson) c.rotation.y = heading
@@ -899,6 +900,10 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
       })()
       mixer.update(0)
       step = (dt, moving, speed) => {
+        if(__STUDIO_TITLE__){
+          gazeAngle=easeGaze(gazeAngle,gazeTouched?gazeGoal:0,dt)
+          gazeTouched=false
+        }
         // Gait by ground speed, so feet match the pace: walk, then jog, then run.
         const gait = !moving ? 0 : root.userData.walkOnly || speed < pace.walk * 1.75 ? 1 : speed < pace.jog * 1.6 ? 2 : 3
         // Talking: chatting with a neighbour, or saying a line to you (userData.talkUntil, a performance.now() time).
@@ -954,10 +959,12 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
           chest.quaternion.premultiply(qLayer.setFromAxisAngle(rollAxis,roll))
           chestShown.copy(chest.quaternion); layered=true
         }
-        if(body&&head&&lod===0&&!root.userData.dance&&person.position.y===0&&person.rotation.x===0&&Math.abs(body.lead)>.006){
-          // Eyes and head follow a corner slightly before the body completes the turn.
+        const headTurn=THREE.MathUtils.clamp((body?.lead??0)*.55,-.12,.12)+gazeAngle
+        if(head&&lod===0&&!root.userData.dance&&person.position.y===0&&person.rotation.x===0&&Math.abs(headTurn)>.003){
+          // A small head lead makes nearby conversations readable without
+          // snapping the whole body around. Restore the base pose next frame.
           headBase.copy(head.quaternion)
-          head.quaternion.premultiply(headLayer.setFromAxisAngle(headAxis,THREE.MathUtils.clamp(body.lead*.55,-.12,.12)))
+          head.quaternion.premultiply(headLayer.setFromAxisAngle(headAxis,headTurn))
           headShown.copy(head.quaternion);headed=true
         }
         root.userData.acc = 0

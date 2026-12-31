@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const read=(p:string)=>readFileSync(p,'utf8')
+const presenter=read('src/campusPresenter.ts'),rig=read('src/campusLiveMentor.ts'),humans=read('src/humans.ts'),exporter=read('src/studioVideo.ts')
+assert.match(presenter,/campusLiveMentor\(narration\(line\)/)
+assert.match(presenter,/candidate\.sync\(clock,running\)/)
+assert.doesNotMatch(presenter,/studioPortraitUrl|portraitFraming|st-campus-portrait-active/)
+assert.doesNotMatch(presenter,/\.mp4['"`]/)
+assert.ok(humans.includes('loader.loadAsync(`${FIGURES}${name}.glb`)'))
+assert.match(humans,/cap\.visible = !!e\.cap && t\.name !== 'zahra-mentor-official'/)
+assert.match(rig,/avatar\.step\(dt,walking/)
+assert.match(rig,/avatar\.face\(/)
+assert.match(rig,/lowPower\?360:540/)
+assert.match(exporter,/candidate\.setAudio\(track\.getChannelData\(0\),track\.sampleRate\)/)
+assert.doesNotMatch(exporter,/drawStudioPortrait|loadStudioPortrait/)
+console.log('PASS native mentor, cap exclusion, phone rendering and export regression')

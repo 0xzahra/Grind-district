@@ -71,15 +71,7 @@ export function studioGalleryLounge(parent: THREE.Group, obstacles: Obstacle[], 
   }
   // Defer the rig until the playable world opens. The title needs neither a skin texture nor an extra avatar.
   return { ...point(1.22, 1.86), placeHost: () => {
-    void import('./humans.ts').then(({posedHuman}) => {
-      const host = posedHuman(chain ? 'woman2' : 'man2', {
-        pose:'stand', height: chain ? 1.68 : 1.78, detail:.35,
-        look: { top:chain ? 0x41695a : 0xe3d6b5, bottom:0x133a2f, shoes:0x17291e },
-      })
-      host.name = chain ? 'Chain Gallery host' : 'Meme Gallery host'
-      host.position.set(1.22,0,-.27)
-      host.userData.camPass = true
-      room.add(host)
-    }).catch(() => { /* Furniture and the host prompt still work when a model cannot load. */ })
+    void import('./studioVenueHosts.ts').then(({ addStudioVenueHost }) => addStudioVenueHost(room, chain))
+      .catch(() => { /* Furniture and the host prompt still work when a model cannot load. */ })
   } }
 }

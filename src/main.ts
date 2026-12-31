@@ -1,3 +1,4 @@
+import { updateStudioVenueHosts } from './studioVenueHosts.ts'
 import { sceneReflectionIntensity } from './roomLighting.ts'
 import {cityOverviewFit,outerDistrictFit,overviewInput,overviewPose,overviewZoom,type CityOverview} from './cityOverview.ts'
 import './cityOverview.css'
@@ -3846,6 +3847,7 @@ const apiAgents = createRemoteAgents(scene)
     const carShapes = ride?.driving && ride.kind === 'car' ? ride.shape() : []
     const avoidance = [...ambientCarObstacles, ...carShapes].filter((o): o is Extract<Obstacle, {kind: 'circle'}> => o.kind === 'circle')
     crowdObstacles = crowd.tick(dt, interiors.inside || homes?.inside ? undefined : { x: pos.x, z: pos.z }, streetBusy, avoidance, inVehicle)
+    if (__STUDIO_TITLE__ && !streetBusy) updateStudioVenueHosts(dt, pos.x, pos.z)
     {
       // Greet: appears beside a resident, leaves 1.5 s after you walk off, and steps aside after 6 s even if
       // you linger in a crowd (comes back the next time you walk up to someone).

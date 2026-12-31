@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFile,writeFile} from 'node:fs/promises'
 import { GET } from '../api/og.ts'
 process.env.VERCEL_ENV = 'preview'
+process.env.VERCEL_URL = 'grind-district-git-studio-redesign-zahra-projects.vercel.app'
 const original=globalThis.fetch
 const seen:string[]=[]
 globalThis.fetch=async (input,init)=>{
@@ -19,6 +20,6 @@ assert.equal(r.headers.get('content-type'),'image/png')
 const bytes=Buffer.from(await r.arrayBuffer())
 assert.equal(bytes.readUInt32BE(16),1024)
 assert.equal(bytes.readUInt32BE(20),512)
-assert.ok(seen.includes('/notify/zahra-studio.png'))
+assert.ok(seen.includes('/notify/zahra-notification-v3.png'))
 await writeFile('/tmp/studio-notification.png',bytes)
 console.log('PASS new mentor notification art, preview source, 1024x512')
