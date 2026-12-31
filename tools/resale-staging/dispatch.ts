@@ -32,6 +32,11 @@ export async function dispatchResale(ctx:Context,input:unknown) {
  switch(v.op) {
   case 'read':
    keys(v,['op']);return ctx.rpc('resale_stage_preferences_read',{p_player:p})
+  case 'checkpoint-read':
+   keys(v,['op']);return ctx.rpc('resale_stage_checkpoint_read',{p_player:p})
+  case 'checkpoint-write':
+   keys(v,['op','balanceRevision','checkpointRevision','checkpoint'])
+   return ctx.rpc('resale_stage_checkpoint_write',{p_player:p,p_balance_revision:revision(v.balanceRevision),p_checkpoint_revision:revision(v.checkpointRevision),p_checkpoint:obj(v.checkpoint)})
   case 'preferences':
    keys(v,['op','balanceRevision','preferenceRevision','preferences'])
    result=await ctx.rpc('resale_stage_preferences_write',{p_player:p,p_balance_revision:revision(v.balanceRevision),p_pref_revision:revision(v.preferenceRevision),p_prefs:obj(v.preferences)})

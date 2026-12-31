@@ -243,3 +243,22 @@ response is never retried automatically.
 
 These tests passed locally. No live city binding, account, wallet or production
 database was changed.
+
+## Versioned city resume checkpoint
+
+`checkpoint.sql` is a separate isolated store for the actual city's position
+and intro acknowledgement. It accepts only `posX`, `posZ`, and `seenIntro`.
+Coordinates are untrusted resume hints, not evidence of visits, purchases,
+course passes or rewards. The service-only read/write operations require the
+authenticated player identity supplied by the server boundary. Writes compare
+both the balance revision and an independent checkpoint revision under the
+same account lock. Stale devices cannot overwrite newer checkpoints.
+
+The staged dispatcher supports `checkpoint-read` and `checkpoint-write`;
+neither accepts a full Save, inventory, wallet, account ID or extra fields.
+This is not wired to the city autosave or live profile endpoint. The existing
+full-save endpoint must be replaced in a separately gated cutover after every
+other verified progress and economy path is integrated.
+
+    PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/checkpoint.check.mts
+    PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/dispatch.check.mts
