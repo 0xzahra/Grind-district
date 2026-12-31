@@ -21,6 +21,10 @@ A city where learners can return as their skills grow, move from introductory le
 | Evidence of learning | Complete the required assessment for a verified certificate. |
 | Mobile and desktop | Explore the city through browser controls on either device. |
 
+![Campus illuminated at night](https://raw.githubusercontent.com/0xzahra/Grind-district/main/docs/readme/campus-white-night.webp)
+
+*Campus after dark.*
+
 ## Explore
 
 [Play Grind District](https://www.grinddistrict.app/) or [visit Discover](https://www.grinddistrict.app/discover).
