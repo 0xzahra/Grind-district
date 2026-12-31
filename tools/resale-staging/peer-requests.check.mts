@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {randomUUID} from 'node:crypto'
+const modulePath=process.env.PGLITE_MODULE;if(!modulePath)throw Error('PGLITE_MODULE required')
+const {PGlite}=await import(modulePath);const db=new PGlite()
+const q=(s:string,a:unknown[]=[])=>db.query(s,a)
+const call=async(fn:string,args:unknown[])=> (await q('select public.'+fn+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') r',args)).rows[0].r
+const create=(a:string,b:string,id:string,n:number,note:string|null=null)=>call('resale_stage_request_create',[a,b,id,n,note])
+const answer=(a:string,id:string,accept:boolean,rev:number|null)=>call('resale_stage_request_answer',[a,id,accept,rev])
+const cancel=(a:string,id:string)=>call('resale_stage_request_cancel',[a,id])
+const snap=(a:string)=>call('resale_stage_snapshot',[a])
+try {
+ await db.exec('create role anon;create role authenticated;create role service_role bypassrls')
+ for(const f of ['schema.sql','snapshot.sql','peer-transfer.sql','peer-requests.sql']) await db.exec(readFileSync(new URL(f,import.meta.url),'utf8'))
+ await q("insert into public.resale_stage_balance(player,earned_cents,toppedup_cents) values('a',0,0),('b',500,1000),('c',10000,0),('d',0,0)")
+ const id=randomUUID()
+ for(const role of ['anon','authenticated']){
+  await db.exec('set role '+role)
+  await assert.rejects(()=>create('a','b',id,750),/permission denied/)
+  await assert.rejects(()=>answer('b',id,true,0),/permission denied/)
+  await assert.rejects(()=>cancel('a',id),/permission denied/)
+ }
+ await db.exec('set role service_role')
+ assert.equal((await create('a','b',id,750,'hello')).already,false)
+ assert.equal((await create('a','b',id,750,'hello')).already,true)
+ await assert.rejects(()=>create('a','b',id,751,'hello'),/mismatch/)
+ await assert.rejects(()=>answer('c',id,true,0),/not found/)
+ await assert.rejects(()=>cancel('c',id),/not found/)
+ await assert.rejects(()=>answer('b',id,true,9),/stale revision/)
+ assert.equal((await snap('b')).revision,0)
+ const accepted=await answer('b',id,true,0);assert.equal(accepted.status,'accepted');assert.equal(accepted.transfer.fee,15)
+ assert.equal((await snap('b')).earned,0);assert.equal((await snap('b')).toppedUp,750)
+ assert.equal((await snap('a')).earned,490);assert.equal((await snap('a')).toppedUp,245)
+ const replay=await Promise.all([answer('b',id,true,0),answer('b',id,true,0)])
+ assert(replay.every(x=>x.already));assert.equal((await snap('a')).revision,1)
+ await assert.rejects(()=>answer('b',id,false,null),/already answered/)
+ await assert.rejects(()=>cancel('a',id),/already answered/)
+ const decline=randomUUID();await create('a','b',decline,100)
+ assert.equal((await answer('b',decline,false,null)).status,'declined')
+ assert.equal((await answer('b',decline,false,null)).already,true)
+ assert.equal((await snap('b')).revision,1)
+ const cancelled=randomUUID();await create('a','b',cancelled,100)
+ assert.equal((await cancel('a',cancelled)).status,'cancelled')
+ assert.equal((await cancel('a',cancelled)).already,true)
+ await assert.rejects(()=>answer('b',cancelled,true,1),/already answered/)
+ const poor=randomUUID();await create('a','d',poor,100)
+ await assert.rejects(()=>answer('d',poor,true,0),/insufficient/)
+ assert.equal((await answer('d',poor,false,null)).status,'declined')
+ // A pre-existing direct transfer must never satisfy a pending request.
+ const collision=randomUUID();await create('d','c',collision,100)
+ const tid=(await q('select transfer_id from public.resale_stage_peer_requests where request_id=$1',[collision])).rows[0].transfer_id
+ await call('resale_stage_peer_send',['c','d',tid,100,0])
+ await assert.rejects(()=>answer('c',collision,true,1),/transfer collision/)
+ assert.equal((await snap('c')).revision,1)
+ assert.equal((await cancel('d',collision)).status,'cancelled')
+ const open=[randomUUID(),randomUUID(),randomUUID()]
+ for(const x of open)await create('a','c',x,100)
+ await assert.rejects(()=>create('a','c',randomUUID(),100),/too many open/)
+ await cancel('a',open[0]);await create('a','c',randomUUID(),100)
+ for(let i=0;i<2;i++){let x=randomUUID();await create('a','b',x,100);await cancel('a',x)}
+ await assert.rejects(()=>create('a','b',randomUUID(),100),/rate limit/)
+ await assert.rejects(()=>create('a','a',randomUUID(),100),/invalid/)
+ await assert.rejects(()=>create('a','missing',randomUUID(),100),/unknown payer/)
+ console.log('PASS request lifecycle: permissions, ownership, fee and provenance, stale and insufficient rollback, idempotency, decline, cancel, limits')
+} finally {await db.close()}

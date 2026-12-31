@@ -65,3 +65,23 @@ Integration requires actual server verifiers for each of the existing earnCash/s
     PGLITE_MODULE=file:///tmp/gd-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/peer-transfer.check.mts
 
 Actual PGlite regression passes mixed-bucket direct send, fee conservation across a recipient's purchase and resale, wrong-account or conflicting replay, stale sender balance, insufficient funds, service-only permissions and rate limit. Remaining: request/accept/reject lifecycle on this same ledger, trusted top-up and all reward verifiers, atomic profile-save/ownership integration and dedicated authenticated preview. No production database, existing user account or wallet touched.
+
+## Peer request lifecycle (isolated)
+
+`peer-requests.sql` extends the shared ledger with pending requests. A request
+does not move credits. Only the designated payer can accept or decline; only
+the requester can cancel. Acceptance calls the same locked, versioned peer
+transfer primitive, preserving credit provenance and the 2% fee. A failed
+transfer leaves the request pending. Replays do not pay twice, and an existing
+direct transfer cannot be attached to a pending request.
+
+```sh
+PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/peer-requests.check.mts
+```
+
+The isolated PostgreSQL test covers role restrictions, ownership, stale and
+insufficient balances, replay, decline, cancellation, transfer collision and
+request limits. The server must authenticate identities before calling these
+functions. No live account, storefront, production migration or wallet is
+connected. The remaining gates are trusted event verification, versioned
+profile and inventory integration, and authenticated preview testing.
