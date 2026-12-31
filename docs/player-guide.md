@@ -1,22 +1,25 @@
 # City and learning guide
 
-## Campus
+## Explore Campus
 
-Choose a topic and open its lesson. Use the available reading, listening or viewing options. Complete the check and review the explanation when you need another attempt. Your learning record appears on the in-game CV after a pass.
+Choose a topic, open its lesson and use an available learning format. Complete the knowledge check. If you need another attempt, review the explanation before retrying.
 
-## Practice in the city
+## Practise in the city
 
-Open the map to find the venue connected to your lesson. Practice labs use simulated balances. Read the task before making a choice and review the result. A practice trade is not a real investment.
+1. Open the map and find the venue connected to your lesson.
+2. Read the task before making a choice.
+3. Review the result and use it to guide your next attempt.
 
-## Certificates
+{% hint style="info" %}
+Practice balances are simulated. They are not withdrawable funds or investment returns.
+{% endhint %}
 
-1. Complete the required lessons for the section.
-2. Open the certificate assessment and follow its instructions.
-3. After a successful graded assessment, review the issued credential.
-4. If you choose an available on-chain option, read the network and wallet confirmation before proceeding.
+## Certificates and CV
 
-The [certificate guide](https://www.grinddistrict.app/certificates) explains verification. Do not share recovery phrases or private keys.
+Complete the required lessons for the section, then open its certificate assessment. After a successful graded assessment, review the issued credential. Optional onchain verification has a separate confirmation step.
 
-## Further learning
+[Certificate information](https://www.grinddistrict.app/certificates)
 
-Visit the [free field guides](https://www.grinddistrict.app/resources) for trading structure, wallet safety and AI evaluation. The [interactive demo](https://www.grinddistrict.app/demo) lets you explore the learning flow before entering the city.
+## Free learning guides
+
+Visit the [resource library](https://www.grinddistrict.app/resources) for guides on trading structure, wallet safety and AI evaluation.
