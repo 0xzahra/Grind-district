@@ -15,6 +15,7 @@ import { practiceLinks, playgroundPracticeButton } from './lessonLinks.ts'
 import './studio.css'
 import { teenLessons, readingFor, type Film } from './studio.ts'
 import { illustrate } from './studioCanvas.ts'
+import { warmLessonMarks } from './lessonSceneCutouts.ts'
 import { downloadLesson } from './lessonDownload.ts'
 import { hasWalletDecisions, walletDecisionPractice } from './walletDecisionPractice.ts'
 import './walletDecisionPractice.css'
@@ -70,7 +71,7 @@ export function studio(f:Film,o:Options){
    const url=shareUrl(f,i)
    if(navigator.share)try{await navigator.share({title:f.title,url});return}catch(e){if((e as Error).name==='AbortError')return}
    try{await navigator.clipboard.writeText(url);status.textContent='Clip link copied'}catch{const a=node('input');a.readOnly=true;a.value=url;status.replaceChildren(a);a.select()}
-  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k,__STUDIO_TITLE__)})}))
+  }),btn('Download',()=>{pause();downloadLesson({...f,draw:(g,t,k)=>illustrate(g,f.beats[k]!,t,k,__STUDIO_TITLE__),...(__STUDIO_TITLE__?{cinematicDraw:(g:CanvasRenderingContext2D,t:number,k:number)=>illustrate(g,f.beats[k]!,t,k,true,true,f.id),warmVisuals:()=>Promise.all(f.beats.map(warmLessonMarks))}:{})})}))
   parent.append(row,status)
  }
  let pause=()=>{}

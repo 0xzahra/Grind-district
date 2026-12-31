@@ -2,7 +2,7 @@ import qrcode from 'qrcode-generator'
 import { nextLesson } from './lessonSequence.ts'
 import { clipKey } from './speech.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
-import { campusVideoSource } from './campusScenePlan.ts'
+import { campusVideoSource,campusScenery,campusLocation } from './campusScenePlan.ts'
 
 export const narration = (line:string) => {
  const key=clipKey(line)
@@ -153,6 +153,8 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  const parts:Blob[]=[]
  let recorder:MediaRecorder|undefined,failed=false
  const scenes=new Map<string,FilmScene>();let activeScene:FilmScene|undefined
+ let rig:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>=null
+ const scenery=new Map<string,HTMLImageElement>()
  try{
   const [allowed]=await Promise.all([exportAccess(signal),audio.resume(),logo.decode(),document.fonts.ready])
   if(!allowed)throw Error('Please sign in again before downloading.')
@@ -162,7 +164,34 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   if(film.cinematicDraw){
    progress('Preparing the city performances and teaching cutouts')
    await film.warmVisuals?.()
-   const sources=[...new Set(film.beats.map((_,i)=>campusVideoSource(film.id,i)))]
+   const device=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean;effectiveType?:string}}
+   const light=(device.deviceMemory!==undefined&&device.deviceMemory<=4)||
+    (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4)||device.connection?.saveData||
+    /2g$|3g$/.test(device.connection?.effectiveType??'')||matchMedia('(prefers-reduced-motion: reduce)').matches
+   if(!light){
+    try{
+     const {campusLiveMentor}=await import('./campusLiveMentor.ts')
+     const candidate=campusLiveMentor(narration(film.beats[0]!.text),'standing',true)
+     if(candidate){
+      if(!candidate.ready)await new Promise<void>(resolve=>{
+       const timer=window.setTimeout(resolve,10000)
+       candidate.canvas.addEventListener('mentorready',()=>{clearTimeout(timer);resolve()},{once:true})
+      })
+      if(candidate.ready){
+       candidate.setAudio(track.getChannelData(0),track.sampleRate)
+       rig=candidate
+       for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
+        signal.throwIfAborted()
+        const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
+       }
+      }else candidate.dispose()
+     }
+    }catch{rig?.dispose();rig=null;scenery.clear()}
+   }
+   // The seated performance remains the original seated plate. Standing and
+   // walking use the same rig as the interactive lesson when available.
+   const sources=[...new Set(film.beats.flatMap((_,i)=>
+    !rig||campusLocation(film.id,i).shot==='seated'?[campusVideoSource(film.id,i)]:[]))]
    for(const source of sources){signal.throwIfAborted();scenes.set(source,await filmScene(source,signal))}
   }
   const expected=track.duration,legacyOutro=film.cinematicDraw?0:3.5,recordDuration=expected+legacyOutro+6
@@ -181,19 +210,26 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
     while(i<last&&time>=starts[i+1]!){
      i++
      if(activeScene){activeScene.video.pause();activeScene.playing=false}
-     activeScene=scenes.get(campusVideoSource(film.id,i))
+     activeScene=!rig||campusLocation(film.id,i).shot==='seated'?scenes.get(campusVideoSource(film.id,i)):undefined
      const entering=activeScene
      if(entering?.ready){entering.video.currentTime=0;void entering.video.play().then(()=>{if(activeScene===entering)entering.playing=true}).catch(()=>{})}
      progress('Recording clip '+(i+1)+' / '+film.beats.length)
     }
     const t=time-starts[i]!,beat=film.beats[i]!
-    if(film.cinematicDraw&&activeScene){
-     const source=activeScene.video,poster=activeScene.poster
+    if(film.cinematicDraw&&(activeScene||rig)){
      g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
-     if(source.readyState>=2&&source.videoWidth&&activeScene.playing)drawCover(g,source,source.videoWidth,source.videoHeight,0,0,720,1280)
-     else drawCover(g,poster,poster.naturalWidth,poster.naturalHeight,0,0,720,1280)
+     if(rig&&campusLocation(film.id,i).shot!=='seated'){
+      const img=scenery.get(campusScenery(film.id,i))
+      if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
+      if(!rig.renderAt(time,t,1/24,campusLocation(film.id,i).shot))throw Error('The mentor renderer stopped. Please retry the recording.')
+      g.drawImage(rig.canvas,0,0,720,1280)
+     }else if(activeScene){
+      const source=activeScene.video,poster=activeScene.poster
+      if(source.readyState>=2&&source.videoWidth&&activeScene.playing)drawCover(g,source,source.videoWidth,source.videoHeight,0,0,720,1280)
+      else drawCover(g,poster,poster.naturalWidth,poster.naturalHeight,0,0,720,1280)
+     }
      const shade=g.createLinearGradient(0,670,0,1280);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231b42');shade.addColorStop(1,'#0a231bd1');g.fillStyle=shade;g.fillRect(0,670,720,610)
-     og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,594,720,448)
+     og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,680,720,410)
      // A modest topic label and standalone caption, rather than a panel.
      g.textAlign='left';g.textBaseline='middle';g.fillStyle='#f7f2e4';g.font='750 22px Arial';g.shadowColor='#061310';g.shadowBlur=5;if(time<3)g.fillText(film.title,50,53,520);g.textAlign='right';g.font='700 23px Arial';g.fillText(String(Math.ceil(expected-time))+'s',670,53);g.shadowBlur=0
      const duration=i===last?expected-starts[i]!:starts[i+1]!-starts[i]!
@@ -233,6 +269,7 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   return file
  }finally{
   if(recorder?.state==='recording')recorder.stop()
+  rig?.dispose()
   for(const {video} of scenes.values()){video.pause();video.removeAttribute('src');video.load()}
   stream.getTracks().forEach(t=>t.stop());void audio.close()
  }

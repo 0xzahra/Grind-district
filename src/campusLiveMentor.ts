@@ -5,7 +5,7 @@ import { releaseHuman, upgradeToHuman } from './humans.ts'
 /** A game-rigged presenter. The same official figure used in the city faces the
  * camera here. Its mouth follows the recorded lesson audio envelope; gestures
  * use the figure's native talk animation. The existing film remains the fallback. */
-export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walking"="standing") {
+export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walking"="standing",offline=false) {
  if(!voiceUrl||typeof WebGL2RenderingContext==='undefined')return null
  const canvas=document.createElement('canvas')
  canvas.className='st-campus-live-mentor'
@@ -15,7 +15,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  catch{return null}
  renderer.debug.checkShaderErrors=import.meta.env.DEV
  renderer.setPixelRatio(1)
- renderer.setSize(540,960,false)
+ renderer.setSize(offline?720:540,offline?1280:960,false)
  renderer.setClearColor(0x000000,0)
  renderer.outputColorSpace=THREE.SRGBColorSpace
  const scene=new THREE.Scene()
@@ -35,7 +35,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  let ready=false,disposed=false,running=false,clock=0,frame=0,last=0,energy:Float32Array|undefined
  const abort=new AbortController()
  let visible=true
- const visibility=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ const visibility=offline||typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
   visible=entries[0]?.isIntersecting??true
   if(!visible){cancelAnimationFrame(frame);frame=0;last=0}
   else if(running&&ready&&!frame)frame=requestAnimationFrame(draw)
@@ -59,39 +59,49 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   }
   return Math.max(0,Math.sin(clock*13.5))*.45
  }
- void (async()=>{
+ function setAudio(data:Float32Array,rate:number){
+  const block=Math.max(1,Math.round(rate/50)),n=Math.ceil(data.length/block),levels=new Float32Array(n)
+  for(let j=0;j<n;j++){
+   let sum=0
+   for(let k=j*block;k<Math.min(data.length,(j+1)*block);k++)sum+=data[k]!**2
+   levels[j]=Math.sqrt(sum/block)
+  }
+  const sorted=Array.from(levels).sort((a,b)=>a-b)
+  const peak=Math.max(.025,sorted[Math.floor(sorted.length*.95)]??.05)
+  energy=levels.map(v=>Math.min(1,Math.max(0,(v/peak-.055)*1.15)))
+ }
+ if(!offline)void (async()=>{
   try{
    const r=await fetch(voiceUrl,{signal:abort.signal})
    if(!r.ok)return
    const decoder=new OfflineAudioContext(1,1,24000)
-   const data=(await decoder.decodeAudioData(await r.arrayBuffer())).getChannelData(0)
-   const n=Math.ceil(data.length/480),levels=new Float32Array(n)
-   for(let j=0;j<n;j++){
-    let sum=0
-    for(let k=j*480;k<Math.min(data.length,(j+1)*480);k++)sum+=data[k]!**2
-    levels[j]=Math.sqrt(sum/480)
-   }
-   const sorted=Array.from(levels).sort((a,b)=>a-b)
-   const peak=Math.max(.025,sorted[Math.floor(sorted.length*.95)]??.05)
-   energy=levels.map(v=>Math.min(1,Math.max(0,(v/peak-.055)*1.15)))
+   setAudio((await decoder.decodeAudioData(await r.arrayBuffer())).getChannelData(0),24000)
   }catch{/* The native speech animation remains available without a waveform. */}
  })()
+ function paint(dt:number,sceneTime:number,pose:typeof shot){
+  root.userData.speechActive=running
+  const walking=pose==='walking'&&sceneTime<1.05&&running
+  root.position.z=walking?-.28+sceneTime*.5:0
+  avatar.step(dt,walking,walking?.8:0)
+  const close=running?(.5-.5*Math.cos(sceneTime*.53)):0
+  camera.fov=36-6.0*close
+  camera.lookAt(0,1.13+.12*close,0)
+  camera.updateProjectionMatrix()
+  renderer.render(scene,camera)
+ }
+ /** Recording uses the same figure and the complete soundtrack clock. */
+ function renderAt(audioTime:number,sceneTime:number,dt:number,pose:typeof shot){
+  if(disposed||!ready||renderer.getContext().isContextLost())return false
+  clock=audioTime;running=true;paint(Math.min(.06,Math.max(.001,dt)),sceneTime,pose)
+  return true
+ }
  function draw(now:number){
   frame=0
   if(disposed||!ready||!visible||document.hidden)return
   const dt=last?Math.min(.06,(now-last)/1000):1/30
   if(running&&last&&dt<.029){frame=requestAnimationFrame(draw);return}
   last=now
-  root.userData.speechActive=running
-  const walking=shot==='walking'&&clock<1.05&&running
-  root.position.z=walking?-.28+clock*.5:0
-  avatar.step(dt,walking,walking?.8:0)
-  // Slight camera moves preserve the figure's proportions and keep the face forward.
-  const close=running?(.5-.5*Math.cos(clock*.53)):0
-  camera.fov=36-6.0*close
-  camera.lookAt(0,1.13+.12*close,0)
-  camera.updateProjectionMatrix()
-  renderer.render(scene,camera)
+  paint(dt,clock,shot)
   if(running)frame=requestAnimationFrame(draw)
  }
  function sync(time:number,on:boolean){
@@ -105,6 +115,6 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   disposed=true;abort.abort();visibility?.disconnect();cancelAnimationFrame(frame)
   releaseHuman(root);renderer.dispose();renderer.forceContextLoss()
  }
- return {canvas,get ready(){return ready},sync,dispose}
+ return {canvas,get ready(){return ready},sync,dispose,setAudio,renderAt}
 }
 
