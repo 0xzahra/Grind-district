@@ -577,7 +577,7 @@ export function studio(f:Film,o:Options){
   }
   clearMentorSource()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?describeCutaway(beat.cutaway,beat.cutawayStage):beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
-  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior,i,!guided):undefined
+  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior,i,true):undefined
   const g=scene.getContext('2d',{alpha:!!presenter})!
   const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')

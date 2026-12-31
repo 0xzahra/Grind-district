@@ -20,7 +20,7 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  stage.dataset.campusLocation=outdoor
  const host=document.createElement('div')
  host.className='st-campus-host'
- // The speaking character is always the live skinned figure, not an image.
+ // Native portrait composition keeps the animated performer separate from teaching art.
  stage.dataset.nativePortrait='true'
  // Keep the words on their own dedicated strip, never on the mentor or the
  // instructional diagram. The full transcript remains below the stage.
@@ -62,7 +62,12 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  host.style.backgroundImage=`url('${campusScenery(lesson,beatIndex)}')`
  if(cutout){
   illustration.classList.add('st-cutout-art')
-  host.append(illustration,caption);stage.append(host)
+  // Separate the diagram from the performer: overlaying it on the scene
+  // obscured the face and produced a tiny second panel on mobile.
+  const visual=document.createElement('div')
+  visual.className='st-campus-visual'
+  visual.append(illustration)
+  stage.append(host,caption,visual)
  }else {stage.append(host,caption,illustration)}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection
@@ -78,10 +83,11 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  status.style.setProperty('display','none','important')
  host.append(status)
  let consent=false,requested=false,disposed=false,clock=0,running=false
- let live:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>|null=null
+ let live:ReturnType<typeof import('./campusAnimatedPortrait.ts').campusAnimatedPortrait>|null=null
  let timeout=0
  const allowed=()=>consent||(!reduced&&!saveData)
  function unavailable(){
+  host.classList.remove('st-campus-loading')
   status.textContent='Animated mentor unavailable on this device. The lesson and diagrams remain available.'
   status.hidden=false;status.style.removeProperty('display')
   hideButton()
@@ -90,17 +96,17 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   if(requested||disposed)return
   if(!allowed()){showButton();return}
   requested=true
-  void import('./campusLiveMentor.ts').then(({campusLiveMentor})=>{
+  host.classList.add('st-campus-loading')
+  void import('./campusAnimatedPortrait.ts').then(({campusAnimatedPortrait})=>{
    if(disposed||!stage.isConnected)return
-   // The native seated footage contains a cap. Use the same cap-free
-   // standing rig for those scenes until a seated animation is available.
-   const candidate=campusLiveMentor(narration(line),shot==='seated'?'standing':shot)
+   // The approved capless portrait is animated independently of the diagram.
+   const candidate=campusAnimatedPortrait(narration(line))
    if(!candidate){unavailable();return}
    live=candidate;candidate.canvas.style.display='none';host.append(candidate.canvas)
    const show=()=>{
     if(disposed||!stage.isConnected)return
     clearTimeout(timeout)
-    stage.classList.add('st-campus-rigged')
+    stage.classList.add('st-campus-rigged');host.classList.remove('st-campus-loading')
     candidate.canvas.style.display='block';hideButton();status.hidden=true;status.style.setProperty('display','none','important')
     candidate.sync(clock,running)
    }
