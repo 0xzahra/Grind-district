@@ -16,7 +16,7 @@ import { posedHuman } from './humans.ts'
 import { RANKS } from './logic.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
 import { ART_PAVILION } from './galleryPlan.ts'
-import gallerySnapshot from './galleryExhibitSnapshot.json'
+import { buildStudioArtPavilion } from './studioArtPavilion.ts'
 
 /** Footprints kept clear of random trees (centre + half extents). */
 export const ESTATE_ZONES = [
@@ -109,33 +109,6 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   {
     const ax=ART_PAVILION.x,az=ART_PAVILION.z,w=25,d=12,h=15.9
     const opal=new THREE.MeshBasicMaterial({color:0xfffbef,toneMapped:false})
-    // Six representative NFT collection covers, identified by exact CoinGecko IDs.
-    // One texture and one merged draw call across all visible window displays.
-    const coverEntries=gallerySnapshot.nfts.filter((n)=>'image' in n&&typeof n.image==='string').slice(0,6)
-    const cv=document.createElement('canvas');cv.width=768;cv.height=512;const c2=cv.getContext('2d')!
-    const coverMap=new THREE.CanvasTexture(cv);coverMap.colorSpace=THREE.SRGBColorSpace
-    const coverGeos:THREE.BufferGeometry[]=[]
-    for(let i=0;i<6;i++){
-      const x=(i%3)*256,z=Math.floor(i/3)*256
-      c2.fillStyle='#f8f3e8';c2.fillRect(x,z,256,256);c2.fillStyle='#143b2d';c2.font='600 17px system-ui';c2.textAlign='center';c2.fillText(coverEntries[i]?.name??'Collection exhibit',x+128,z+242,245)
-    }
-    coverMap.needsUpdate=true
-    let requested=false
-    function requestCovers(){
-      if(requested)return;requested=true
-      coverEntries.forEach((entry,i)=>{
-        if(!('image' in entry)||typeof entry.image!=='string')return
-        let u:URL;try{u=new URL(entry.image)}catch{return}
-        if(u.protocol!=='https:'||u.hostname!=='coin-images.coingecko.com'||!u.pathname.startsWith('/nft_contracts/images/'))return
-        const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>{const cx=(i%3)*256,cz=Math.floor(i/3)*256,k=Math.min(220/img.naturalWidth,220/img.naturalHeight);const iw=img.naturalWidth*k,ih=img.naturalHeight*k;c2.drawImage(img,cx+(256-iw)/2,cz+8+(220-ih)/2,iw,ih);coverMap.needsUpdate=true};img.src=u.href
-      })
-    }
-    function cover(idx:number,x:number,y:number,z:number,side:number){
-      const geom=new THREE.PlaneGeometry(2.35,2.35),uv=geom.getAttribute('uv'),cx=idx%3,cy=Math.floor(idx/3)
-      for(let k=0;k<uv.count;k++)uv.setXY(k,(cx+uv.getX(k))/3,1-(cy+1-uv.getY(k))/2)
-      if(side<0)geom.rotateY(Math.PI)
-      coverGeos.push(geom.translate(x,y,z).toNonIndexed())
-    }
     box(M.stone,w+1.6,.44,d+1.6,ax,0,az)
     for(let l=0;l<3;l++){
       const y=.44+l*5.2
@@ -151,16 +124,8 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
         for(const dx of [-12.4,-10,-7.5,-5,-2.5,2.5,5,7.5,10,12.4])box(M.brass,.09,4.95,.12,ax+dx,y+.25,z)
         for(const tz of [-5.9,-2.9,0,2.9,5.9])box(M.brass,.11,4.95,.09,ax+side*w/2,y+.25,az+tz)
       }
-      // Visible curated white gallery partitions, with premium interior lighting and artwork-like frame silhouettes.
-      for(const px of [-4.2,4.2]){
-        box(M.plaster,3.2,3.65,.18,ax+px,y+.28,az-1.1)
-        for(const side of [-1,1])cover(l*2+(px>0?1:0),ax+px,y+2.25,az-1.1+side*.105,side)
-        box(M.brass,2.8,.07,.42,ax+px,y+4.64,az+1.2)
-        box(opal,2.54,.035,.28,ax+px,y+4.60,az+1.2)
-      }
     }
-    const covers=new THREE.Mesh(mergeGeometries(coverGeos)!,new THREE.MeshBasicMaterial({map:coverMap,toneMapped:false}))
-    covers.name='art-gallery-collection-window-previews';covers.onBeforeRender=(_r,_s,camera)=>{if((camera.position.x-ax)**2+(camera.position.z-az)**2<2500)requestCovers()};scene.add(covers)
+    buildStudioArtPavilion(scene,{x:ax,z:az},posedHuman,hi)
     box(M.plaster,w+1,.48,d+1,ax,h,az)
     // Faceted canopy and a distinctive full-height revolving glass portal.
     for(const dx of [-3.05,3.05])box(M.brass,.25,5.45,.34,ax+dx,.38,az+d/2+.26)
