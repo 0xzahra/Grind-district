@@ -99,7 +99,6 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
   const bin=bins.get(m);if(bin)bin.push(a);else bins.set(m,[a])
  }
  const box=(m:THREE.Material,w:number,h:number,d:number,x:number,y:number,z:number)=>shape(m,new THREE.BoxGeometry(w,h,d),x,y+h/2,z)
- const round=(m:THREE.Material,r:number,h:number,x:number,y:number,z:number)=>shape(m,new THREE.CylinderGeometry(r,r,h,16),x,y+h/2,z)
  function chair(x:number,y:number,z:number) {
   box(mats.green,.62,.12,.64,x,y+.43,z);box(mats.green,.62,.47,.12,x,y+.50,z-.28)
   for(const dx of [-.23,.23])for(const dz of [-.23,.23])box(mats.brass,.045,.43,.045,x+dx,y,z+dz)
