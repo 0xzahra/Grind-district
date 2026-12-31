@@ -1,25 +1,26 @@
-# Purpose and direction
+# Mission and vision
 
-## What is Grind District?
+## The idea
 
-Grind District is a browser-based 3D learning city by ZU LABS LTD. It brings digital skills into a place where learners can make decisions and see the result. Campus, the city and the practice labs connect lessons with action.
+Grind District is a browser based 3D learning city by ZU LABS LTD. It connects short lessons to practical activities so learners can see the consequences of a decision without risking real money.
 
 ## Mission
 
-Make practical digital and financial skills accessible to beginners. Give learners a safe place to practise before they risk real money. Help them build a record of the skills they have demonstrated.
+Make digital and financial skills accessible through interactive learning. Help beginners practise safely and build a record of what they have learned.
 
 ## Vision
 
-A learning city that people can return to as their skills grow. A player should be able to move from a first lesson to more advanced practice and carry a clear record of that work into a career conversation.
+A city where learners can return as their skills grow, move from introductory lessons to practical challenges and carry a useful learning record into career conversations.
 
 ## Product principles
 
-* Keep the 3D city playable on phones and computers.
-* Make the first lesson accessible without a wallet.
-* Keep simulated balances distinct from real funds.
-* Tie credentials to the required assessment rather than a visual badge alone.
-* Preserve existing progress as new lessons and venues are added.
+| Principle | What it means |
+| --- | --- |
+| Accessible entry | Start a guest lesson without a wallet. |
+| Practice first | Learn with simulated balances before making real financial decisions. |
+| Evidence of learning | Complete the required assessment for a verified certificate. |
+| Mobile and desktop | Explore the city through browser controls on either device. |
 
-## Project links
+## Explore
 
-[Play](https://www.grinddistrict.app/) · [Discover](https://www.grinddistrict.app/discover) · [Source repository](https://github.com/0xzahra/Grind-district) · [Game design](GDD.md)
+[Play Grind District](https://www.grinddistrict.app/) or [visit Discover](https://www.grinddistrict.app/discover).
