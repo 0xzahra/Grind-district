@@ -134,3 +134,8 @@
 .st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-host .st-cutout-art{
  inset:auto 0 9%!important;width:100%!important;height:46%!important
 }
+
+.st-story .st-campus-rigged .st-campus-live-mentor{object-fit:contain;object-position:center bottom}
+.st-story .st-campus-rigged:not(.st-campus-cutout-scene) .st-campus-host{
+ position:relative;overflow:hidden;aspect-ratio:4/3;background-size:cover;background-position:center
+}

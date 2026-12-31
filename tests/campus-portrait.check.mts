@@ -10,8 +10,8 @@ for(const t of [-1,0,.25,2,4,8,20,Infinity,NaN]){
 }
 assert(portraitFraming(4).zoom>portraitFraming(0).zoom)
 assert(mentorCameraFrame(4).fov<mentorCameraFrame(0).fov)
-assert.equal(mentorCameraFrame(4,true).fov,36)
-assert.equal(mentorCameraFrame(NaN).fov,36)
+assert.equal(mentorCameraFrame(0,true).fov,36)
+assert.equal(mentorCameraFrame(NaN).fov,34)
 assert(mentorCameraFrame(9).fov>mentorCameraFrame(4).fov)
 for(const [url,max] of [[studioPortraitUrl,150000],[studioPortraitIcon,25000]] as const){
  const path='public'+url

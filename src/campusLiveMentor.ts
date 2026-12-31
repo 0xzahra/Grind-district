@@ -89,6 +89,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   avatar.face(0,1,dt,true)
   const frame=mentorCameraFrame(running?sceneTime:0,pose==='walking')
   camera.fov=frame.fov
+  camera.position.set(0,frame.cameraY,frame.distance)
   camera.lookAt(frame.targetX,frame.targetY,0)
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)

@@ -107,7 +107,7 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  let live:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>|null=null
  let liveRequested=false,liveFailed=false,liveClock=0,liveRunning=false
  function requestLive(){
-  if(liveRequested||!motion||!cutout||!voiced||shot==='seated')return
+  if(liveRequested||!motion||!voiced||shot==='seated')return
   liveRequested=true
   void import('./campusLiveMentor.ts').then(({campusLiveMentor})=>{
    if(!stage.isConnected)return

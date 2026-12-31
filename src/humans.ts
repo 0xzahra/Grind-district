@@ -153,7 +153,11 @@ function motion(sex: string): Promise<Motion> {
 function load(name: HumanModel): Promise<Template> {
   let p = cache.get(name)
   if (!p) {
-    p = loader.loadAsync(`${FIGURES}${name}.glb`).then(async (gltf) => {
+    // Studio's mentor uses the same rig and motion library with a separate
+    // portrait atlas. The original immutable model remains available to production.
+    const modelUrl=__STUDIO_TITLE__&&name==='zahra-mentor-official'
+      ? '/models/figures/r3/zahra-mentor-studio.glb' : `${FIGURES}${name}.glb`
+    p = loader.loadAsync(modelUrl).then(async (gltf) => {
       const scene = gltf.scene
       const info = (scene.userData ?? {}) as { sex?: string; height?: number; hip?: number; regions?: Template['regions']; eye?: Template['eye']; crown?: number }
       let mesh: THREE.SkinnedMesh | null = null

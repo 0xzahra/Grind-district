@@ -14,8 +14,10 @@ export function portraitFraming(time:number, reduced=false) {
 export function mentorCameraFrame(time:number,walking=false) {
  const t=Number.isFinite(time)?Math.max(0,time):0
  const smooth=(v:number)=>{const q=Math.max(0,Math.min(1,v));return q*q*(3-2*q)}
- const close=walking?0:smooth((t-1.15)/2.1)*(1-.72*smooth((t-6)/2.3))
- return {fov:36-8*close, targetX:-.16*close, targetY:1.13+.18*close}
+ const establish=walking?1-smooth((t-.65)/1.8):0
+ const close=smooth((t-1.15)/2.1)*(1-.72*smooth((t-6)/2.3))*(1-establish)
+ return {fov:34+2*establish-7*close, targetX:-.22+.22*establish,
+  targetY:1.36-.23*establish+.12*close, distance:2.55+1.10*establish, cameraY:1.42-.20*establish}
 }
 
 let loaded:Promise<HTMLImageElement>|undefined
