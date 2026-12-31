@@ -262,3 +262,20 @@ other verified progress and economy path is integrated.
 
     PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/checkpoint.check.mts
     PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/dispatch.check.mts
+
+## Checkpoint client and conflict handling
+
+The isolated `checkpoint-client.ts` reads only the server checkpoint and
+serializes writes using the returned balance and checkpoint revisions. It
+validates coordinates, rejects stale responses and drops responses belonging
+to a previous account. On a lost or rejected write it refreshes without
+replaying the write. Its transport must be bound to the verified account and
+replaced on sign-out. The HTTP boundary now returns 409 for stale checkpoint
+revisions, like other revision conflicts.
+
+This is not installed as city autosave. The legacy full-save and economy
+paths still require a reviewed authority cutover. No live account or database
+has been changed.
+
+    node --experimental-strip-types tools/resale-staging/checkpoint-client.check.mts
+    node --experimental-strip-types tools/resale-staging/http-boundary.check.mts

@@ -18,8 +18,12 @@ assert.equal((await handle(req({action:{op:'read'}},'Bearer valid','GET'))).stat
 const ok=await handle(req({action:{op:'read'}},'Bearer valid'));assert.equal(ok.status,200);assert.equal(ok.headers['Cache-Control'],'private, no-store')
 assert.equal(calls,1)
 enabled=false;assert.equal((await handle(req({action:{op:'read'}},'Bearer valid'))).status,404);assert.equal(calls,1)
-const failed=createStageBoundary({...deps,enabled:()=>true,rpc:async()=>{throw Error('stale balance revision')}})
-assert.deepEqual((await failed(req({action:{op:'read'}},'Bearer valid'))).body,{error:'refresh_required'})
+for(const error of ['stale balance revision','stale preference revision','stale checkpoint revision','course version changed']){
+ const failed=createStageBoundary({...deps,enabled:()=>true,rpc:async()=>{throw Error(error)}})
+ const response=await failed(req({action:{op:'checkpoint-read'}},'Bearer valid'))
+ assert.equal(response.status,409)
+ assert.deepEqual(response.body,{error:'refresh_required'})
+}
 const down=createStageBoundary({...deps,enabled:()=>true,rpc:async()=>{throw Error('secret database detail')}})
 assert.deepEqual((await down(req({action:{op:'read'}},'Bearer valid'))).body,{error:'temporarily_unavailable'})
 console.log('PASS disabled boundary, authentication, identity spoofing, authorization, method, cache and error redaction')

@@ -29,7 +29,7 @@ export function createStageBoundary(deps:Dependencies) {
    if(e instanceof RequestError)return reply(e.code==='not_eligible'?403:400,{error:e.code})
    // Do not disclose database details, tokens or account identifiers.
    const message=e instanceof Error?e.message:''
-   if(/stale (balance |preference )?revision|course version changed/i.test(message))return reply(409,{error:'refresh_required'})
+   if(/stale (balance |preference |checkpoint )?revision|course version changed/i.test(message))return reply(409,{error:'refresh_required'})
    if(/insufficient|ownership limit|already own|sell attached|no verified owned purchase/i.test(message))return reply(409,{error:'operation_refused'})
    return reply(503,{error:'temporarily_unavailable'})
   }
