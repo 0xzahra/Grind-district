@@ -93,7 +93,7 @@ export function cabinFit(id: string) {
   const s = SPECS[id] ?? SPECS.tourer!
   const t = (s.cab[0] + s.cab[1]) / 2
   return { half: s.W * .42, base: curve(s.deck)(t) + .042, roof: curve(s.roof)(t),
-    z: (t - .5) * s.L - .1, radius: s.r }
+    z: (t - .5) * s.L - .1, radius: s.r, bonnetZ: s.L * .36, bonnetY: curve(s.deck)(.86) + .19 }
 }
 
 const WELL = 0.27 // how deep the wheel wells go into the body

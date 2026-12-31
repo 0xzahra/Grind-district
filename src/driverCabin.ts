@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { cabinFit } from './finecars.ts'
 
 export function dressDriverCar(model: THREE.Group, id: string) {
-  const { half, base, roof, z, radius } = cabinFit(id)
+  const { half, base, roof, z, radius, bonnetZ, bonnetY } = cabinFit(id)
   const h = roof - base, dash = z + 0.70, side = half * 0.46
   const material = (c: number, m = 0, r = 0.76) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r })
   const hide = new THREE.Group(); hide.name = 'driver cabin'
@@ -73,6 +73,13 @@ export function dressDriverCar(model: THREE.Group, id: string) {
       model.updateWorldMatrix(true,false)
       model.localToWorld(eye.set(side,roof-.055,z-.09))
       model.localToWorld(aim.set(side,roof-.055-.67,z+4.5))
+      camera.position.copy(eye); camera.lookAt(aim)
+    },
+    placeBonnetCamera(camera:THREE.PerspectiveCamera) {
+      // Look over the nose, not through the windscreen or the driver's seat.
+      model.updateWorldMatrix(true,false)
+      model.localToWorld(eye.set(0,bonnetY,bonnetZ))
+      model.localToWorld(aim.set(0,bonnetY-.28,bonnetZ+7))
       camera.position.copy(eye); camera.lookAt(aim)
     },
     update(steer:number,sp:number,max:number,brake:boolean) {

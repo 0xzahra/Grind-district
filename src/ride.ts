@@ -369,14 +369,26 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
   hud.append(spd, unit, line)
   const gear=document.createElement('b');gear.className='rh-gear';gear.textContent='N';gear.setAttribute('aria-label','Gear');if(opts.mode==='race'){hud.classList.add('race-hud');hud.append(gear)}
   const cameraKeys=new AbortController()
+  let cameraView: 'chase'|'driver'|'bonnet' = 'chase'
   if (cabin) {
     const view = document.createElement('button'); view.type='button'; view.className='rh-view'
     // The speed chip is deliberately click-through; only the camera switch accepts taps.
     view.style.pointerEvents='auto'; view.style.minHeight='44px'; line.style.flexShrink='1'; hud.style.alignItems='center'
-    const paint=()=>{ view.textContent=cabin.inside?'Chase view':'Driver seat'; view.setAttribute('aria-pressed',String(cabin.inside)) }
-    view.onclick=()=>{cabin.toggle(!cabin.inside);paint()}; paint(); hud.append(view)
+    const paint=()=>{
+      view.textContent=opts.mode==='race'
+        ? (cameraView==='chase'?'Driver seat':cameraView==='driver'?'Bonnet view':'Chase view')
+        : (cabin.inside?'Chase view':'Driver seat')
+      view.setAttribute('aria-label','Switch camera: '+view.textContent)
+      view.setAttribute('aria-pressed',String(cameraView!=='chase'))
+    }
+    view.onclick=()=>{
+      cameraView=opts.mode==='race'
+        ? (cameraView==='chase'?'driver':cameraView==='driver'?'bonnet':'chase')
+        : (cameraView==='chase'?'driver':'chase')
+      cabin.toggle(cameraView==='driver');paint()
+    }; paint(); hud.append(view)
     if(opts.mode==='race'){
-      view.title='C · switch driver/chase camera'
+      view.title='C · switch chase, driver and bonnet cameras'
       window.addEventListener('keydown',e=>{
         if(e.code!=='KeyC'||e.repeat||hud.hidden||e.ctrlKey||e.metaKey||e.altKey||(e.target as HTMLElement|null)?.closest?.('input,textarea,select,[contenteditable="true"]')||document.body.classList.contains('sheet-open'))return
         e.preventDefault();view.click()
@@ -621,8 +633,8 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
     get heading() { return heading },
     get speed() { return vx * Math.sin(heading) + vz * Math.cos(heading) },
     get driving() { return driving },
-    get inCabin() { return !!cabin?.inside && driving },
-    placeDriverCamera(camera: THREE.PerspectiveCamera) { cabin?.placeCamera(camera) },
+    get inCabin() { return cameraView!=='chase' && driving },
+    placeDriverCamera(camera: THREE.PerspectiveCamera) { if(cameraView==='bonnet') cabin?.placeBonnetCamera(camera); else cabin?.placeCamera(camera) },
     kind: opts.kind,
     mode: opts.mode,
     setNight(value:number){race?.t.setNight(value,x,z)},
@@ -659,7 +671,7 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       }
       return { x: x - Math.sin(heading) * (len / 2 + 1), z: z - Math.cos(heading) * (len / 2 + 1) }
     },
-    park() { if(cabin?.inside) hud.querySelector<HTMLButtonElement>('.rh-view')?.click(); driving = false; vx = vz = 0; steer = 0; reverseHeld = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
+    park() { if(cameraView!=='chase') { cameraView='chase'; cabin?.toggle(false) }; driving = false; vx = vz = 0; steer = 0; reverseHeld = 0; snd.set(0, 0); hud.hidden = true; count.hidden = true; document.body.classList.remove('riding') },
     resume() { driving = true; hud.hidden = false; document.body.classList.add('riding') },
     step(dt: number, input: Input, obstacles: readonly Obstacle[], still: readonly Obstacle[] = obstacles, assisted = false): void {
       if (turbo > 1 && !inTurbo) { inTurbo = true; for (let i = 0; i < turbo; i++) this.step(dt, input, obstacles, still, assisted); inTurbo = false; return }

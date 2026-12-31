@@ -268,7 +268,7 @@ export function createDriveUi(toast: (m: string) => void, arrived: (title: strin
     if(racing&&(e.code==='ShiftLeft'||e.code==='ShiftRight')){held.handbrake=true;e.preventDefault()}
     if(racing&&e.code==='KeyX'&&!e.repeat){held.reset=true;e.preventDefault()}
   })
-  window.addEventListener('keyup', (e) => { if (e.code === 'KeyH') hornOn(false); if (e.code === 'Space') held.brake = false; if(e.code==='ShiftLeft')held.handbrake=false })
+  window.addEventListener('keyup', (e) => { if (e.code === 'KeyH') hornOn(false); if (e.code === 'Space') held.brake = false; if(e.code==='ShiftLeft'||e.code==='ShiftRight')held.handbrake=false })
 
   let route: P[] | null = null, title = '', stuckT = 0, backT = 0, queued = 0
   let cab: { label: string; stop: () => void } | null = null
