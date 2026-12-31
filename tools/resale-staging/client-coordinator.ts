@@ -37,8 +37,11 @@ export class ResaleCoordinator {
   // Projection validates every receipt and excludes sold items. Never union
   // local inventory or accept a client balance as a server snapshot.
   const p=projectResale(this.player,Math.max(0,this.revision),s,s.legacy!,this.catalog,cosmetic)
-  this.revision=s.revision;this.prefRevision=e.preferenceRevision;this.current=e
+  // Advance the high-water marks even if local application fails, but never
+  // permit a mutation until the corresponding snapshot has been applied.
+  this.revision=s.revision;this.prefRevision=e.preferenceRevision;this.current=null
   this.apply(p,e.preferences)
+  this.current=e
   return true
  }
  async refresh(cosmetic:Cosmetic={}){
@@ -58,7 +61,8 @@ export class ResaleCoordinator {
    try{
     const response=await this.transport(a) as {result:unknown;snapshot:unknown}
     if(g!==this.generation)throw Error('Account changed')
-    this.accept(response.snapshot,g,cosmetic)
+    if(!this.accept(response.snapshot,g,cosmetic) && !await this.refresh(cosmetic))
+     throw Error('Refresh required after confirmed mutation')
     return response.result
    }catch(e){
     // A network loss can follow a committed transaction. Refresh, but never
