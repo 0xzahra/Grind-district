@@ -1,19 +1,27 @@
 # Getting started
 
-## Play in your browser
+## Before you begin
 
-1. Open [Grind District](https://www.grinddistrict.app/) on your phone or computer.
-2. Choose the first lesson or enter the city. Follow the age and privacy prompts shown for your route.
-3. In Campus choose a lesson. Read it or use an available listening or viewing option.
-4. Complete the lesson checks and follow the practice prompt.
-5. Open your CV to see the learning recorded in the game.
+Open [Grind District](https://www.grinddistrict.app/) in a browser with JavaScript and WebGL enabled. You can start as a guest.
+
+## Your first lesson
+
+1. Select **Try First Lesson** or enter the city.
+2. Follow the age and privacy prompts shown on your route.
+3. Open the lesson and choose an available reading, listening or viewing option.
+4. Complete the knowledge check and follow the practice prompt.
+5. Open your CV to review the learning recorded in the game.
+
+{% hint style="info" %}
+A lesson pass is not the same as a verified section certificate. Follow the separate assessment instructions for a certificate.
+{% endhint %}
 
 ## Move around
 
-On a computer use WASD or the arrow keys to move. Drag to look around. Use the interaction prompt when you reach a venue. On a phone use the on-screen movement control and touch the venue prompt.
+| Computer | Phone |
+| --- | --- |
+| Use WASD or the arrow keys to move. Drag to look around. | Use the on-screen movement control and touch the interaction prompt. |
 
-If the city does not load, check that JavaScript and WebGL are enabled. Try the [interactive demo](https://www.grinddistrict.app/demo) or the [game guide](https://www.grinddistrict.app/how-it-works) while you troubleshoot.
+## If the city does not load
 
-## Save progress
-
-Sign in when you want supported account features across devices. Check that you use the same account on each device. A lesson pass and a verified section certificate are not the same thing. Follow the assessment instructions for the certificate you want.
+Check that JavaScript and WebGL are enabled. You can still explore the [interactive demo](https://www.grinddistrict.app/demo) and [game guide](https://www.grinddistrict.app/how-it-works).
