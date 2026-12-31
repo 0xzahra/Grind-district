@@ -108,7 +108,6 @@ export function createEstate(scene: THREE.Scene, o: { graphics: Graphics; obstac
   // The doorway retains its original accessible landing and leads to the full-size interior.
   {
     const ax=ART_PAVILION.x,az=ART_PAVILION.z,w=25,d=12,h=15.9
-    const opal=new THREE.MeshBasicMaterial({color:0xfffbef,toneMapped:false})
     box(M.stone,w+1.6,.44,d+1.6,ax,0,az)
     for(let l=0;l<3;l++){
       const y=.44+l*5.2
