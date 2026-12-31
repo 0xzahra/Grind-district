@@ -18,7 +18,7 @@ export async function bindResaleStorefront(o:Options){
  let quotes:Projection['refundable']=[],active=true,valid=false
  const coordinator=new ResaleCoordinator(o.player,o.transport,o.catalog,(p,prefs)=>{
   if(!active||!o.authorityReady())throw Error('Storefront disabled')
-  quotes=p.refundable;o.apply(p,prefs)
+  try{o.apply(p,prefs);quotes=p.refundable}catch(e){valid=false;quotes=[];throw e}
  })
  await coordinator.refresh(o.cosmetic())
  if(!o.authorityReady())throw Error('Storefront disabled')
@@ -26,7 +26,9 @@ export async function bindResaleStorefront(o:Options){
   quotes:()=>active&&valid&&o.authorityReady()?quotes:[],
   refresh:async()=>{
    if(!active||!o.authorityReady())throw Error('Storefront disabled')
-   await coordinator.refresh(o.cosmetic());valid=true
+   valid=false
+   if(!await coordinator.refresh(o.cosmetic()))throw Error('Refresh required')
+   valid=true
   },
   label:o.label,
   sell:async receipt=>{
