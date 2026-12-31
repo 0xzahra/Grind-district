@@ -109,10 +109,17 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
   box(mats.stone,1.3,.10,.55,x,y+.31,z+1)
   for(const dx of [-.45,.45])box(mats.brass,.07,.31,.07,x+dx,y,z+1)
  }
- const canvas=document.createElement('canvas');canvas.width=canvas.height=SIZE
- const ctx=canvas.getContext('2d')!
- for(let i=0;i<36;i++)study(ctx,i)
- const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=high?4:1
+ // Start with a small atlas. The full artwork and token requests are only
+ // allocated when the player approaches the waterfront.
+ function atlas(scale:number){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=Math.round(SIZE*scale)
+  const ctx=canvas.getContext('2d')!;ctx.scale(scale,scale)
+  for(let i=0;i<36;i++)study(ctx,i)
+  ctx.setTransform(1,0,0,1,0,0)
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=high?4:1
+  return {ctx,map}
+ }
+ let {ctx,map}=atlas(.25)
  const artGeos:THREE.BufferGeometry[]=[]
  // Each panel has two separately framed works on each side. The front
  // works can resolve to real token imagery; the reverse shows original studies.
@@ -165,7 +172,8 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
  }
  const pictureGeo=mergeGeometries(artGeos)!
  artGeos.forEach(g=>g.dispose())
- const pictures=new THREE.Mesh(pictureGeo,new THREE.MeshBasicMaterial({map,toneMapped:false,side:THREE.DoubleSide}))
+ const artMaterial=new THREE.MeshBasicMaterial({map,toneMapped:false,side:THREE.DoubleSide})
+ const pictures=new THREE.Mesh(pictureGeo,artMaterial)
  pictures.name='Thirty-six framed museum works';root.add(pictures)
  // A readable desk sign is separate from the artwork, not a window billboard.
  const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=96
@@ -205,6 +213,8 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
  pictures.onBeforeRender=(_r,_s,camera)=>{
   if(started||Math.hypot(camera.position.x-at.x,camera.position.z-at.z)>55)return
   started=true
+  const small=map,full=atlas(1);ctx=full.ctx;map=full.map
+  artMaterial.map=map;artMaterial.needsUpdate=true;small.dispose()
   // Native human rigs are loaded only when visitors approach the waterfront.
   const people=new THREE.Group();people.name='Museum staff and visitors';root.add(people)
   const add=(model:Model,pose:'stand'|'sit',x:number,y:number,z:number,ry:number)=>{
@@ -216,7 +226,7 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
    const y=.71+level*5.2
    add((['man2','woman1','man3'] as Model[])[level]!,'sit',8.6,y,3.35,0)
    add((['woman4','man1','woman3'] as Model[])[level]!,'stand',2.6,y,1.55,Math.PI)
-   if(high){
+   if(high&&!matchMedia('(pointer: coarse)').matches){
     add((['man1','woman2','man4'] as Model[])[level]!,'stand',-4.5,y,1.0,Math.PI*.8)
     add((['woman1','man3','woman4'] as Model[])[level]!,'sit',5.9,y,3.3,0)
    }
@@ -226,13 +236,21 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
  return root
 }
 
-/** Original study walls complement the separately identified on-chain exhibits.
- * These works are original decorative studies, not token or collection images. */
-export function addMuseumStudyWall(parent:THREE.Group, centre:{x:number;z:number}, y:number, level:number) {
+let sharedStudies:THREE.CanvasTexture|undefined
+function sharedStudyAtlas(){
+ if(sharedStudies)return sharedStudies
  const canvas=document.createElement('canvas');canvas.width=canvas.height=SIZE
  const ctx=canvas.getContext('2d')!
  for(let i=0;i<36;i++)study(ctx,i)
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4
+ sharedStudies=new THREE.CanvasTexture(canvas)
+ sharedStudies.colorSpace=THREE.SRGBColorSpace;sharedStudies.anisotropy=4
+ return sharedStudies
+}
+
+/** Original study walls complement the separately identified on-chain exhibits.
+ * These works are original decorative studies, not token or collection images. */
+export function addMuseumStudyWall(parent:THREE.Group, centre:{x:number;z:number}, y:number, level:number) {
+ const texture=sharedStudyAtlas()
  const frames:THREE.BufferGeometry[]=[],faces:THREE.BufferGeometry[]=[]
  for(const [j,dx] of [-13,-9,-5,5,9,13].entries()){
   const tile=(level*6+j+18)%36, x=centre.x+dx, z=centre.z+15.45

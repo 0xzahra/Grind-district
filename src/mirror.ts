@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { getSave } from './state.ts'
+import { beginReflection,endReflection,inReflection,reflectionDue,reflectionSize } from './reflectionBudget.ts'
 
 const coarse = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
@@ -13,7 +14,7 @@ function pictureSize(): [number, number] {
   const dpr = Math.min(coarse() ? 2 : 2.5, window.devicePixelRatio || 1)
   const g = getSave().graphics
   const k = g === 'low' ? 0.6 : g === 'medium' ? 0.85 : 1
-  return [Math.round(Math.min(2048, window.innerWidth * dpr * k)), Math.round(Math.min(2048, window.innerHeight * dpr * k))]
+  return reflectionSize(window.innerWidth*dpr*k,window.innerHeight*dpr*k,coarse(),g)
 }
 
 export function sharpMirror(w: number, h: number, opts: { near?: number; tint?: number } = {}): THREE.Mesh {
@@ -25,12 +26,21 @@ export function sharpMirror(w: number, h: number, opts: { near?: number; tint?: 
   const draw = m.onBeforeRender
   const at = new THREE.Vector3(), face = new THREE.Vector3(), toEye = new THREE.Vector3()
   const near = opts.near ?? 7.5
+  let last=-Infinity
+  const lastPosition=new THREE.Vector3(Infinity,Infinity,Infinity),lastRotation=new THREE.Quaternion()
   m.onBeforeRender = function (renderer, scene, camera, geometry, material, group) {
+    if(inReflection())return
     m.getWorldPosition(at)
     face.set(0, 0, 1).transformDirection(m.matrixWorld)
     toEye.copy(camera.position).sub(at)
     if (toEye.lengthSq() > near * near || toEye.dot(face) <= 0) return
-    draw.call(this, renderer, scene, camera, geometry, material, group)
+    const now=performance.now()
+    const moved=lastPosition.distanceToSquared(camera.position)>.0025||lastRotation.angleTo(camera.quaternion)>.02
+    if(!reflectionDue(now,last,moved,coarse())||!beginReflection())return
+    try {
+      draw.call(this,renderer,scene,camera,geometry,material,group)
+      last=now;lastPosition.copy(camera.position);lastRotation.copy(camera.quaternion)
+    } finally {endReflection()}
   }
   // Follow the screen size; once the mirror's room is gone, let its picture go too.
   const inScene = () => { let o: THREE.Object3D | null = m; while (o) { if ((o as THREE.Scene).isScene) return true; o = o.parent } return false }

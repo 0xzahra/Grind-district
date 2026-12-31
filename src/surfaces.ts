@@ -3,9 +3,10 @@
 // High adds a real mirror pass on polished floors, so people, lamps and furniture reflect in the boards.
 import * as THREE from 'three'
 import type { Graphics } from './logic.ts'
+import { beginReflection,endReflection,inReflection,reflectionDue } from './reflectionBudget.ts'
 
 export type FloorKind = 'wood' | 'stone' | 'tile' | 'rubber' | 'carpet'
-type Entry = { mat: THREE.MeshStandardMaterial; normal: THREE.Texture | null; rough: THREE.Texture | null; matte: number; sheen: number; relief: number }
+type Entry = { mat: THREE.MeshStandardMaterial; normal: THREE.Texture | null; rough: THREE.Texture | null; matte: number; sheen: number; relief: number; prepare?:()=>void; requested?:boolean }
 
 const DIR = '/tex/surf/'
 const loader = new THREE.TextureLoader()
@@ -27,13 +28,14 @@ async function tile(file: string, srgb: boolean, rx: number, ry: number): Promis
   const t = (await image(file, srgb)).clone()
   t.wrapS = t.wrapT = THREE.RepeatWrapping
   t.repeat.set(rx, ry)
-  t.anisotropy = 8
+  t.anisotropy = window.matchMedia('(pointer: coarse)').matches ? 4 : 8
   t.needsUpdate = true
   return t
 }
 
 function apply(e: Entry): void {
   const rich = tier !== 'low'
+  if(rich&&!e.requested&&e.prepare){e.requested=true;e.prepare()}
   const want = rich ? e.normal : null
   if (e.mat.normalMap !== want || e.mat.roughnessMap !== (rich ? e.rough : null)) {
     e.mat.normalMap = want
@@ -69,15 +71,19 @@ export function floorFinish(mat: THREE.MeshStandardMaterial, kind: FloorKind, w:
   entries.push(e)
   apply(e)
   if (f.colour) void tile(f.colour, true, rx, ry).then((t) => { mat.map = t; mat.needsUpdate = true }).catch(() => undefined)
-  if (f.normal) void tile(f.normal, false, rx, ry).then((t) => { e.normal = t; apply(e) }).catch(() => undefined)
-  if (f.rough) void tile(f.rough, false, rx, ry).then((t) => { e.rough = t; apply(e) }).catch(() => undefined)
+  e.prepare=()=>{
+    if(f.normal)void tile(f.normal,false,rx,ry).then(t=>{e.normal=t;apply(e)}).catch(()=>undefined)
+    if(f.rough)void tile(f.rough,false,rx,ry).then(t=>{e.rough=t;apply(e)}).catch(()=>undefined)
+  }
+  if(tier!=='low')apply(e)
 }
 
 /** Trowelled plaster on walls: relief only, the wall keeps its own colour. */
 export function wallFinish(mat: THREE.MeshStandardMaterial, rx = 4, ry = 1.4): void {
   const e: Entry = { mat, normal: null, rough: null, matte: mat.roughness, sheen: Math.min(mat.roughness, 0.86), relief: 0.7 }
   entries.push(e)
-  void tile('plaster_n.webp', false, rx, ry).then((t) => { e.normal = t; apply(e) }).catch(() => undefined)
+  e.prepare=()=>{void tile('plaster_n.webp',false,rx,ry).then(t=>{e.normal=t;apply(e)}).catch(()=>undefined)}
+  if(tier!=='low')apply(e)
 }
 
 // ---- polished floors: a planar mirror, High only ----
@@ -115,9 +121,10 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
       #include <opaque_fragment>`)
   }
   mat.customProgramCacheKey = () => 'gloss-floor'
-  let frame = -1
+  let frame = -1,lastRender=-Infinity
+  const lastPosition=new THREE.Vector3(Infinity,Infinity,Infinity),lastRotation=new THREE.Quaternion()
   mesh.onBeforeRender = (renderer, scene, camera) => {
-    if (uniforms.uMirror.value <= 0 || scene.overrideMaterial || renderer.info.render.frame === frame) return
+    if (inReflection() || uniforms.uMirror.value <= 0 || scene.overrideMaterial || renderer.info.render.frame === frame) return
     if (!(camera as THREE.PerspectiveCamera).isPerspectiveCamera) return
     // Same construction as three's Reflector: mirror the camera in the floor plane and clip at the floor.
     pos.setFromMatrixPosition(mesh.matrixWorld)
@@ -126,6 +133,9 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
     normal.set(0, 0, 1).applyMatrix4(rot)
     view.subVectors(pos, camPos)
     if (view.dot(normal) > 0 || view.lengthSq() > 42*42) return
+    const now=performance.now()
+    const moved=lastPosition.distanceToSquared(camera.position)>.0025||lastRotation.angleTo(camera.quaternion)>.02
+    if(!reflectionDue(now,lastRender,moved,false))return
     frame = renderer.info.render.frame
     if (!rt) { rt = new THREE.WebGLRenderTarget(SIZE, SIZE, { samples: 0 }); uniforms.tMirror.value = rt.texture }
     view.reflect(normal).negate().add(pos)
@@ -145,6 +155,7 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
     q.set((Math.sign(clip.x) + pm[8]!) / pm[0]!, (Math.sign(clip.y) + pm[9]!) / pm[5]!, -1, (1 + pm[10]!) / pm[14]!)
     clip.multiplyScalar(2 / clip.dot(q))
     pm[2] = clip.x; pm[6] = clip.y; pm[10] = clip.z + 1 - 0.003; pm[14] = clip.w
+    if(!beginReflection())return
     mesh.visible = false
     const prevTarget = renderer.getRenderTarget(), prevXr = renderer.xr.enabled, prevShadow = renderer.shadowMap.autoUpdate
     renderer.xr.enabled = false
@@ -154,6 +165,7 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
       renderer.state.buffers.depth.setMask(true)
       if (renderer.autoClear === false) renderer.clear()
       renderer.render(scene, vCam)
+      lastRender=now;lastPosition.copy(camera.position);lastRotation.copy(camera.quaternion)
     } finally {
       renderer.xr.enabled = prevXr
       renderer.shadowMap.autoUpdate = prevShadow
@@ -161,6 +173,7 @@ export function glossFloor(mesh: THREE.Mesh, strength = 0.24): void {
       const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport
       if (viewport !== undefined) renderer.state.viewport(viewport)
       mesh.visible = true
+      endReflection()
     }
   }
 }

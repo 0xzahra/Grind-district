@@ -4,7 +4,7 @@ import './campusPresenter.css'
 
 export type VisualClock = (time:number,running:boolean,rate:number,duration?:number)=>void
 
-import {campusLocation,campusVideoSource} from './campusScenePlan.ts'
+import {campusLocation,campusVideoSource,campusScenery} from './campusScenePlan.ts'
 export {campusSet,campusShot,campusScenery,campusLocation,campusVideoSource} from './campusScenePlan.ts'
 export type {CampusShot} from './campusScenePlan.ts'
 
@@ -72,12 +72,51 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   host.append(actor,illustration,caption);stage.append(host)
 
  }else {host.append(actor);stage.append(host,caption,illustration)}
- const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection
- const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
+ const device=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean;effectiveType?:string}}
+ const connection=device.connection
+ // Small devices and slow connections keep the sharp poster and cutouts.
+ // They never download a presenter video or load the 3D renderer.
+ const constrained=(device.deviceMemory!==undefined&&device.deviceMemory<=4)||
+  (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4)||!!connection?.saveData||
+  /(^|-)2g$|^3g$/.test(connection?.effectiveType??'')
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!constrained
+ let live:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>|null=null
+ let liveRequested=false,liveFailed=false,liveClock=0,liveRunning=false
+ function requestLive(){
+  if(liveRequested||!motion||!cutout||!voiced||shot==='seated')return
+  liveRequested=true
+  void import('./campusLiveMentor.ts').then(({campusLiveMentor})=>{
+   if(!stage.isConnected)return
+   const candidate=campusLiveMentor(narration(line),shot)
+   if(!candidate){liveFailed=true;return}
+   live=candidate
+   live.canvas.style.display='none';host.append(live.canvas)
+   const show=()=>{
+    if(!stage.isConnected)return
+    actor.pause();actor.removeAttribute('src');actor.load();actor.style.display='none'
+    host.style.backgroundImage="url('"+campusScenery(lesson,beatIndex)+"')"
+    stage.classList.add('st-campus-rigged')
+    candidate.canvas.style.display='block';candidate.sync(liveClock,liveRunning)
+   }
+   const timeout=window.setTimeout(()=>{
+    if(!candidate.ready){candidate.dispose();live=null;liveFailed=true}
+   },10000)
+   candidate.canvas.addEventListener('mentorready',()=>{clearTimeout(timeout);show()},{once:true})
+   if(candidate.ready){clearTimeout(timeout);show()}
+   const observer=new MutationObserver(()=>{
+    if(!stage.isConnected){observer.disconnect();clearTimeout(timeout);candidate.dispose()}
+   })
+   observer.observe(document.body,{childList:true,subtree:true})
+  }).catch(()=>{liveFailed=true})
+ }
  let enabled=false,failed=false
  actor.addEventListener('error',()=>{failed=true;actor.removeAttribute('src');actor.load()},{once:true})
  function sync(time:number,running:boolean,rate:number,duration?:number) {
   showPhrase(time,duration)
+  liveClock=time;liveRunning=running
+  if(running)requestLive()
+  if(live?.ready){live.sync(time,running);return}
+  if(liveRequested&&!liveFailed)return
   if(failed||!voiced||!motion)return
   if(!running){enabled=false;if(!actor.paused)actor.pause();return}
   if(!actor.hasAttribute('src'))actor.src=source+'.mp4'

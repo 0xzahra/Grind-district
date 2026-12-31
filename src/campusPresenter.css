@@ -84,3 +84,18 @@
  from {transform:scale(1.015)}
  to {transform:scale(1.065)}
 }
+
+/* The game figure is rendered at its native proportions over the city view.
+   Cutouts and captions remain independent of the camera. */
+.st-story .st-campus-rigged .st-campus-host{
+ background-size:cover!important;background-position:center!important
+}
+.st-story .st-campus-rigged .st-campus-live-mentor{
+ position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none
+}
+.st-story .st-campus-rigged .st-cutout-art{z-index:3}
+.st-story .st-campus-rigged .st-campus-kinetic{z-index:4}
+
+.st-story .st-campus-rigged .st-campus-host .st-cutout-art{
+ bottom:14%!important;height:39%!important
+}

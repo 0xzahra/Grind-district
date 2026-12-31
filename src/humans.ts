@@ -899,8 +899,8 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         const gait = !moving ? 0 : root.userData.walkOnly || speed < pace.walk * 1.75 ? 1 : speed < pace.jog * 1.6 ? 2 : 3
         // Talking: chatting with a neighbour, or saying a line to you (userData.talkUntil, a performance.now() time).
         const now = performance.now()
-        const speaking = !moving && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now || (__STUDIO_TITLE__&&root.userData.speechActive))
-        const chat = speaking && !!talk
+        const speaking = (!moving || !!root.userData.cinematic) && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now || (__STUDIO_TITLE__&&root.userData.speechActive))
+        const chat = speaking && !!talk && !moving
         const open=__STUDIO_TITLE__&&root.userData.speechExpected
           ? (root.userData.speechActive?(root.userData.speechMouth?.()??mouthOpen(now/1000+(root.id%7))):0)
           : mouthOpen(now/1000+(root.id%7))
@@ -1032,7 +1032,7 @@ export function setMixerViewer(camera: THREE.Camera): void {
 }
 const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 function mixerLod(root: THREE.Object3D): number {
-  if (!viewReady || root.userData.player) return 0
+  if (!viewReady || root.userData.player || root.userData.cinematic) return 0
   root.getWorldPosition(lodSphere.center)
   lodSphere.center.y += 0.9
   if (!viewFrustum.intersectsSphere(lodSphere)) return 0.5

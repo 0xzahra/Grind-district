@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import {beginReflection,endReflection,inReflection,reflectionDue,reflectionSize} from '../src/reflectionBudget.ts'
+assert.equal(inReflection(),false)
+assert.equal(beginReflection(),true)
+assert.equal(inReflection(),true)
+assert.equal(beginReflection(),false)
+endReflection()
+assert.equal(inReflection(),false)
+assert.equal(reflectionDue(0,-Infinity,true,true),true)
+assert.equal(reflectionDue(32,0,true,true),false)
+assert.equal(reflectionDue(33,0,true,true),true)
+assert.equal(reflectionDue(124,0,false,false),false)
+assert.equal(reflectionDue(125,0,false,false),true)
+assert.deepEqual(reflectionSize(2160,4800,true,'high'),[461,1024])
+assert.deepEqual(reflectionSize(800,600,true,'high'),[800,600])
+assert.deepEqual(reflectionSize(3840,2160,false,'high'),[1536,864])
+assert.deepEqual(reflectionSize(0,0,true,'low'),[1,1])
+console.log('PASS reflection recursion, cadence and resolution budgets')

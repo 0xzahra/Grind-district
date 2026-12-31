@@ -212,6 +212,9 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
       }
       // Suspended original studies and a quiet lounge make each upper floor a gallery, not a directory wall.
       addMuseumStudyWall(levelGroup,C,y,l)
+      for(const dx of [-13,-9,-5,5,9,13]){
+        A.block(l,{x0:C.x+dx-1.1,z0:C.z+15.32,x1:C.x+dx+1.1,z1:C.z+15.56})
+      }
       const upholstery=std(0x275746,.78), oakTrim=std(0x80583c,.68)
       for(const x of [C.x-9,C.x+9]){
         const z=C.z-5
@@ -222,13 +225,14 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
         for(const dx of [-.4,.4])cube(levelGroup,.06,.3,.38,brass,x+dx,y+.15,z+1.25,false)
         A.block(l,{x0:x-1.8,z0:z-.5,x1:x+1.8,z1:z+.5})
         A.block(l,{x0:x-.6,z0:z+.94,x1:x+.6,z1:z+1.56})
+        if(matchMedia('(pointer: coarse)').matches&&x>C.x)continue
         const seated=person(x<C.x?'woman1':'man2',{pose:'sit',seatY:.57,height:1.7,restHands:true,detail:.25})
         seated.position.set(x,y,z);levelGroup.add(seated)
       }
       const galleryVisitors:Array<[Parameters<typeof person>[0],number,number,number]>=[
         ['woman3',-14,-2,Math.PI/2],['man4',14,-2,-Math.PI/2],['woman4',1,8,Math.PI]
       ]
-      for(const [model,dx,dz,turn] of galleryVisitors){
+      for(const [model,dx,dz,turn] of (matchMedia('(pointer: coarse)').matches?galleryVisitors.slice(0,1):galleryVisitors)){
         const visitor=person(model,{pose:'stand',height:1.72,detail:.25})
         visitor.position.set(C.x+dx,y,C.z+dz);visitor.rotation.y=turn;levelGroup.add(visitor)
         A.block(l,{x0:C.x+dx-.28,z0:C.z+dz-.28,x1:C.x+dx+.28,z1:C.z+dz+.28})
