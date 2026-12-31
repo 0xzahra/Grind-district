@@ -129,3 +129,25 @@ only in the isolated test environment; the test does not deploy it anywhere.
 
 The local database regression covers denied proof writes, failed grades,
 cross-account claims, stale revisions, zero rewards and replay protection.
+
+## Server-graded quick-check steps (isolated)
+
+The server-only `course-step.ts` adapter uses the actual course bank to
+validate a single answer. It derives the question count and correctness; the
+browser supplies only the course, question index and selected choice. The
+authenticated handler must derive player identity from the verified session.
+Only the server may invoke `course-step.sql` with the derived values.
+
+The database remembers the first miss per question, prevents later answers
+from erasing it, and awards the existing 1500-cent maximum proportionally
+when all questions are solved. It uses the existing locked settlement and
+per-course receipt, so replay cannot pay twice. Course length changes fail
+closed. Both the standard course and marketing studio rounding paths are preserved.
+Legacy reward migration and versioning of course content remain required.
+
+    node --experimental-strip-types tools/resale-staging/course-step-bank.check.mts
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/course-step.check.mts
+
+The bank test checks every actual choice. The isolated database test covers
+first-miss tracking, rounding, account isolation, permissions and replay.
+No handler is exposed, and no live account or production database is touched.
