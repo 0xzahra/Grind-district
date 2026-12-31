@@ -31,3 +31,22 @@ assert.deepEqual(calls,['read','buy','read'])
 await d.mutate({op:'sell',receipt:'r1'})
 assert.deepEqual(calls,['read','buy','read','sell'])
 console.log('PASS out-of-order snapshots, sold ownership, account switching, lost response and no automatic financial retry')
+
+let remote=1, failApply=false, operations:string[]=[]
+const e=new ResaleCoordinator('a',async a=>{
+ operations.push(String(a.op))
+ if(a.op==='read')return env('a',remote,remote>1)
+ return {result:{ok:true},snapshot:env('a',++remote,remote>1)}
+},catalog,()=>{if(failApply)throw Error('local apply failed')})
+await e.refresh()
+remote=2;failApply=true
+await assert.rejects(()=>e.refresh(),/local apply failed/)
+await assert.rejects(()=>e.mutate({op:'sell',receipt:'r1'}),/Refresh your account first/)
+assert.deepEqual(operations,['read','read'])
+remote=1;failApply=false
+assert.equal(await e.refresh(),false) // failed revision 2 must not be rolled back
+await assert.rejects(()=>e.mutate({op:'sell',receipt:'r1'}),/Refresh your account first/)
+remote=2;assert.equal(await e.refresh(),true)
+await e.mutate({op:'sell',receipt:'r1'})
+assert.deepEqual(operations,['read','read','read','read','sell'])
+console.log('PASS failed local apply blocks mutations and preserves high-water revision until recovery')
