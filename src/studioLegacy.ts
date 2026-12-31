@@ -37,7 +37,7 @@ export function studio(f:Film,o:Options){
  const root=node('section','studio');root.setAttribute('aria-label',f.title);root.tabIndex=-1
  const picks:number[]=f.checks.map(()=>-1),missed=new Set<number>(),skipped=new Set<number>()
  const params=new URLSearchParams(location.search)
- const opening=!o.junior&&!o.skipOpening&&isEnglish()&&params.get('mentorClipPilot')!=='0'
+ const opening=!__STUDIO_TITLE__&&!o.junior&&!o.skipOpening&&isEnglish()&&params.get('mentorClipPilot')!=='0'
   &&!params.has('clip')&&params.get('lessonOpening')!=='0'?lessonOpenings[f.id as keyof typeof lessonOpenings]:undefined
  let shownOpening=false
  let removeOpening=()=>{}

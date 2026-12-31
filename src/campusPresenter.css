@@ -99,3 +99,38 @@
 .st-story .st-campus-rigged .st-campus-host .st-cutout-art{
  bottom:14%!important;height:39%!important
 }
+
+
+/* Editorial portrait is a lightweight fallback; the native rig replaces it
+   when ready. Keep teaching cutouts and captions outside the face area. */
+.st-campus-portrait{display:none}
+.st-story .st-campus-portrait-active .st-campus-portrait{
+ display:block;position:absolute;right:3%;bottom:12%;width:74%;height:84%;
+ object-fit:contain;object-position:right bottom;z-index:2;pointer-events:none;
+ transform-origin:85% 100%;transform:translateX(var(--portrait-x,0%)) scale(var(--portrait-zoom,1));
+ transition:transform .3s ease-out;filter:drop-shadow(0 3px 5px #08201833);
+}
+.st-story .st-campus-portrait-active .st-campus-host video{visibility:hidden}
+.st-story .st-campus-portrait-active .st-campus-host .st-cutout-art{
+ inset:auto auto 15% 1%!important;width:43%!important;height:34%!important;z-index:3
+}
+.st-story .st-campus-portrait-active .st-campus-kinetic{z-index:4}
+@media(prefers-reduced-motion:reduce){
+ .st-story .st-campus-portrait-active .st-campus-portrait{transform:none;transition:none}
+}
+
+.st-story .st-campus-portrait-active:not(.st-campus-cutout-scene) .st-campus-host{
+ position:relative;overflow:hidden;aspect-ratio:4/3;background-size:cover;background-position:center
+}
+
+/* Portrait scenes use the city as a full-bleed set, not a letterboxed film plate.
+   The illustration gets the full artboard so small labels remain legible. */
+.st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-host{
+ aspect-ratio:4/5!important;background-size:cover!important;background-position:center!important
+}
+.st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-portrait{
+ width:70%;height:76%;bottom:23%
+}
+.st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-host .st-cutout-art{
+ inset:auto 0 9%!important;width:100%!important;height:46%!important
+}

@@ -1,3 +1,4 @@
+import { drawStudioPortrait, loadStudioPortrait } from './campusPortrait.ts'
 import qrcode from 'qrcode-generator'
 import { nextLesson } from './lessonSequence.ts'
 import { clipKey } from './speech.ts'
@@ -155,6 +156,7 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  const scenes=new Map<string,FilmScene>();let activeScene:FilmScene|undefined
  let rig:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>=null
  const scenery=new Map<string,HTMLImageElement>()
+ let portrait:HTMLImageElement|undefined
  try{
   const [allowed]=await Promise.all([exportAccess(signal),audio.resume(),logo.decode(),document.fonts.ready])
   if(!allowed)throw Error('Please sign in again before downloading.')
@@ -168,6 +170,17 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
    const light=(device.deviceMemory!==undefined&&device.deviceMemory<=4)||
     (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4)||device.connection?.saveData||
     /2g$|3g$/.test(device.connection?.effectiveType??'')||matchMedia('(prefers-reduced-motion: reduce)').matches
+   if(light){
+    // Keep downloads lightweight: one cached cutout instead of a WebGL context
+    // or a different full-length video for each location.
+    try{
+     portrait=await loadStudioPortrait()
+     for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
+      signal.throwIfAborted()
+      const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
+     }
+    }catch{portrait=undefined;scenery.clear();signal.throwIfAborted()}
+   }
    if(!light){
     try{
      const {campusLiveMentor}=await import('./campusLiveMentor.ts')
@@ -191,7 +204,7 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
    // The seated performance remains the original seated plate. Standing and
    // walking use the same rig as the interactive lesson when available.
    const sources=[...new Set(film.beats.flatMap((_,i)=>
-    !rig||campusLocation(film.id,i).shot==='seated'?[campusVideoSource(film.id,i)]:[]))]
+    !portrait&&(!rig||campusLocation(film.id,i).shot==='seated')?[campusVideoSource(film.id,i)]:[]))]
    for(const source of sources){signal.throwIfAborted();scenes.set(source,await filmScene(source,signal))}
   }
   const expected=track.duration,legacyOutro=film.cinematicDraw?0:3.5,recordDuration=expected+legacyOutro+6
@@ -216,9 +229,13 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
      progress('Recording clip '+(i+1)+' / '+film.beats.length)
     }
     const t=time-starts[i]!,beat=film.beats[i]!
-    if(film.cinematicDraw&&(activeScene||rig)){
+    if(film.cinematicDraw&&(activeScene||rig||portrait)){
      g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
-     if(rig&&campusLocation(film.id,i).shot!=='seated'){
+     if(portrait){
+      const img=scenery.get(campusScenery(film.id,i))
+      if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
+      drawStudioPortrait(g,portrait,t,0,0,720,1280)
+     }else if(rig&&campusLocation(film.id,i).shot!=='seated'){
       const img=scenery.get(campusScenery(film.id,i))
       if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
       if(!rig.renderAt(time,t,1/24,campusLocation(film.id,i).shot))throw Error('The mentor renderer stopped. Please retry the recording.')

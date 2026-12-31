@@ -111,7 +111,7 @@ export function studio(f:Film,o:Options){
  let showMentorFilm = mentorMode!=='0'
  // Keep the beloved Internet masterclass first; every other Studio lesson opens
  // in the new free-cutout presentation. Original recordings remain selectable.
- let cinematicMode = __STUDIO_TITLE__&&!guided&&mentorMode!=='0'&&mentorMode!=='1'&&params.get('lessonFormat')!=='original'
+ let cinematicMode = __STUDIO_TITLE__&&mentorMode!=='0'&&mentorMode!=='1'&&params.get('lessonFormat')!=='original'
  const selectCinematic=(at:number)=>{showMentorFilm=true;cinematicMode=true;coveredAppliedInFilm=false;coveredScamsApproval=false;chainMentorPlayback=false;paint(at)}
  let coveredAppliedInFilm=false, coveredScamsApproval=false, chainMentorPlayback=false
  const clearMentorSource=()=>{

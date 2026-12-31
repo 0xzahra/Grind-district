@@ -1,3 +1,4 @@
+import { portraitFraming, studioPortraitUrl } from './campusPortrait.ts'
 import { isEnglish } from './i18n.ts'
 import { narration, readingTime } from './studioVideo.ts'
 import './campusPresenter.css'
@@ -80,6 +81,29 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
   (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4)||!!connection?.saveData||
   /(^|-)2g$|^3g$/.test(connection?.effectiveType??'')
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!constrained
+ // Use the approved editorial cutout while the native performer loads, and
+ // retain it on low-memory/reduced-motion devices without another GPU context.
+ const portrait=document.createElement('img')
+ portrait.className='st-campus-portrait'
+ portrait.alt='';portrait.decoding='async';portrait.setAttribute('aria-hidden','true')
+ let replaced=false,portraitReady=false,portraitPending=true
+ const clearPortrait=()=>{
+  replaced=true
+  stage.classList.remove('st-campus-portrait-active')
+  portrait.remove()
+ }
+ {
+  portrait.onload=()=>{
+   if(replaced)return
+   portraitPending=false;portraitReady=true
+   host.style.backgroundImage="url('"+campusScenery(lesson,beatIndex)+"')"
+   stage.classList.add('st-campus-portrait-active')
+  }
+  portrait.onerror=()=>{portraitPending=false;portraitReady=false;portrait.remove();stage.classList.remove('st-campus-portrait-active')}
+  host.prepend(portrait)
+  portrait.src=studioPortraitUrl
+ }
+ actor.addEventListener('playing',clearPortrait,{once:true})
  let live:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>|null=null
  let liveRequested=false,liveFailed=false,liveClock=0,liveRunning=false
  function requestLive(){
@@ -93,6 +117,7 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
    live.canvas.style.display='none';host.append(live.canvas)
    const show=()=>{
     if(!stage.isConnected)return
+    clearPortrait()
     actor.pause();actor.removeAttribute('src');actor.load();actor.style.display='none'
     host.style.backgroundImage="url('"+campusScenery(lesson,beatIndex)+"')"
     stage.classList.add('st-campus-rigged')
@@ -113,10 +138,18 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  actor.addEventListener('error',()=>{failed=true;actor.removeAttribute('src');actor.load()},{once:true})
  function sync(time:number,running:boolean,rate:number,duration?:number) {
   showPhrase(time,duration)
+  if(portraitReady&&!replaced){
+   const frame=portraitFraming(time,!motion)
+   portrait.style.setProperty('--portrait-zoom',String(frame.zoom))
+   portrait.style.setProperty('--portrait-x',frame.x*100+'%')
+  }
   liveClock=time;liveRunning=running
   if(running)requestLive()
   if(live?.ready){live.sync(time,running);return}
   if(liveRequested&&!liveFailed)return
+  // Keep the approved cutout if the rig is unavailable; the recorded masterclass
+  // remains an explicit Film options choice rather than replacing the new look.
+  if((portraitPending||portraitReady)&&!replaced)return
   if(failed||!voiced||!motion)return
   if(!running){enabled=false;if(!actor.paused)actor.pause();return}
   if(!actor.hasAttribute('src'))actor.src=source+'.mp4'

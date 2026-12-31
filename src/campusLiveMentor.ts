@@ -1,3 +1,4 @@
+import { mentorCameraFrame } from './campusPortrait.ts'
 import * as THREE from 'three'
 import { createZuri } from './zuri.ts'
 import { releaseHuman, upgradeToHuman } from './humans.ts'
@@ -83,9 +84,12 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   const walking=pose==='walking'&&sceneTime<1.05&&running
   root.position.z=walking?-.28+sceneTime*.5:0
   avatar.step(dt,walking,walking?.8:0)
-  const close=running?(.5-.5*Math.cos(sceneTime*.53)):0
-  camera.fov=36-6.0*close
-  camera.lookAt(0,1.13+.12*close,0)
+  // Keep the performer oriented toward the lens while the narration-led
+  // camera moves from an establishing frame to a closer explanation.
+  avatar.face(0,1,dt,true)
+  const frame=mentorCameraFrame(running?sceneTime:0,pose==='walking')
+  camera.fov=frame.fov
+  camera.lookAt(frame.targetX,frame.targetY,0)
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
  }

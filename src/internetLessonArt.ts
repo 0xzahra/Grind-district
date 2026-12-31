@@ -62,11 +62,14 @@ function artboard(g:CanvasRenderingContext2D,studio=false){
   }
   g.strokeStyle='#d3e8d818';g.lineWidth=1
   for(let x=36;x<720;x+=36)for(let y=88;y<375;y+=36)g.strokeRect(x,y,2,2)
-  panel(40,32,640,56,16,c.ink,c.line)
-  text('GRIND DISTRICT / CAMPUS',59,60,22,c.gold,482,760)
-  text(kicker,561,60,20,c.muted,100)
+  if(!studio){
+   panel(40,32,640,56,16,c.ink,c.line)
+   text('GRIND DISTRICT / CAMPUS',59,60,22,c.gold,482,760)
+   text(kicker,561,60,20,c.muted,100)
+  }
  }
  const finish=(title:string,detail:string)=>{
+  if(studio){text(title,48,446,30,c.linen,620,760);g.restore();return}
   panel(40,408,640,94,18,c.ink,c.line)
   text(title,59,439,32,c.linen,602,790);text(detail,59,475,25,c.muted,602,570);g.restore()
  }

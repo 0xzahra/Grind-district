@@ -1873,6 +1873,13 @@
       "go": "place:McGrind",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u1231-studio-mentor-portrait",
+      "title": "A clearer look for your mentor",
+      "body": "Studio lessons and the city mentor controls use a new portrait. On lighter devices, lessons keep a sharp illustrated scene without loading an extra 3D presenter.",
+      "push": false,
+      "email": false
     }
   ]
 }

@@ -670,7 +670,7 @@ html[data-ui='light'] body.studio-hud-mounted :is(#city-quick-dock,#cam-dock,#as
 
 @layer cityMentor{
  html.studio-mentor-art body.studio-hud-mounted #ask-zahra.gd-city-face .azh-face{
-  background:#fff url(/campus/mentor/zahra-cover.webp) 50% 0%/170% auto no-repeat!important;
+  background:#f5f1e6 url(/campus/mentor/studio-mentor-icon-v1.webp) center/cover no-repeat!important;
  }
 }
 html.studio-mentor-art body #city-mentor .azh-face,html.studio-mentor-art body #city-mentor .cm-face{background-color:#fff!important}
