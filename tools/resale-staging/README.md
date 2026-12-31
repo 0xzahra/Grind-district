@@ -85,3 +85,25 @@ request limits. The server must authenticate identities before calling these
 functions. No live account, storefront, production migration or wallet is
 connected. The remaining gates are trusted event verification, versioned
 profile and inventory integration, and authenticated preview testing.
+
+## Versioned device preferences (isolated)
+
+`preferences.sql` provides a deliberately narrow server-only preference
+contract for the existing graphics, map size, time of day, volume, hints and
+reduced motion settings. Both the balance revision and a separate preference
+revision must match. The balance lock is acquired first, consistent with
+purchase and sale operations. Reads return the authoritative receipt snapshot
+separately from preferences. Unknown fields, including balances, entitlements,
+course results and nested legacy extras, are rejected rather than merged.
+
+This is not a replacement for the complete progress sync. It does not migrate
+old saves or enable a live endpoint. A future authenticated handler must derive
+the player from the verified session, project ownership from the receipt
+snapshot and verified legacy baseline, and retain separate verified course
+and economy records. Do not route the old full-save endpoint into this RPC.
+
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/preferences.check.mts
+
+The isolated database test checks role restrictions, invalid fields and values,
+stale writes from another device, and reads after purchase and sale. No live
+accounts or wallets are accessed.
