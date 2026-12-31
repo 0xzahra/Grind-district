@@ -17,6 +17,10 @@ Start in your browser. No wallet or download is needed for the first guest lesso
 | [Open the game](https://www.grinddistrict.app/) | [Explore Discover](https://www.grinddistrict.app/discover) |
 | [Try the interactive demo](https://www.grinddistrict.app/demo) | [Read the player guide](player-guide.md) |
 
+![Grind Art Gallery beside the waterfront](https://raw.githubusercontent.com/0xzahra/Grind-district/main/public/screens/studio/art-gallery-waterfront.webp)
+
+*The waterfront Art Gallery in the 3D city.*
+
 ## Choose your path
 
 * **New player:** Start with [Getting started](getting-started.md).
