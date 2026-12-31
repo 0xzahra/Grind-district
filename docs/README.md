@@ -1,18 +1,28 @@
 # Grind District
 
-Grind District is a free browser game where you explore a 3D city and practise digital skills. Visit Campus to learn a concept. Try it in the city or in a practice lab. Your completed learning appears on your in-game CV.
+**Learn it. Try it. Prove it.**
 
-The city uses simulated money for practice. You do not need a wallet to start. Optional credentials have separate eligibility requirements.
+Grind District is a free 3D learning city by ZU LABS LTD. Explore the city, learn digital skills at Campus and practise decisions in a simulated environment. Your in-game CV records your learning.
 
-## Start here
+![Grind District city](https://raw.githubusercontent.com/0xzahra/Grind-district/main/public/og-studio-furnished-city.jpg)
 
-1. [Play the game](https://www.grinddistrict.app/).
-2. [Explore the interactive demo](https://www.grinddistrict.app/demo).
-3. [Follow the first lesson guide](getting-started.md).
-4. [Read the project vision and mission](purpose.md).
+{% hint style="info" %}
+Start in your browser. No wallet or download is needed for the first guest lesson. Practice money is not real money.
+{% endhint %}
 
-## Find your way
+## Explore Grind District
 
-Players can read the [city and learning guide](player-guide.md). Builders can use the [architecture guide](architecture-guide.md) and [developer reference](developer-guide.md). The [Game Design Document](GDD.md) contains the design history and release decisions.
+| Start playing | Learn about the city |
+| --- | --- |
+| [Open the game](https://www.grinddistrict.app/) | [Explore Discover](https://www.grinddistrict.app/discover) |
+| [Try the interactive demo](https://www.grinddistrict.app/demo) | [Read the player guide](player-guide.md) |
 
-This documentation follows the repository. Some dated reports describe older builds or experiments. Check the [live release](https://www.grinddistrict.app/release.json) before treating a preview feature as available in production.
+## Choose your path
+
+* **New player:** Start with [Getting started](getting-started.md).
+* **Learner:** Explore the [City and learning guide](player-guide.md).
+* **Developer:** Open the [Developer guide](developer-guide.md) or [MCP integration](mcp-guide.md).
+
+## About the project
+
+Read the [mission and vision](purpose.md) to understand what Grind District is building.
