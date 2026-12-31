@@ -821,7 +821,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
       inst(new THREE.BoxGeometry(0.22, 0.015, 0.16), blackMat, stands.map(([x, , z, ry]) => [x, 0.758, z + 0.02, ry]))
       const mini = [['BTC/USDT', 64281.5, 71, 'btc'], ['ETH/USDT', 3214.6, 83, 'eth'], ['SOL/USDT', 151.4, 97, 'sol']] as const
       faces.forEach((list, k) => inst(new THREE.PlaneGeometry(0.54, 0.32), screenOf(432, 256, (g) => paintCandles(g, 432, 256, { pair: mini[k]![0], price: mini[k]![1], seed: mini[k]![2], bars: 48, coin: mini[k]![3] })), list))
-      inst(new THREE.BoxGeometry(0.42, 0.02, 0.14), std(0x2a2d31, 0.5), desks.map(([x, z]) => [x, 0.762, z + 0.18]))
+      if (!__STUDIO_TITLE__) inst(new THREE.BoxGeometry(0.42, 0.02, 0.14), std(0x2a2d31, 0.5), desks.map(([x, z]) => [x, 0.762, z + 0.18]))
       inst(new THREE.BoxGeometry(0.06, 0.025, 0.1), std(0x2a2d31, 0.5), desks.map(([x, z]) => [x + 0.34, 0.764, z + 0.2]))
       if (__STUDIO_TITLE__) {
         // Furnish the actual workstations, not their walking lanes. Batch the
@@ -862,7 +862,7 @@ export function createInteriors(scene: THREE.Scene, hooks: Hooks) {
         for (const sign of [-1,1]) box(1.0,2.6,.05,glassMat,w/2-1.7+sign*1.2,d/2-4,0,true)
       } else box(3.4, 2.6, 0.05, glassMat, w / 2 - 1.7, d / 2 - 4.0, 0, false)
       box(1.6, 0.75, 0.8, __STUDIO_TITLE__ ? std(0x133c30, .74) : deskMat, w / 2 - 1.6, d / 2 - 1.4)
-      if (__STUDIO_TITLE__) addStudioTradingNook(group, w, d)
+      if (__STUDIO_TITLE__) addStudioTradingNook(group, w, d, desks)
       use({ id: 'desk', x: -0.5, z: 0.75, r: 1.5, title: 'Trading desk', body: 'Spot, Perps, Convert and P2P on practice prices. A sized plan can count even when the close is red.', enter: 'Trade', run: () => hooks.openPanel('trade') })
       use({ id: 'ticker', x: 0.5, z: -d / 2 + 1.3, r: 1.8, title: 'Market wall', body: 'BTC, ETH, the market map and the tape. Open the trading screen from here.', enter: 'Trade', run: () => hooks.openPanel('trade') })
     }

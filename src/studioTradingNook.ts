@@ -1,11 +1,13 @@
 import * as THREE from 'three'
+import { fitWorkstationTech } from './studioWorkstationTech.ts'
 
 /**
  * Studio finish for the existing Trading Floor's corner office. New solid pieces stay on the surrounding
  * walls, within the existing glass/desk envelope or out of reach above it; the original layout and
  * collision table own all movement. The materials are batched (one draw each) and share the room's lights.
  */
-export function addStudioTradingNook(room: THREE.Group, w: number, d: number) {
+export function addStudioTradingNook(room: THREE.Group, w: number, d: number, desks: readonly (readonly [number, number, number?])[]) {
+  fitWorkstationTech(room, desks)
   const group = new THREE.Group()
   group.name = 'Studio trading practice alcove'
   room.add(group)
