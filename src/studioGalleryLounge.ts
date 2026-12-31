@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { addGalleryTerminal } from './studioGalleryTerminal.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Obstacle } from './physics.ts'
 
@@ -63,6 +64,7 @@ export function studioGalleryLounge(parent: THREE.Group, obstacles: Obstacle[], 
     list.forEach(g => g.dispose())
     if (merged) { const mesh = new THREE.Mesh(merged,mats[i]); mesh.receiveShadow = i < 3; room.add(mesh) }
   }
+  addGalleryTerminal(room, chain ? 'chains' : 'memes')
   const point = (dx: number,dz: number) => ({ x:x+dx*Math.cos(yaw)+dz*Math.sin(yaw), z:z-dx*Math.sin(yaw)+dz*Math.cos(yaw) })
   // Furniture gets collision; the host stands behind the desk out of the aisle.
   for (const [dx,dz,hx,hz] of [[-1.77,.46,1.10,.42],[-1.8,1.31,.40,.40],[1.22,.53,.92,.50],[-3.21,.39,.27,.27]]) {
