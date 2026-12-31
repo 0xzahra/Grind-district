@@ -229,3 +229,17 @@ review each entitlement manifest and obtain explicit approval for the
 cutover. No real accounts were imported by this work.
 
     PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/legacy-import.check.mts
+
+## Failed local application and stale refresh
+
+The isolated coordinator now blocks mutations if applying an authoritative
+snapshot fails. It retains the highest observed revision, so an older response
+cannot restore sold ownership. The storefront keeps quotes disabled after a
+failed or stale refresh until a valid snapshot is applied. A lost mutation
+response is never retried automatically.
+
+    node --experimental-strip-types tools/resale-staging/client-coordinator.check.mts
+    node --experimental-strip-types tools/resale-staging/storefront-binding.check.mts
+
+These tests passed locally. No live city binding, account, wallet or production
+database was changed.
