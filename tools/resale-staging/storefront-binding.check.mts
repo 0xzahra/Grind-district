@@ -13,5 +13,8 @@ assert.equal(hasResaleShelf(),false)
 ready=true;const binding=await bindResaleStorefront(o)
 assert.equal(hasResaleShelf(),true);assert.equal(applied,1)
 await binding.coordinator.mutate({op:'sell',receipt:'r1'});assert.equal(applied,2)
+sold=false
+await assert.rejects(()=>binding.refresh(),/Refresh required/)
+sold=true;await binding.refresh()
 binding.dispose();assert.equal(hasResaleShelf(),false)
 console.log('PASS disabled-by-default storefront binding, verified snapshots, sale and disposal')
