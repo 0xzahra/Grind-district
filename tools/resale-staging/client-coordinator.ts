@@ -1,5 +1,5 @@
 // Preview integration helper. The server remains the only ownership and credit authority.
-import {projectResale,type Snapshot,type Preserved,type Cosmetic} from './projection.ts'
+import {projectResale,type Snapshot,type Cosmetic} from './projection.ts'
 type Catalog=Parameters<typeof projectResale>[4]
 type Envelope={authority:Snapshot;preferenceRevision:number;preferences:Record<string,unknown>}
 type Transport=(action:Record<string,unknown>)=>Promise<unknown>
@@ -8,7 +8,7 @@ const integer=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger
 function envelope(raw:unknown):Envelope {
  if(!raw||typeof raw!=='object')throw Error('Invalid server snapshot')
  const v=raw as Envelope,a=v.authority
- if(!a||typeof a.player!=='string'||!integer(a.revision)||!integer(a.earned)||!integer(a.toppedUp)||!Array.isArray(a.receipts)||!integer(v.preferenceRevision)||!v.preferences||typeof v.preferences!=='object')throw Error('Invalid server snapshot')
+ if(!a||typeof a.player!=='string'||!integer(a.revision)||!integer(a.earned)||!integer(a.toppedUp)||!Array.isArray(a.receipts)||!Array.isArray(a.legacy)||!integer(v.preferenceRevision)||!v.preferences||typeof v.preferences!=='object')throw Error('Invalid server snapshot')
  return v
 }
 export class ResaleCoordinator {
@@ -20,15 +20,14 @@ export class ResaleCoordinator {
  private queue:Promise<unknown>=Promise.resolve()
  private transport:Transport
  private catalog:Catalog
- private legacy:readonly Preserved[]
  private apply:(projection:Projected,prefs:Record<string,unknown>)=>void
- constructor(player:string,transport:Transport,catalog:Catalog,legacy:readonly Preserved[],apply:(projection:Projected,prefs:Record<string,unknown>)=>void){
-  this.player=player;this.transport=transport;this.catalog=catalog;this.legacy=legacy;this.apply=apply
+ constructor(player:string,transport:Transport,catalog:Catalog,apply:(projection:Projected,prefs:Record<string,unknown>)=>void){
+  this.player=player;this.transport=transport;this.catalog=catalog;this.apply=apply
  }
  // Call on sign-out or before binding a different account. In-flight responses
  // from the previous account must not change the next account's city.
- reset(player:string,legacy:readonly Preserved[]){
-  this.generation++;this.player=player;this.legacy=legacy;this.revision=-1;this.prefRevision=-1;this.current=null;this.queue=Promise.resolve()
+ reset(player:string){
+  this.generation++;this.player=player;this.revision=-1;this.prefRevision=-1;this.current=null;this.queue=Promise.resolve()
  }
  private accept(raw:unknown,generation:number,cosmetic:Cosmetic){
   if(generation!==this.generation)return false
@@ -37,7 +36,7 @@ export class ResaleCoordinator {
   if(s.revision<this.revision||e.preferenceRevision<this.prefRevision)return false
   // Projection validates every receipt and excludes sold items. Never union
   // local inventory or accept a client balance as a server snapshot.
-  const p=projectResale(this.player,Math.max(0,this.revision),s,this.legacy,this.catalog,cosmetic)
+  const p=projectResale(this.player,Math.max(0,this.revision),s,s.legacy!,this.catalog,cosmetic)
   this.revision=s.revision;this.prefRevision=e.preferenceRevision;this.current=e
   this.apply(p,e.preferences)
   return true

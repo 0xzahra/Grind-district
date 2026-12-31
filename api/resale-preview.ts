@@ -18,8 +18,8 @@ export default async function handler(req:Req,res:Res){
    return actor&&config.players.has(actor)?actor:null
   },
   exists:async player=>{
-   const r=await db.from('resale_stage_balance').select('player').eq('player',player).maybeSingle()
-   return !r.error&&r.data?.player===player
+   const r=await db.rpc('resale_stage_account_ready',{p_player:player})
+   return !r.error&&r.data===true
   },
   authorize:async(player,action,resource)=>config.players.has(player)&&config.allowed[action].has(resource),
   rpc:async(name,args)=>{

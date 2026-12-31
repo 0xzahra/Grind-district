@@ -206,3 +206,26 @@ and profile paths are authoritative.
     node --experimental-strip-types tools/resale-staging/preview-config.check.mts
     node --experimental-strip-types tools/resale-staging/server-auth.check.mts
     node --experimental-strip-types tools/resale-staging/preview-route.check.mts
+
+## Preserving legacy ownership without inventing refunds
+
+The isolated schema supports a separately authorized, one-time legacy
+entitlement import. A migration operator supplies a reviewed manifest with
+stable IDs, catalogue SKUs and home attachments. The import validates
+ownership limits, parent relationships and account isolation. It never
+creates credits or assigns a historical purchase price. An identical retry
+is harmless; a changed manifest or an already active account is rejected.
+
+Legacy entitlements remain owned and can host new paid furniture, but cannot
+be sold for credit without a separately verified original payment receipt.
+The server snapshot supplies the preserved entitlements to the projection.
+The preview HTTP route refuses accounts until their baseline is sealed.
+The service role cannot run the import or insert legacy rows directly.
+The separate migration role must never be given to the web application.
+
+This does not establish that old client saves are trustworthy. Before any
+real migration, reconcile balances and payment provenance independently,
+review each entitlement manifest and obtain explicit approval for the
+cutover. No real accounts were imported by this work.
+
+    PGLITE_MODULE=file:///tmp/gd-postgres-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/legacy-import.check.mts

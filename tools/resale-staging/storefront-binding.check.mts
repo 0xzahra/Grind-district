@@ -3,8 +3,8 @@ import {bindResaleStorefront} from './storefront-binding.ts'
 import {hasResaleShelf} from '../../src/resaleShelf.ts'
 const catalog=[{sku:'makeup:kit',attached:false,limit:1}]
 let sold=false,ready=false,applied=0
-const snapshot=()=>({authority:{player:'a',revision:sold?2:1,earned:10000,toppedUp:0,receipts:[{id:'r1',sku:'makeup:kit',parent:null,paid:1000,earned:1000,toppedUp:0,sold}]},preferenceRevision:0,preferences:{}})
-const o={player:'a',catalog,legacy:[],authorityReady:()=>ready,label:(s:string)=>s,cosmetic:()=>({}),apply:()=>{applied++},transport:async(a:Record<string,unknown>)=>{
+const snapshot=()=>({authority:{player:'a',revision:sold?2:1,earned:10000,toppedUp:0,legacy:[],receipts:[{id:'r1',sku:'makeup:kit',parent:null,paid:1000,earned:1000,toppedUp:0,sold}]},preferenceRevision:0,preferences:{}})
+const o={player:'a',catalog,authorityReady:()=>ready,label:(s:string)=>s,cosmetic:()=>({}),apply:()=>{applied++},transport:async(a:Record<string,unknown>)=>{
  if(a.op==='read')return snapshot()
  assert.equal(a.op,'sell');assert.equal(a.revision,1);sold=true;return {result:{returned:500},snapshot:snapshot()}
 }}

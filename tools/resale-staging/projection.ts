@@ -1,7 +1,7 @@
 // Pure server-authority projection of receipts onto the durable store shape. No localStorage or live database.
 // Client-owned fields are only cosmetic preferences. Never use an arbitrary client snapshot to mint legacy entitlements.
 export type Receipt = Readonly<{id:string;sku:string;parent:string|null;paid:number;earned:number;toppedUp:number;sold:boolean}>
-export type Snapshot = Readonly<{player:string;revision:number;earned:number;toppedUp:number;receipts:readonly Receipt[]}>
+export type Snapshot = Readonly<{player:string;revision:number;earned:number;toppedUp:number;receipts:readonly Receipt[];legacy?:readonly Preserved[]}>
 export type Preserved = Readonly<{id:string;sku:string;parent:string|null}> // Immutable server-migrated legacy/free entitlements, not refundable.
 export type Placement = Readonly<{x:number;z:number;r:number;tint?:number}>
 export type Cosmetic = {drone?:string;vehicle?:string;wardrobe?:{look?:string;top?:string;bottom?:string;shoes?:string;acc?:string[]};home?:Record<string,{style?:string;floor?:string;finish?:string;roof?:string;colour?:number;lamp?:string}>;placements?:Record<string,Placement>}

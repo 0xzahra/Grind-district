@@ -2,11 +2,11 @@
 // legacy migration and profile sync is protected by the same authority.
 import {installResaleShelf,removeResaleShelf, type ResaleShelf} from '../../src/resaleShelf.ts'
 import {ResaleCoordinator} from './client-coordinator.ts'
-import type {projectResale,Preserved,Cosmetic} from './projection.ts'
+import type {projectResale,Cosmetic} from './projection.ts'
 type Projection=ReturnType<typeof projectResale>
 type Catalog=Parameters<typeof projectResale>[4]
 type Options={
- player:string; catalog:Catalog; legacy:readonly Preserved[];
+ player:string; catalog:Catalog;
  transport:(action:Record<string,unknown>)=>Promise<unknown>
  authorityReady:()=>boolean
  apply:(projection:Projection,prefs:Record<string,unknown>)=>void
@@ -16,7 +16,7 @@ type Options={
 export async function bindResaleStorefront(o:Options){
  if(!o.authorityReady())throw Error('Complete account authority required')
  let quotes:Projection['refundable']=[],active=true,valid=false
- const coordinator=new ResaleCoordinator(o.player,o.transport,o.catalog,o.legacy,(p,prefs)=>{
+ const coordinator=new ResaleCoordinator(o.player,o.transport,o.catalog,(p,prefs)=>{
   if(!active||!o.authorityReady())throw Error('Storefront disabled')
   quotes=p.refundable;o.apply(p,prefs)
  })
@@ -38,6 +38,6 @@ export async function bindResaleStorefront(o:Options){
  return {
   coordinator,
   refresh:()=>view.refresh(),
-  dispose:()=>{active=false;quotes=[];coordinator.reset('',[]);removeResaleShelf(view)}
+  dispose:()=>{active=false;quotes=[];coordinator.reset('');removeResaleShelf(view)}
  }
 }

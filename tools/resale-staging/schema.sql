@@ -14,10 +14,12 @@ create table public.resale_stage_purchases (
  receipt uuid primary key, player text not null references public.resale_stage_balance(player),
  sku text not null references public.resale_stage_catalog(sku),
  parent uuid references public.resale_stage_purchases(receipt),
- paid_cents bigint not null check(paid_cents>0), paid_earned_cents bigint not null check(paid_earned_cents>=0), paid_toppedup_cents bigint not null check(paid_toppedup_cents>=0),
+ paid_cents bigint not null check(paid_cents>=0), paid_earned_cents bigint not null check(paid_earned_cents>=0), paid_toppedup_cents bigint not null check(paid_toppedup_cents>=0),
  check(paid_cents=paid_earned_cents+paid_toppedup_cents),
  bought_at timestamptz not null default now(),
- sold boolean not null default false
+ sold boolean not null default false,
+ legacy boolean not null default false,
+ check((legacy and paid_cents=0 and not sold) or (not legacy and paid_cents>0))
 );
 create table public.resale_stage_sales (
  receipt uuid primary key references public.resale_stage_purchases(receipt), player text not null,
@@ -27,6 +29,16 @@ create table public.resale_stage_sales (
  check(credit_cents=credit_earned_cents+credit_toppedup_cents),
  sold_at timestamptz not null default now()
 );
+-- Only the table owner executing the isolated, separately authorized migration
+-- may insert a zero-price legacy entitlement. The service role cannot mint one.
+create function public.resale_stage_guard_legacy() returns trigger
+language plpgsql security invoker set search_path='' as $$
+begin
+ if new.legacy and current_user<>(select pg_get_userbyid(relowner) from pg_class where oid='public.resale_stage_purchases'::regclass)
+ then raise exception 'legacy import requires migration authority';end if;
+ return new;
+end;$$;
+create trigger guard_legacy before insert on public.resale_stage_purchases for each row execute function public.resale_stage_guard_legacy();
 alter table public.resale_stage_catalog enable row level security;
 alter table public.resale_stage_balance enable row level security;
 alter table public.resale_stage_purchases enable row level security;
@@ -46,7 +58,7 @@ begin
  if not found then raise exception 'unknown player'; end if;
  select * into existing from public.resale_stage_purchases where receipt=p_receipt;
  if found then
-  if existing.player<>p_player or existing.sku<>p_sku or existing.parent is distinct from p_parent then raise exception 'receipt mismatch'; end if;
+  if existing.legacy or existing.player<>p_player or existing.sku<>p_sku or existing.parent is distinct from p_parent then raise exception 'receipt mismatch'; end if;
   return jsonb_build_object('receipt',existing.receipt,'paid',existing.paid_cents,'sold',existing.sold,'already',true,'balance',b.credits_cents,'revision',b.revision);
  end if;
  if p_revision is distinct from b.revision then raise exception 'stale revision'; end if;
@@ -73,7 +85,7 @@ begin
  select * into b from public.resale_stage_balance where player=p_player for update;
  if not found then raise exception 'unknown player';end if;
  select * into p from public.resale_stage_purchases where receipt=p_receipt and player=p_player;
- if not found then raise exception 'no verified owned purchase';end if;
+ if not found or p.legacy then raise exception 'no verified owned purchase';end if;
  select * into s from public.resale_stage_sales where receipt=p_receipt and player=p_player;
  if found then return jsonb_build_object('receipt',p_receipt,'returned',s.credit_cents,'already',true,'balance',b.credits_cents,'revision',b.revision);end if;
  if p.sold then raise exception 'receipt mismatch';end if;
