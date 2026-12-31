@@ -12,6 +12,7 @@ import { ATTENDEES, hallCrowd, standing, STUDENTS, type Cast, type CrowdSpot } f
 import { talkGestures } from './gestures.ts'
 import { mountRoomWalkers } from './roomWalkerView.ts'
 import { fitCampusHall } from './studioCampusHall.ts'
+import { fitSummitTerminal } from './studioSummitTerminal.ts'
 import { deckBoard, DECK_START } from './campusDeck.ts'
 
 type Mat = THREE.Material
@@ -418,6 +419,7 @@ export function buildConference(c: HallCtx, schedule: (g: CanvasRenderingContext
   const regTex = c.canvasTex(512,128,g=>{g.fillStyle='#123f30';g.fillRect(0,0,512,128);g.fillStyle='#f4e9d0';g.font='bold 38px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(SUMMIT_RECEPTION.title,256,64,490)})
   const regSign=c.add(new THREE.PlaneGeometry(3.1,.55),new THREE.MeshStandardMaterial({map:regTex,roughness:.75}),reception.x,.66,reception.z-reception.depth/2-.015)
   regSign.rotation.y=Math.PI;regSign.castShadow=false
+  if (__STUDIO_TITLE__) fitSummitTerminal(c)
   c.use({id:'summit-registration',x:reception.x,z:reception.interactZ,r:1.8,title:'Summit registration',body:'Find events, register for a ticket or explore hosting options. The auditorium has '+summitSeatCount()+' modeled seats.',enter:'Events & registration',run:c.openConference})
   // A photo/check-in backdrop and two premium lobby seating islands.
   c.box(8.2,3.1,.25,c.std(0x123f30,.5),-12,25,0,false)
