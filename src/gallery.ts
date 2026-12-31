@@ -11,6 +11,7 @@ import { std, cube, sign, person } from './travel.ts'
 import { buildGalleryExhibit, registerCuratedGalleryArt } from './galleryExhibit.ts'
 import { galleryDirectory } from './galleryDirectory.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
+import { addMuseumStudyWall } from './studioArtPavilion.ts'
 import type { Obstacle } from './physics.ts'
 
 export const GAL = { x: 120, z: 1400 }
@@ -209,6 +210,29 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
         const crown=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),ink);crown.scale.set(1,1.8,1);crown.position.set(x,y+1.25,z);levelGroup.add(crown)
         A.block(l,{x0:x-.5,z0:z-.5,x1:x+.5,z1:z+.5})
       }
+      // Suspended original studies and a quiet lounge make each upper floor a gallery, not a directory wall.
+      addMuseumStudyWall(levelGroup,C,y,l)
+      const upholstery=std(0x275746,.78), oakTrim=std(0x80583c,.68)
+      for(const x of [C.x-9,C.x+9]){
+        const z=C.z-5
+        cube(levelGroup,3.5,.18,.92,upholstery,x,y+.48,z,false)
+        cube(levelGroup,3.5,.47,.14,upholstery,x,y+.72,z-.38,false)
+        for(const dx of [-1.4,1.4])cube(levelGroup,.14,.42,.65,brass,x+dx,y+.21,z,false)
+        cube(levelGroup,1.1,.11,.56,oakTrim,x,y+.33,z+1.25,false)
+        for(const dx of [-.4,.4])cube(levelGroup,.06,.3,.38,brass,x+dx,y+.15,z+1.25,false)
+        A.block(l,{x0:x-1.8,z0:z-.5,x1:x+1.8,z1:z+.5})
+        A.block(l,{x0:x-.6,z0:z+.94,x1:x+.6,z1:z+1.56})
+        const seated=person(x<C.x?'woman1':'man2',{pose:'sit',seatY:.57,height:1.7,restHands:true,detail:.25})
+        seated.position.set(x,y,z);levelGroup.add(seated)
+      }
+      const galleryVisitors:Array<[Parameters<typeof person>[0],number,number,number]>=[
+        ['woman3',-14,-2,Math.PI/2],['man4',14,-2,-Math.PI/2],['woman4',1,8,Math.PI]
+      ]
+      for(const [model,dx,dz,turn] of galleryVisitors){
+        const visitor=person(model,{pose:'stand',height:1.72,detail:.25})
+        visitor.position.set(C.x+dx,y,C.z+dz);visitor.rotation.y=turn;levelGroup.add(visitor)
+        A.block(l,{x0:C.x+dx-.28,z0:C.z+dz-.28,x1:C.x+dx+.28,z1:C.z+dz+.28})
+      }
       const kiosk=sign('CATALOGUE · RESEARCH COLLECTIONS',5,.6,{fg:'#143d2e',bg:'#f6f0df',weight:800});kiosk.position.set(C.x,y+2.05,C.z+HZ-.28);kiosk.rotation.y=Math.PI;levelGroup.add(kiosk)
       A.use(l,{id:'nft-directory-'+l,x:C.x,z:C.z+HZ-1.8,r:1.4,title:'NFT collection directory',body:'Explore indexed collections across networks. No purchase or wallet required.',enter:'Browse collections',use:openGuide})
     }
@@ -294,11 +318,13 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
   // Benches in the middle of the room, facing the Beeple wall.
   for (const z of [-3.2, 1.6]) { cube(g, 4.2, 0.08, 0.7, std(0x6b4a30, 0.5), C.x, 0.46, C.z + z); for (const sx of [-1.8, 1.8]) cube(g, 0.1, 0.42, 0.6, dark, C.x + sx, 0.21, C.z + z); A.block(0, { x0: C.x - 2.15, z0: C.z + z - 0.4, x1: C.x + 2.15, z1: C.z + z + 0.4 }) }
   // The front desk and the guide.
-  cube(g, 2.6, 1.05, 0.7, std(0xf7f6f2, 0.4), C.x - 5.2, 0.52, C.z + HZ - 3.2)
-  cube(g, 2.7, 0.05, 0.8, dark, C.x - 5.2, 1.07, C.z + HZ - 3.2)
-  A.block(0, { x0: C.x - 6.6, z0: C.z + HZ - 3.6, x1: C.x - 3.8, z1: C.z + HZ - 2.8 })
+  cube(g, 3.4, 1.05, 0.7, std(0xf7f6f2, 0.4), C.x - 5.2, 0.52, C.z + HZ - 3.2)
+  cube(g, 3.5, 0.05, 0.8, dark, C.x - 5.2, 1.07, C.z + HZ - 3.2)
+  A.block(0, { x0: C.x - 7.0, z0: C.z + HZ - 3.6, x1: C.x - 3.4, z1: C.z + HZ - 2.8 })
   const guide = person('woman2', { pose: 'stand', height: 1.68, look: { top: 0x16181b, bottom: 0x16181b, shoes: 0x111111, skin: 0x6e4630, hair: 0x16110e } })
-  guide.position.set(C.x - 5.2, 0, C.z + HZ - 2.4); guide.rotation.y = Math.PI; g.add(guide)
+  guide.position.set(C.x - 5.2, 0, C.z + HZ - 4.15); guide.rotation.y = 0; g.add(guide)
+  const reception=sign('RECEPTION',2.25,.38,{fg:'#fff5dc',bg:'#194638',weight:800});reception.position.set(C.x-5.2,.68,C.z+HZ-2.84);g.add(reception)
+  cube(g,.5,.31,.06,dark,C.x-6,1.22,C.z+HZ-3.2,false)
   A.use(0, { id: 'gallery-guide', x: C.x - 5.2, z: C.z + HZ - 4.4, r: 1.5, title: 'Gallery guide', body: 'How to read an NFT, and how this exhibition was read from the chain.', enter: 'Ask the guide', use: openGuide })
   // A few visitors looking at the work.
   const lite = matchMedia('(pointer: coarse)').matches
