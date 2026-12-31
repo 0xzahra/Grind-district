@@ -1,6 +1,6 @@
 // One animation timeline for playback and export. Positions are in a 720 × 540 artboard.
 import type { Beat } from './studio.ts'
-import { drawChainTypesOverlay, drawNarratedCutout } from './lessonSceneCutouts.ts'
+import { drawChainTypesOverlay, drawNarratedCutout, narratedSubjects } from './lessonSceneCutouts.ts'
 import { drawWorkedCutaway } from './campusWorkedVisuals.ts'
 import { drawCampusCandleChart } from './campusCandleChart.ts'
 type G = CanvasRenderingContext2D
@@ -22,6 +22,17 @@ export function illustrate(g:G,beat:Beat,seconds:number,index:number,studio=fals
  if (studio && beat.cutaway) {drawWorkedCutaway(g,beat.cutaway,seconds,beat.cutawayStage,overlay);return}
  if (beat.campusChart) {drawCampusCandleChart(g,seconds,beat.campusChart==='replay',false,overlay);return}
  if(overlay){drawNarratedCutout(g,beat,seconds);return}
+ if(studio&&narratedSubjects(beat.text).length){
+  drawNarratedCutout(g,beat,seconds)
+  // Keep the same narrated cutouts in exports and on devices without the presenter.
+  g.save();g.globalCompositeOperation='destination-over'
+  const wash=g.createLinearGradient(0,0,720,540)
+  wash.addColorStop(0,'#173f31');wash.addColorStop(.55,'#245340');wash.addColorStop(1,'#0a261d')
+  g.fillStyle=wash;g.fillRect(0,0,720,540)
+  g.strokeStyle='rgba(190,224,183,.10)';g.lineWidth=1
+  for(let x=-540;x<720;x+=58){g.beginPath();g.moveTo(x,0);g.lineTo(x+540,540);g.stroke()}
+  g.restore();return
+ }
  const {scene,labels}=beat
  const [a,b,c]=labels.split('|') as [string,string,string]
  const seed=Array.from(beat.text.slice(0,40)).reduce((v,x)=>v+x.charCodeAt(0),index)

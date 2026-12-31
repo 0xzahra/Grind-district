@@ -16,6 +16,7 @@ function storyRead(slot:string,id:StoryId){try{return localStorage.getItem(key(s
 function recordRead(slot:string,id:StoryId){try{localStorage.setItem(key(slot,id),'1');return true}catch{return false}}
 const sourceLabel=()=>tr('Read original source','Karanta asalin hujja')
 const pictureFor=(id:StoryId,beat:StoryBeat,index:number):string|null=>{
+ if(['donald','melania','paris','snoop','serena'].includes(id)&&index===0)return '/campus/stories/'+id+'-portrait.webp'
  if(id==='vitalik'&&index===0)return '/campus/stories/vitalik.webp'
  if(id==='cz'&&index===0)return '/campus/stories/cz.webp'
  if(id==='durov'&&index===0)return '/campus/stories/durov.webp'
@@ -37,7 +38,7 @@ const pictureFor=(id:StoryId,beat:StoryBeat,index:number):string|null=>{
  if(beat.asset==='btc'&&(id==='satoshi'||id==='malmi'))return '/campus/stories/bitcoin-2010.webp'
  return null
 }
-const pictureCredit=(id:StoryId,index:number)=>id==='durov'&&index===0?'Photo: Steve Jennings/Getty Images for TechCrunch, 2015, CC BY 2.0 (resized).':id==='adam'&&index===0?'Photo: Joi Ito, 2014, CC BY 2.0 (resized).':id==='altman'&&index===0?'Photo: Village Global, 2022, CC BY 2.0 (cropped).':id==='brian'&&index===0?'Photo: jurvetson, archived 2017, reposted 2021, CC BY 2.0 (cropped).':id==='sbf'&&index===0?'Image: MIT Bitcoin Club, 2022, CC BY 3.0 (resized).':id==='saylor'&&index===0?'Photo: MicroStrategy, 2013, CC BY 2.0 (resized).':id==='vitalik'&&index===0?'Photo: John Phillips / TechCrunch, 2015, CC BY 2.0 (cropped).':id==='cz'&&index===0?'Photo: Piaras Ó Mídheach / Web Summit / Sportsfile, 2022, CC BY 2.0 (resized).':''
+const pictureCredit=(id:StoryId,index:number)=>index===0&&id==='donald'?'White House, 1987 · US government public domain.':index===0&&id==='melania'?'Régine Mahaux, 2017 · CC BY 3.0 US.':index===0&&id==='paris'?'Roger Casas-Alatriste, 2005 · CC BY 2.0.':index===0&&id==='snoop'?'The Come Up Show, 2016 · CC BY 2.0.':index===0&&id==='serena'?'Andrew Campbell Photography, 2011 · CC BY 2.0.':id==='durov'&&index===0?'Photo: Steve Jennings/Getty Images for TechCrunch, 2015, CC BY 2.0 (resized).':id==='adam'&&index===0?'Photo: Joi Ito, 2014, CC BY 2.0 (resized).':id==='altman'&&index===0?'Photo: Village Global, 2022, CC BY 2.0 (cropped).':id==='brian'&&index===0?'Photo: jurvetson, archived 2017, reposted 2021, CC BY 2.0 (cropped).':id==='sbf'&&index===0?'Image: MIT Bitcoin Club, 2022, CC BY 3.0 (resized).':id==='saylor'&&index===0?'Photo: MicroStrategy, 2013, CC BY 2.0 (resized).':id==='vitalik'&&index===0?'Photo: John Phillips / TechCrunch, 2015, CC BY 2.0 (cropped).':id==='cz'&&index===0?'Photo: Piaras Ó Mídheach / Web Summit / Sportsfile, 2022, CC BY 2.0 (resized).':''
 function graphic(id:StoryId,beat:StoryBeat,canvas:HTMLCanvasElement,index:number){
  const g=canvas.getContext('2d',{alpha:true})!,data:Beat={text:beat.text,heading:beat.title,scene:'network',labels:'',level:'HISTORY'}
  const file=pictureFor(id,beat,index)
@@ -47,7 +48,7 @@ function graphic(id:StoryId,beat:StoryBeat,canvas:HTMLCanvasElement,index:number
 }
 // Documentary files are a separate viewing option. A playback event never
 // grants completion, practice credit, a certificate or a reward.
-const filmIds=new Set<StoryId>(['mtgox','satoshi','malmi','vitalik','cz','hyperliquid','ansem','brian','jesse','sbf','saylor','hal','adam','altman','durov'])
+const filmIds=new Set<StoryId>(['donald','melania','paris','snoop','serena','mtgox','satoshi','malmi','vitalik','cz','hyperliquid','ansem','brian','jesse','sbf','saylor','hal','adam','altman','durov'])
 function documentary(id:StoryId){
  if(!filmIds.has(id))return null
  const wrap=el('div','','gd-story-documentary'),play=btn(tr('Watch documentary · English','Kalli fim ɗin labari · Turanci'),()=>{

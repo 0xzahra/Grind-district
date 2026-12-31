@@ -1,0 +1,387 @@
+[
+  {
+    "id": "donald",
+    "name": "Donald Trump and the Trump family",
+    "slug": "Donald-Trump-and-Family",
+    "number": 16,
+    "credit": "White House 1987 and Shealah Craighead 2017, US government public domain. Donald Trump Jr: Sebastian Vital 2017, CC BY 2.0. World Liberty Gold Paper cover: World Liberty Financial.",
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Trump_1987.jpg",
+    "bio": "https://www.trumplibrary.gov/trumps/president-donald-j-trump",
+    "scenes": [
+      [
+        "1946–1970s",
+        "From Queens to real estate",
+        "Donald Trump was born in Queens, New York, in 1946. He joined his father’s real estate business before building a public career around property and the Trump brand.",
+        "Da Queens zuwa harkar gidaje",
+        "https://www.trumplibrary.gov/trumps/president-donald-j-trump",
+        "photo"
+      ],
+      [
+        "2017–2021",
+        "A public platform",
+        "He served as United States president from 2017 to 2021. His name was already widely recognised through business and television. That recognition later shaped the attention around his digital collectibles.",
+        "Suna da farin jini",
+        "https://www.trumplibrary.gov/trumps/president-donald-j-trump",
+        "timeline"
+      ],
+      [
+        "December 2022",
+        "The first cards",
+        "A Trump-branded digital trading-card collection went on sale in December 2022. These were NFTs: tokens associated with digital images. A collectible is not the same thing as a share in a company.",
+        "Katunan dijital",
+        "https://www.collecttrumpcards.com/terms",
+        "cards"
+      ],
+      [
+        "2024–2025",
+        "A family-linked project",
+        "World Liberty Financial emerged in 2024. Its own gold paper names Donald Trump Junior and Eric Trump as co-founders. The WLFI token was presented as a governance token. The project also introduced the dollar-linked USD1 stablecoin.",
+        "Aikin iyali",
+        "https://static.worldlibertyfinancial.com/docs/gold-paper.pdf",
+        "document"
+      ],
+      [
+        "January 2025",
+        "A separate meme token",
+        "The separate TRUMP meme coin launched in January 2025. A fund filing described eighty percent of its supply as held by two affiliated entities, with an unlock schedule. Token prices can fall. Sales, market value and personal income are different things.",
+        "Token mai suna TRUMP",
+        "https://www.sec.gov/Archives/edgar/data/1771146/000199937126001911/trex2x_497-010726.htm",
+        "supply"
+      ]
+    ],
+    "q": "Does a token’s market value equal the founder’s personal income?",
+    "ha": "Shin darajar token ta yi daidai da kuɗin shigar mai kafa?",
+    "choices": [
+      "Yes, always",
+      "No, these are different measures",
+      "Only when a celebrity promotes it"
+    ],
+    "hc": [
+      "Eh, kullum",
+      "A’a, ma’auni ne daban",
+      "Sai mashahuri ya tallata shi"
+    ],
+    "correct": 1,
+    "q2": "What does a published unlock schedule help you assess?",
+    "h2": "Me jadawalin sakin token yake taimaka maka ka tantance?",
+    "c2": [
+      "Potential changes in available supply",
+      "A guaranteed future price",
+      "A guaranteed profit"
+    ],
+    "hc2": [
+      "Canjin adadin token da ake iya samu",
+      "Tabbataccen farashi",
+      "Tabbatacciyar riba"
+    ],
+    "c2i": 0
+  },
+  {
+    "id": "melania",
+    "name": "Melania Trump",
+    "slug": "Melania-Trump",
+    "number": 17,
+    "credit": "Régine Mahaux, 2017 · CC BY 3.0 US · cropped",
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Melania_Trump_Official_Portrait_crop.jpg",
+    "bio": "https://www.whitehouse.gov/administration/melania-trump/",
+    "scenes": [
+      [
+        "1970–1990s",
+        "From Slovenia to fashion",
+        "Melania Trump was born in Slovenia in nineteen seventy. She began modelling at a young age and later worked in international fashion. Her public career preceded her time as First Lady.",
+        "Daga Slovenia zuwa kayan ado",
+        "https://www.whitehouse.gov/administration/melania-trump/",
+        "photo"
+      ],
+      [
+        "2017–2021",
+        "A public role",
+        "During her first period as First Lady, Melania became a highly visible public figure. A familiar name can draw attention to a product, but attention alone does not establish its value.",
+        "Matsayin jama’a",
+        "https://www.whitehouse.gov/administration/melania-trump/",
+        "timeline"
+      ],
+      [
+        "Digital collectibles",
+        "Collecting on a chain",
+        "Her official site describes digital collectibles recorded on a blockchain. A collectible may pair an image with a token. The token records ownership under its rules; the rights to the image depend on the terms.",
+        "Kayan tarawa na dijital",
+        "https://www.melaniatrump.com/pages/faq",
+        "cards"
+      ],
+      [
+        "January 2025",
+        "The MELANIA token",
+        "In January twenty twenty-five, a meme token called MELANIA was announced using her name. It was separate from the earlier collectible offerings. A token launch does not tell you whether any buyer earned a profit.",
+        "Token MELANIA",
+        "https://coinjournal.net/news/melania-trump-launches-official-memecoin/",
+        "supply"
+      ],
+      [
+        "The takeaway",
+        "Check before buying",
+        "Before buying any celebrity-linked token, check the official contract, the supply and who controls it. Look at liquidity and understand that price can move sharply. A famous name is not a guarantee.",
+        "Bincika kafin ka saya",
+        "https://www.melaniatrump.com/pages/faq",
+        "document"
+      ]
+    ],
+    "q": "Does a collectible automatically transfer copyright in its image?",
+    "ha": "Shin token yana ba da haƙƙin mallakar hoto kai tsaye?",
+    "choices": [
+      "Yes",
+      "No, check the license and terms",
+      "Only if the price rises"
+    ],
+    "hc": [
+      "Eh",
+      "A’a, duba lasisi da sharuɗɗa",
+      "Sai farashi ya tashi"
+    ],
+    "correct": 1,
+    "q2": "What should you verify before buying a token?",
+    "h2": "Me ya kamata ka bincika kafin sayen token?",
+    "c2": [
+      "Only a famous name",
+      "The official contract and supply",
+      "A promise of profit"
+    ],
+    "hc2": [
+      "Suna kaɗai",
+      "Adireshin kwangila da adadi",
+      "Alkawarin riba"
+    ],
+    "c2i": 1
+  },
+  {
+    "id": "paris",
+    "name": "Paris Hilton",
+    "slug": "Paris-Hilton",
+    "number": 18,
+    "credit": "Roger Casas-Alatriste, 2005 · CC BY 2.0 · resized",
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Paris_Hilton.jpg",
+    "bio": "https://www.biography.com/celebrities/paris-hilton",
+    "scenes": [
+      [
+        "1981–2000s",
+        "Building a public persona",
+        "Paris Hilton was born in New York City in nineteen eighty-one. She became known through modelling and reality television, including The Simple Life. She later built businesses across entertainment, beauty and media.",
+        "Gina suna",
+        "https://www.biography.com/celebrities/paris-hilton",
+        "photo"
+      ],
+      [
+        "2020",
+        "An early NFT",
+        "Hilton says she made her first NFT in twenty twenty. In her account, the experience connected her with artists and collectors. This was a creative project, not proof that every NFT would retain its price.",
+        "NFT na farko",
+        "https://parishilton.com/nft-paris-past-lives-new-beginnings/",
+        "cards"
+      ],
+      [
+        "2021",
+        "Planet Paris",
+        "She describes a later drop called Planet Paris and a collaboration with Superplastic. Collections often use limited releases and artwork. Buyers still need to read the license and understand where the image is stored.",
+        "Planet Paris",
+        "https://parishilton.com/nft-paris-past-lives-new-beginnings/",
+        "document"
+      ],
+      [
+        "2021 onward",
+        "A media business",
+        "Hilton founded eleven-eleven Media in twenty twenty-one. Her company describes work across content, products and partnerships. The business and the price of any particular NFT are different measures of success.",
+        "Kamfanin kafofin watsa labarai",
+        "https://www.parishilton.com/pages/about",
+        "timeline"
+      ],
+      [
+        "The takeaway",
+        "Separate audience from value",
+        "A creator can bring an audience to digital art. But scarcity, rights and demand still matter. Check the collection’s official source and never assume resale prices will rise.",
+        "Bambanta suna da daraja",
+        "https://parishilton.com/nft-paris-past-lives-new-beginnings/",
+        "document"
+      ]
+    ],
+    "q": "Does a large audience guarantee NFT resale profits?",
+    "ha": "Shin yawan magoya baya yana tabbatar da ribar NFT?",
+    "choices": [
+      "Yes",
+      "No",
+      "Only for celebrities"
+    ],
+    "hc": [
+      "Eh",
+      "A’a",
+      "Sai ga mashahurai"
+    ],
+    "correct": 1,
+    "q2": "Where should you check image-use rights?",
+    "h2": "Ina za ka duba haƙƙin amfani da hoto?",
+    "c2": [
+      "In the collection’s license",
+      "In the price chart alone",
+      "In a follower count"
+    ],
+    "hc2": [
+      "A lasisin tarin",
+      "A jadawalin farashi kaɗai",
+      "A yawan mabiya"
+    ],
+    "c2i": 0
+  },
+  {
+    "id": "snoop",
+    "name": "Snoop Dogg",
+    "slug": "Snoop-Dogg",
+    "number": 19,
+    "credit": "The Come Up Show, 2016 · CC BY 2.0 · cropped",
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Snoop_Dogg_2016.jpg",
+    "bio": "https://www.biography.com/musicians/snoop-dogg",
+    "scenes": [
+      [
+        "1971–1990s",
+        "From Long Beach to records",
+        "Snoop Dogg was born in Long Beach, California, in nineteen seventy-one. He recorded early demos before working with Dr Dre. His debut album, Doggystyle, arrived in nineteen ninety-three on Death Row Records.",
+        "Daga Long Beach",
+        "https://www.biography.com/musicians/snoop-dogg",
+        "photo"
+      ],
+      [
+        "February 2022",
+        "Buying the label",
+        "In twenty twenty-two, Snoop acquired the Death Row Records brand. This was a business acquisition. It gave him a way to shape the label’s direction, separate from any individual token price.",
+        "Sayen kamfanin waƙa",
+        "https://www.blackstone.com/news/press/entertainment-icon-snoop-dogg-acquires-death-row-records-brand-from-blackstone-controlled-mnrk-music-group/",
+        "timeline"
+      ],
+      [
+        "June 2022",
+        "A token-gated store",
+        "MoonPay said Death Row used its HyperMint platform for a token-gated storefront. A token gate checks whether a wallet holds an eligible token before granting access. It does not automatically transfer music rights.",
+        "Shago mai duba token",
+        "https://www.moonpay.com/newsroom/hypermint",
+        "cards"
+      ],
+      [
+        "The distinction",
+        "Access is not ownership",
+        "A digital pass can unlock merchandise or an experience. The pass, the recording and the copyright are separate. Check the terms before assuming a token gives you royalties.",
+        "Shiga ba mallaka ba",
+        "https://www.moonpay.com/newsroom/hypermint",
+        "document"
+      ],
+      [
+        "The takeaway",
+        "Read the promise",
+        "When a creator offers a token, ask what it actually unlocks and for how long. A product with clear benefits is easier to evaluate than a promise based only on fame.",
+        "Karanta alkawari",
+        "https://www.blackstone.com/news/press/entertainment-icon-snoop-dogg-acquires-death-row-records-brand-from-blackstone-controlled-mnrk-music-group/",
+        "document"
+      ]
+    ],
+    "q": "What does a token gate usually check?",
+    "ha": "Me tsarin shiga ta token yake dubawa?",
+    "choices": [
+      "Eligible token ownership",
+      "A guaranteed price",
+      "Copyright ownership in every case"
+    ],
+    "hc": [
+      "Mallakar token da ya dace",
+      "Tabbataccen farashi",
+      "Haƙƙin mallaka kullum"
+    ],
+    "correct": 0,
+    "q2": "Does a digital pass necessarily include music royalties?",
+    "h2": "Shin izinin dijital yana ba da kuɗin haƙƙin waƙa dole?",
+    "c2": [
+      "Yes",
+      "No, read the rights",
+      "Only after resale"
+    ],
+    "hc2": [
+      "Eh",
+      "A’a, karanta haƙƙoƙi",
+      "Sai bayan an sake sayarwa"
+    ],
+    "c2i": 1
+  },
+  {
+    "id": "serena",
+    "name": "Serena Williams",
+    "slug": "Serena-Williams",
+    "number": 20,
+    "credit": "Andrew Campbell Photography, 2011 · CC BY 2.0 · cropped",
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Serena_Williams_(7490354700).jpg",
+    "bio": "https://www.womenshistory.org/stories/biographies/serena-williams",
+    "scenes": [
+      [
+        "1981–1990s",
+        "Training in Compton",
+        "Serena Williams was born in Saginaw, Michigan, in nineteen eighty-one. Her family moved to Compton, California, where she trained in tennis with her sister Venus and their father. She won her first Grand Slam singles title in nineteen ninety-nine.",
+        "Atisaye a Compton",
+        "https://www.womenshistory.org/stories/biographies/serena-williams",
+        "photo"
+      ],
+      [
+        "1999–2022",
+        "A champion and investor",
+        "Williams became a twenty-three-time Grand Slam singles champion. Alongside tennis, she built a venture investing practice through Serena Ventures. A venture investment is not the same thing as issuing a personal cryptocurrency.",
+        "Zakara da mai zuba jari",
+        "https://www.wtatennis.com/legends/230234/Serena_Williams",
+        "timeline"
+      ],
+      [
+        "March 2021",
+        "Bitcoin rewards",
+        "Lolli, a shopping rewards company, announced a five-million-dollar funding round that included Serena Ventures. The round total was not the amount invested by Williams. Lolli described giving users Bitcoin rewards on eligible purchases.",
+        "Ladan Bitcoin",
+        "https://blog.lolli.com/lolli-raises-5m-pre-series-a/",
+        "cards"
+      ],
+      [
+        "How rewards work",
+        "A different model",
+        "A rewards platform can return a small amount of Bitcoin after qualifying purchases. Eligibility, fees and withdrawal terms matter. The Bitcoin price can change after a reward is received.",
+        "Yadda lada ke aiki",
+        "https://blog.lolli.com/lolli-raises-5m-pre-series-a/",
+        "supply"
+      ],
+      [
+        "The takeaway",
+        "Follow the evidence",
+        "An investment announcement identifies participation in a funding round, not a guaranteed return. Separate the company’s product, the investor’s stake and the risks borne by customers.",
+        "Bi hujja",
+        "https://www.wtatennis.com/legends/230234/Serena_Williams",
+        "document"
+      ]
+    ],
+    "q": "Does a five-million-dollar round mean one investor paid all five million?",
+    "ha": "Shin jimillar dala miliyan biyar na nufin mutum ɗaya ya biya duka?",
+    "choices": [
+      "Yes",
+      "No, it is the round total",
+      "Only when Bitcoin rises"
+    ],
+    "hc": [
+      "Eh",
+      "A’a, jimillar zagaye ce",
+      "Sai Bitcoin ya tashi"
+    ],
+    "correct": 1,
+    "q2": "What affects the value of a Bitcoin reward after receipt?",
+    "h2": "Me zai iya canza darajar ladan Bitcoin bayan karɓa?",
+    "c2": [
+      "Bitcoin market price",
+      "The athlete’s ranking",
+      "A guaranteed fixed return"
+    ],
+    "hc2": [
+      "Farashin Bitcoin",
+      "Matsayin ’yar wasa",
+      "Tabbatacciyar riba"
+    ],
+    "c2i": 0
+  }
+]

@@ -1,6 +1,6 @@
 import './clipControls.css'
 
-const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+const speeds = [0.5, 0.75, 1, 1.25, 1.3, 1.5, 1.75, 2]
 const key = 'gd.lessonSpeed'
 function clock(seconds:number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0')
@@ -25,7 +25,7 @@ export function clipControls(seek:(seconds:number)=>void, rateChanged:(rate:numb
   speed.title='Playback speed'
   speed.setAttribute('aria-label',speed.title)
   for(const n of speeds) speed.add(new Option(n+'×',String(n)))
-  speed.value='1'
+  speed.value='1.3'
   try {
     const saved=Number(localStorage.getItem(key))
     if(speeds.includes(saved)) speed.value=String(saved)

@@ -37,3 +37,45 @@ Revised life-story documentary masters (private review / Studio):
 - Jeffrey Yan: official Hyperliquid apple-touch icon, https://hyperliquid.xyz/apple-touch-icon.png (brand identifier; proportions retained; names and token mark used solely for editorial identification). No portrait license verified. Early olympiad records from American Association of Physics Teachers; later firsthand Odd Lots interview and CFTC filing cover trading infrastructure.
 - Adam Back 2014, Joi Ito (CC BY 2.0), source above; archival photo dated onscreen. Hashcash, whitepaper and Blockstream publications support historical and current milestones; his denial of the Satoshi claim is explicitly reported, not treated as proof of identity.
 - Sam Altman at TechCrunch Disrupt NY 2014, Brian Ach/Getty Images for TechCrunch, CC BY 2.0, cropped: https://commons.wikimedia.org/wiki/File:TechCrunch_Disrupt_NY_2014_-_Day_1_-_001_(13928729690).jpg . Village Global 2022 photo and World logo already attributed above. Both photographs are dated onscreen; privacy concerns based on BayLDA corrective decision, not a criminal judgment.
+
+
+## Featured histories 16 to 20
+
+The photographs are archival context. Crops and resizing do not imply endorsement. All narration and teaching diagrams are original. Source notes follow each film in the Campus story.
+
+* Donald Trump: [1987 White House reception](https://commons.wikimedia.org/wiki/File:Trump_1987.jpg), US government public domain. [2017 portrait by Shealah Craighead](https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait.jpg), US government public domain. [Donald Trump Jr by Sebastian Vital](https://commons.wikimedia.org/wiki/File:Donald_trump_jr_(35914274822).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The cover excerpt is from [World Liberty Financial's Gold Paper](https://static.worldlibertyfinancial.com/docs/gold-paper.pdf). It is shown for commentary, not as an endorsement. The historical Queens map is by [Williams Map & Guide Co.](https://commons.wikimedia.org/wiki/File:Map_of_the_borough_of_Queens._LOC_2005625362.jpg), public domain.
+* Melania Trump: [Régine Mahaux, 2017](https://commons.wikimedia.org/wiki/File:Melania_Trump_Official_Portrait_crop.jpg), [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/), resized. [Sevnica Castle by Janezdrilc](https://commons.wikimedia.org/wiki/File:Sevnica_Castle.jpg), CC0 1.0, used as Slovenian context.
+* Paris Hilton: [Roger Casas-Alatriste, Cannes 2005](https://commons.wikimedia.org/wiki/File:Paris_Hilton.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), resized.
+* Snoop Dogg: [The Come Up Show, 2016](https://commons.wikimedia.org/wiki/File:Snoop_Dogg_2016.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), resized. [Long Beach skyline by MatthewAndrew](https://commons.wikimedia.org/wiki/File:SkylineofLongbeach.jpg), public domain, used as location context.
+* Serena Williams: [Andrew Campbell Photography, 2011](https://commons.wikimedia.org/wiki/File:Serena_Williams_(7490354700).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), resized. [Compton city archive](https://commons.wikimedia.org/wiki/File:Cityscape_montage_of_Compton,_California_(c._2001).png), public domain in the United States, used as location context.
+
+### Donald Trump and the Trump family
+
+* https://www.trumplibrary.gov/trumps/president-donald-j-trump
+* https://www.collecttrumpcards.com/terms
+* https://static.worldlibertyfinancial.com/docs/gold-paper.pdf
+* https://www.sec.gov/Archives/edgar/data/1771146/000199937126001911/trex2x_497-010726.htm
+
+### Melania Trump
+
+* https://www.whitehouse.gov/administration/melania-trump/
+* https://www.melaniatrump.com/pages/faq
+* https://coinjournal.net/news/melania-trump-launches-official-memecoin/
+
+### Paris Hilton
+
+* https://www.biography.com/celebrities/paris-hilton
+* https://parishilton.com/nft-paris-past-lives-new-beginnings/
+* https://www.parishilton.com/pages/about
+
+### Snoop Dogg
+
+* https://www.biography.com/musicians/snoop-dogg
+* https://www.blackstone.com/news/press/entertainment-icon-snoop-dogg-acquires-death-row-records-brand-from-blackstone-controlled-mnrk-music-group/
+* https://www.moonpay.com/newsroom/hypermint
+
+### Serena Williams
+
+* https://www.womenshistory.org/stories/biographies/serena-williams
+* https://www.wtatennis.com/legends/230234/Serena_Williams
+* https://blog.lolli.com/lolli-raises-5m-pre-series-a/

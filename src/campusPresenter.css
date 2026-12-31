@@ -71,3 +71,16 @@
 /* Native 9:16 film plates must not be cropped back into the legacy 4:5 frame. */
 .st-story .st-campus-cutout-scene[data-native-portrait="true"] .st-campus-host{aspect-ratio:9/16!important;background-size:contain;background-repeat:no-repeat;background-position:center}
 .st-story .st-campus-cutout-scene[data-native-portrait="true"] .st-campus-host video{object-fit:contain!important;object-position:center!important}
+
+/* A restrained camera move keeps the frame alive without stretching the performer.
+   Teaching cutouts and captions stay fixed in their own layers. */
+@media (prefers-reduced-motion:no-preference) {
+ .st-story .st-campus-cutout-scene .st-campus-host video {
+  transform-origin:50% 29%;
+  animation:gd-mentor-camera 12s ease-in-out infinite alternate;
+ }
+}
+@keyframes gd-mentor-camera {
+ from {transform:scale(1.015)}
+ to {transform:scale(1.065)}
+}
