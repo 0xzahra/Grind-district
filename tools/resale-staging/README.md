@@ -299,3 +299,27 @@ server, including a sale in flight while a checkpoint is queued:
 
     node --experimental-strip-types tools/resale-staging/city-session.check.mts
     node --experimental-strip-types tools/resale-staging/storefront-binding.check.mts
+
+## Scheduled event registration eligibility (isolated)
+
+`scheduled-event.ts` derives the canonical event, amount, reputation and
+per-player proof key from the shared weekly programme. It accepts only an
+authenticated server-resolved player, a canonical event ID and the server
+clock. The registration window opens two hours before the event and closes
+one hour after it starts, matching the existing game rule. The reference
+uses Lagos time explicitly, regardless of the server process timezone.
+
+The current game displays device-local event times. Before cutover, serve
+the canonical Lagos schedule from the server and show its timezone to every
+player. Do not treat a client `open`, reward amount, attendance claim or
+saved event list as proof. This verifies eligibility to join, not physical
+attendance. A trusted, separately privileged server writer must record the
+immutable proof and verify exact existing fields on replay; the ordinary
+service role cannot create proofs. Settle through the existing locked
+ledger, and update reputation and registration in the same reviewed
+transaction. A failed or late retry must read the existing receipt rather
+than mint a second proof. No handler, database migration or live reward
+path is enabled by this reference.
+
+    TZ=UTC node --experimental-strip-types tools/resale-staging/scheduled-event.check.mts
+    TZ=America/New_York node --experimental-strip-types tools/resale-staging/scheduled-event.check.mts

@@ -2,7 +2,7 @@
 // hackathon demo days, builder panels). Fictional, in-game only; joining gives in-game cash and reputation once per event.
 export type GameEvent = { id: string; kind: 'AMA' | 'Spaces talk' | 'Demo day' | 'Panel' | 'Workshop'; title: string; host: string; hour: number; xp: number; rep: number }
 
-const WEEK: Array<Omit<GameEvent, 'id'>[]> = [
+export const EVENT_WEEK: Array<Omit<GameEvent, 'id'>[]> = [
   [{ kind: 'Spaces talk', title: 'Shipping on Base: what actually onboarded users', host: 'Campus builders', hour: 18, xp: 20, rep: 1 }],
   [{ kind: 'AMA', title: 'Ask the treasury: how the Safe is run', host: 'Grind District team', hour: 19, xp: 20, rep: 1 }],
   [{ kind: 'Workshop', title: 'Self-custody in 20 minutes', host: 'Campus', hour: 17, xp: 18, rep: 1 }],
@@ -19,7 +19,7 @@ export function schedule(now = new Date(), days = 5): Array<GameEvent & { day: D
   const out: Array<GameEvent & { day: Date; label: string; open: boolean }> = []
   for (let i = 0; i < days; i += 1) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)
-    for (const e of WEEK[day.getDay()]) {
+    for (const e of EVENT_WEEK[day.getDay()]) {
       const start = new Date(day); start.setHours(e.hour, 0, 0, 0)
       const ms = start.getTime() - now.getTime()
       if (ms < -3_600_000) continue // finished
