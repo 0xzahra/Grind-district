@@ -1,3 +1,4 @@
+import { discoverLessonSource } from './discoverLessonSource.ts'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/outfit/latin-700.css'
 import { filmFor } from './studio.ts'
@@ -14,7 +15,8 @@ const params = new URLSearchParams(location.search)
 const id = params.get('lesson') ?? 'challenge'
 const film = filmFor(id)
 const container = document.querySelector('main')!
-const playable = '/?lesson='+encodeURIComponent(id)+'&src=starter&guided=1'
+const playableParams = new URLSearchParams({lesson: id, src: discoverLessonSource(location.search) ?? 'starter', guided: '1'})
+const playable = '/?' + playableParams.toString()
 const sharedHome = () => location.assign(id==='internet'?playable:'/?lesson='+encodeURIComponent(id))
 // Public watch clips are previews, not a hidden progression flow. The explicit playable
 // button enters the existing age-gated guest/account path.

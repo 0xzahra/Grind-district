@@ -1,3 +1,4 @@
+import { discoverLessonSource } from './discoverLessonSource.ts'
 import './editorialIngame.css'
 import { mentorIcon } from './mentorAppearance.ts'
 // Opening-card entry: keep Three / city code out of the first paint. The playable city
@@ -172,7 +173,10 @@ async function begin() {
   if (tryingLesson && !hasAccountSession()) {
     try {
       if (sessionStorage.getItem('gd.guest.path') === 'city') {
-        location.assign('/watch.html?lesson=internet&starter=1')
+        const query = new URLSearchParams({ lesson: 'internet', starter: '1' })
+        const source = discoverLessonSource(location.search)
+        if (source) query.set('src', source)
+        location.assign('/watch.html?' + query.toString())
         return
       }
     } catch { /* private browsing keeps the existing city route */ }
@@ -383,9 +387,11 @@ if (matchMedia('(pointer: coarse)').matches) {
 const prefetchCity = () => {
   const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?:number } }).connection
   if (opening || network?.saveData || /(^|-)2g$/.test(network?.effectiveType ?? '') || (__STUDIO_TITLE__ && (network?.effectiveType==='3g'||(network?.downlink??10)<1.5))) return
+  // Handheld Studio visitors may only want the standalone first lesson.
+  // Load the city on explicit entry instead of downloading it in the background.
+  if (__STUDIO_TITLE__ && (matchMedia('(pointer: coarse)').matches || innerWidth < 820)) return
   void import('./main.ts').catch(() => undefined)
   void import('./assets.ts').catch(() => undefined)
-  if(__STUDIO_TITLE__&&(matchMedia('(pointer: coarse)').matches||innerWidth<820))return
   for (const u of ['/models/figures/r2/motion-m.glb', '/models/figures/r2/motion-f.glb', '/tex/nature/grass_t.webp', '/tex/nature/pavers_t.webp', '/tex/nature/wood_t.webp', '/tex/sky.hdr', '/tex/nature/asphalt.webp', '/tex/nature/grass.webp', '/tex/nature/leaves.webp', '/tex/nature/brick.webp']) {
     void fetch(u, { priority: 'low' } as RequestInit).catch(() => undefined)
   }

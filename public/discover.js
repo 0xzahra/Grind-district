@@ -18,10 +18,13 @@ const updateVenue=async key=>{
  if(!venueData[key]||key===selected)return;
  const id=++seq,data=venueData[key],preload=new Image();
  selected=key;tabs.forEach(t=>{const active=t.dataset.venue===key;t.classList.toggle('active',active);t.setAttribute('aria-pressed',String(active))});
+ const campusSet='/screens/studio/hd/furnished-campus-entrance-640.webp 640w, /screens/studio/hd/furnished-campus-entrance-960.webp 960w, /screens/studio/hd/furnished-campus-entrance-premium-l.webp 1920w';
+ const campusSizes='(max-width: 800px) 100vw, 55vw';
+ if(key==='campus'){preload.srcset=campusSet;preload.sizes=campusSizes}
  preload.src=data.image;try{await preload.decode()}catch{}
  if(id!==seq)return;
  if(!reduce)districtImage.classList.add('switching');
- setTimeout(()=>{if(id!==seq)return;districtImage.src=data.image;districtImage.alt=data.alt;document.querySelector('#district-label').textContent=data.label;document.querySelector('#district-title').textContent=data.title;document.querySelector('#district-description').textContent=data.description;districtImage.classList.remove('switching')},reduce?0:140);
+ setTimeout(()=>{if(id!==seq)return;if(key==='campus'){districtImage.srcset=campusSet;districtImage.sizes=campusSizes}else{districtImage.removeAttribute('srcset');districtImage.removeAttribute('sizes')}districtImage.src=data.image;districtImage.alt=data.alt;document.querySelector('#district-label').textContent=data.label;document.querySelector('#district-title').textContent=data.title;document.querySelector('#district-description').textContent=data.description;districtImage.classList.remove('switching')},reduce?0:140);
 };
 tabs.forEach(t=>t.addEventListener('click',()=>updateVenue(t.dataset.venue)));
 document.querySelector('.district-caption').setAttribute('aria-live','polite');
