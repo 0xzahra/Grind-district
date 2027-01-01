@@ -51,3 +51,164 @@
 .st-story .st-campus-cutout-scene .st-campus-host-name{top:3%;bottom:auto;z-index:4;font-size:clamp(.55rem,1.7vw,.75rem)}
 .st-campus-logo-cutouts{position:absolute;z-index:4;display:flex;flex-wrap:wrap;max-width:36%;gap:.42rem;right:3%;top:5%;pointer-events:none}
 .st-campus-logo-cutouts img{width:clamp(24px,7vw,48px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 5px #0b1e19b3)}
+
+/* Remove the identity label altogether; captions and teaching cutouts are separate from the performance. */
+.st-campus-presenter .st-campus-host-name{display:none!important}
+.st-story .st-campus-cutout-scene[data-campus-location$="-walk"] .st-campus-host video,.st-story .st-campus-cutout-scene[data-campus-location="campus-plaza"] .st-campus-host video{object-position:center center!important}
+
+/* Full-frame cinematic layout: spoken words float over the scene, not a card.
+   The image and caption reserve separate visual-safe areas within the same frame. */
+.st-story .st-campus-cutout-scene {grid-template-rows:auto;background:transparent}
+.st-story .st-campus-cutout-scene .st-campus-host {isolation:isolate}
+.st-story .st-campus-cutout-scene .st-campus-host::before {inset:52% 0 0;background:linear-gradient(180deg,transparent 0%,#08271b24 38%,#09261f60 78%,#051c16c5 100%)}
+.st-story .st-campus-cutout-scene .st-campus-host .st-cutout-art {bottom:16%;height:44%!important;filter:drop-shadow(0 7px 9px #021d1880)}
+.st-story .st-campus-cutout-scene .st-campus-kinetic {
+ position:absolute;inset:auto 4.5% 2.2%;z-index:4;margin:0!important;padding:0;min-height:12%;border:0;background:transparent;display:grid;align-items:center;justify-items:center;
+ font:800 clamp(.84rem,3.15vw,1.15rem)/1.22 system-ui,sans-serif;text-align:center;letter-spacing:-.015em;text-shadow:0 2px 5px #04170f,0 1px 2px #04170f;pointer-events:none
+}
+.st-story .st-campus-cutout-scene .st-campus-kinetic span {max-width:100%;overflow-wrap:anywhere}
+.st-story .st-campus-cutout-scene[data-campus-location="park-seat"] .st-campus-host video {object-position:center center!important}
+/* Native 9:16 film plates must not be cropped back into the legacy 4:5 frame. */
+.st-story .st-campus-cutout-scene[data-native-portrait="true"] .st-campus-host{aspect-ratio:9/16!important;background-size:contain;background-repeat:no-repeat;background-position:center}
+.st-story .st-campus-cutout-scene[data-native-portrait="true"] .st-campus-host video{object-fit:contain!important;object-position:center!important}
+
+/* A restrained camera move keeps the frame alive without stretching the performer.
+   Teaching cutouts and captions stay fixed in their own layers. */
+@media (prefers-reduced-motion:no-preference) {
+ .st-story .st-campus-cutout-scene .st-campus-host video {
+  transform-origin:50% 29%;
+  animation:gd-mentor-camera 12s ease-in-out infinite alternate;
+ }
+}
+@keyframes gd-mentor-camera {
+ from {transform:scale(1.015)}
+ to {transform:scale(1.065)}
+}
+
+/* The game figure is rendered at its native proportions over the city view.
+   Cutouts and captions remain independent of the camera. */
+.st-story .st-campus-rigged .st-campus-host{
+ background-size:cover!important;background-position:center!important
+}
+.st-story .st-campus-rigged .st-campus-live-mentor{
+ position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none
+}
+.st-story .st-campus-rigged .st-cutout-art{z-index:3}
+.st-story .st-campus-rigged .st-campus-kinetic{z-index:4}
+
+.st-story .st-campus-rigged .st-campus-host .st-cutout-art{
+ bottom:14%!important;height:39%!important
+}
+
+
+/* Editorial portrait is a lightweight fallback; the native rig replaces it
+   when ready. Keep teaching cutouts and captions outside the face area. */
+.st-campus-portrait{display:none}
+.st-story .st-campus-portrait-active .st-campus-portrait{
+ display:block;position:absolute;right:3%;bottom:12%;width:74%;height:84%;
+ object-fit:contain;object-position:right bottom;z-index:2;pointer-events:none;
+ transform-origin:85% 100%;transform:translateX(var(--portrait-x,0%)) scale(var(--portrait-zoom,1));
+ transition:transform .3s ease-out;filter:drop-shadow(0 3px 5px #08201833);
+}
+.st-story .st-campus-portrait-active .st-campus-host video{visibility:hidden}
+.st-story .st-campus-portrait-active .st-campus-host .st-cutout-art{
+ inset:auto auto 15% 1%!important;width:43%!important;height:34%!important;z-index:3
+}
+.st-story .st-campus-portrait-active .st-campus-kinetic{z-index:4}
+@media(prefers-reduced-motion:reduce){
+ .st-story .st-campus-portrait-active .st-campus-portrait{transform:none;transition:none}
+}
+
+.st-story .st-campus-portrait-active:not(.st-campus-cutout-scene) .st-campus-host{
+ position:relative;overflow:hidden;aspect-ratio:4/3;background-size:cover;background-position:center
+}
+
+/* Portrait scenes use the city as a full-bleed set, not a letterboxed film plate.
+   The illustration gets the full artboard so small labels remain legible. */
+.st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-host{
+ aspect-ratio:4/5!important;background-size:cover!important;background-position:center!important
+}
+.st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-portrait{
+ width:70%;height:76%;bottom:23%
+}
+.st-story .st-campus-portrait-active.st-campus-cutout-scene .st-campus-host .st-cutout-art{
+ inset:auto 0 9%!important;width:100%!important;height:46%!important
+}
+
+.st-story .st-campus-rigged .st-campus-live-mentor{object-fit:contain;object-position:center bottom}
+.st-story .st-campus-rigged:not(.st-campus-cutout-scene) .st-campus-host{
+ position:relative;overflow:hidden;aspect-ratio:4/3;background-size:cover;background-position:center
+}
+
+/* Never let the general Studio button styles override the hidden state. */
+.st-campus-motion-button[hidden],.st-campus-motion-status[hidden]{display:none!important}
+.st-campus-motion-button{position:absolute;z-index:5;left:50%;bottom:8%;transform:translateX(-50%);
+ border:1px solid #c7aa6e;border-radius:999px;background:#102a22;color:#fff9ec;
+ padding:.55rem .9rem;font:700 .85rem/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.st-campus-motion-status{position:absolute;z-index:5;inset:auto 5% 4%;padding:.5rem;
+ background:#102a22;color:#fff9ec;border-radius:.5rem;font:600 .85rem/1.3 system-ui,sans-serif}
+
+/* Restore the wide, clear lesson frame: the moving rig is on the left,
+   the spoken cutout on the right, and one timed caption sits below both. */
+.studio .st-story .st-campus-presenter,
+.studio.gd-studio-starter .st-story .st-campus-presenter {
+ width:100%!important;max-width:100%!important;min-width:0;justify-self:stretch;
+}
+.studio .st-story .st-campus-cutout-scene .st-campus-host {
+ aspect-ratio:4/3!important;min-height:0!important;background-size:cover!important;
+}
+.studio .st-story .st-campus-rigged .st-campus-live-mentor {
+ width:100%!important;height:100%!important;object-fit:fill!important;
+}
+.studio .st-story .st-campus-rigged .st-campus-host .st-cutout-art {
+ inset:12% 2% auto auto!important;width:47%!important;height:63%!important;
+ object-fit:contain!important;background:transparent!important;
+}
+.studio .st-story .st-campus-cutout-scene .st-campus-kinetic {
+ position:absolute!important;inset:auto 4% 3%!important;min-height:12%!important;
+ padding:.18em .4em!important;background:rgba(8,34,26,.82)!important;
+ border:0!important;border-radius:.35em;z-index:4;
+ font-size:clamp(.86rem,3.4vw,1.2rem)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .st-campus-cutout-scene .st-campus-live-mentor{animation:none!important}
+}
+
+/* The scene gets the full lesson width. Architecture is the establishing
+   shot; the mentor remains at street scale and graphics stay in their own bay. */
+.studio .st-story:has(.st-campus-presenter),
+.studio.gd-release-mentor .st-story:has(.st-campus-presenter) {
+ display:block!important;
+}
+.studio .st-story:has(.st-campus-presenter) .st-copy {
+ display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.5rem 0 0!important;
+}
+.studio .st-story .st-campus-cutout-scene .st-campus-host {
+ aspect-ratio:16/9!important;background-size:cover!important;background-position:center!important;
+}
+.studio .st-story .st-campus-rigged .st-campus-host .st-cutout-art {
+ inset:16% 3% auto auto!important;width:34%!important;height:48%!important;
+ object-fit:contain!important;background:transparent!important;
+}
+.st-campus-expand {
+ position:absolute;z-index:6;right:2%;top:3%;width:36px;height:36px;
+ border:1px solid #cfb77e;border-radius:8px;background:#102a22cc;color:#fff9ec;
+ font:700 22px/1 system-ui;cursor:pointer;display:grid;place-items:center;
+}
+.st-campus-presenter:fullscreen,.st-campus-presenter.st-campus-expanded {
+ display:flex!important;align-items:center;justify-content:center;background:#081711!important;
+}
+.st-campus-presenter.st-campus-expanded {
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ z-index:10000!important;
+}
+.studio .st-story .st-campus-presenter:is(:fullscreen,.st-campus-expanded) .st-campus-host {
+ width:min(100vw,177.778dvh)!important;height:auto!important;aspect-ratio:16/9!important;
+}
+@media(max-width:600px) {
+ .studio .st-story .st-campus-cutout-scene .st-campus-host{aspect-ratio:4/3!important}
+ .studio .st-story .st-campus-rigged .st-campus-host .st-cutout-art {
+  inset:18% 3% auto auto!important;width:39%!important;height:43%!important;
+ }
+ .st-campus-expand{width:30px;height:30px;font-size:18px}
+}

@@ -1,4 +1,4 @@
-import { fetchLessonMedia, maxPackBytes, mentorMediaEnv, probeMentorMp4, type MediaEnv } from './internetDownloadAssets.ts'
+import { verifiedLessonCredit, fetchLessonMedia, maxPackBytes, mentorMediaEnv, probeMentorMp4, type MediaEnv } from './internetDownloadAssets.ts'
 import { lessonZip } from './lessonZip.ts'
 
 type Check={readonly prompt:string; readonly choices:readonly string[]; readonly answer:number; readonly hint:string}
@@ -147,18 +147,20 @@ function guide({manifest,lesson}:ValidatedMentorDownload){
   '<p><a href="'+url+'">Return to the in-game lesson and spoken quiz</a></p></main></html>'
  return {page,readme:[...text,'ANSWER NOTES — check only after trying the practice questions.',...answerNotes,'For the spoken quiz and saved progress: '+url].join('\n\n')}
 }
-export async function mentorLessonArchive(edition:ValidatedMentorDownload,signal:AbortSignal,progress:(message:string)=>void,env=mentorMediaEnv()){
+export async function mentorLessonArchive(edition:ValidatedMentorDownload,signal:AbortSignal,progress:(message:string)=>void,env=mentorMediaEnv(),includeCredit=false){
  const fresh=validatedMentorDownload(edition.manifest,edition.lesson)
  if(!fresh||await mentorSyllabusKey(edition.lesson)!==edition.manifest.syllabusSha256)throw Error('The offline edition no longer matches the current lesson.')
  const instructions=guide(edition)
- const entries=[{name:'START-HERE.html',data:new Blob([instructions.page],{type:'text/html'})},
-  {name:'READ-ME.txt',data:new Blob([instructions.readme],{type:'text/plain'})}]
+ const note=includeCredit?'\n\nWatch END-CREDITS.mp4 after the final lesson video. Follow Grind District on X @zulabs26, Instagram @zulabs2026, Facebook and LinkedIn; play grinddistrict.app.':''
+ const entries=[{name:'START-HERE.html',data:new Blob([includeCredit?instructions.page.replace('</main>','<p><a href="END-CREDITS.mp4">Watch the end credits</a></p></main>'):instructions.page],{type:'text/html'})},
+  {name:'READ-ME.txt',data:new Blob([instructions.readme+note],{type:'text/plain'})}]
  for(const [i,clip] of edition.manifest.clips.entries()){
   progress('Getting video '+(i+1)+' of '+edition.manifest.clips.length+'…')
   const video=await checked(clip.video,'mp4',signal,env)
   const captions=await checkedCaptions(clip,edition.manifest.sections,signal,env)
   entries.push({name:clip.fileName,data:video},{name:clip.fileName.replace(/\.mp4$/,'.en.vtt'),data:captions})
  }
+ if(includeCredit){const credit=await verifiedLessonCredit(signal,env);if(entries.reduce((n,e)=>n+e.data.size,0)+credit.size>maxPackBytes)throw Error('The lesson and credits exceed the offline pack limit.');entries.push({name:'END-CREDITS.mp4',data:credit})}
  progress('Assembling your offline lesson…')
  const archive=await lessonZip(entries,signal)
  return new File([archive],`Grind-District-${edition.lesson.id}-Offline-Lesson.zip`,{type:archive.type})

@@ -20,7 +20,7 @@ export const mentorMediaEnv=():MediaEnv=>({origin:location.origin,fetcher:fetch.
 const request=(src:string,signal:AbortSignal,env:MediaEnv,range?:string)=>{
  signal.throwIfAborted()
  const url=new URL(src,env.origin)
- if(url.origin!==env.origin||!url.pathname.startsWith('/demo/'))throw Error('Invalid lesson file.')
+ if(url.origin!==env.origin||(!url.pathname.startsWith('/demo/')&&!['/campus/video-credits.mp4','/campus/video-credits-clean.mp4'].includes(url.pathname)))throw Error('Invalid lesson file.')
  return env.fetcher(url.href,{ mode:'same-origin',redirect:'error',cache:'no-cache',
   signal:AbortSignal.any([signal,AbortSignal.timeout(range?8000:25000)]),...(range?{headers:{Range:range}}:{}) })
 }
@@ -81,6 +81,13 @@ export async function fetchLessonMedia(src:string,kind:'mp4'|'vtt',signal:AbortS
  if(kind==='vtt'&&!(await data.slice(0,12).text()).trimStart().startsWith('WEBVTT'))throw Error('That caption file is unavailable.')
  return data
 }
+export async function verifiedLessonCredit(signal:AbortSignal,env=mentorMediaEnv()){
+ const data=await fetchLessonMedia('/campus/video-credits-clean.mp4','mp4',signal,env)
+ if(data.size!==74083)throw Error('The video credit slate is incomplete.')
+ const digest=await crypto.subtle.digest('SHA-256',await data.arrayBuffer())
+ if([...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')!=='5acea0f2ebc7a13095bc609139cb4fb51dc6c88c165c0c61583af5b733a1f222')throw Error('The video credit slate does not match the approved file.')
+ return data
+}
 export async function approvedMentorFile(signal:AbortSignal,env=mentorMediaEnv()){
  const data=await fetchLessonMedia(approvedPilot.src,'mp4',signal,env)
  return new File([data],'Grind-District-Internet-Mentor-Clip.mp4',{type:'video/mp4'})
@@ -114,10 +121,11 @@ export function offlineInternetGuide(edition:InternetDownload){
  return {page,readme}
 }
 export const mentorChecksReady=(edition:InternetDownload)=>edition.checks.length===steps.length&&edition.checks.every(q=>!!(q.prompt&&q.choices[q.answer]))
-export async function completeMentorFile(edition:InternetDownload,signal:AbortSignal,progress:(label:string)=>void,env=mentorMediaEnv()){
+export async function completeMentorFile(edition:InternetDownload,signal:AbortSignal,progress:(label:string)=>void,env=mentorMediaEnv(),includeCredit=false){
  if(!mentorChecksReady(edition))throw Error('The offline practice checks are not ready yet.')
  const guide=offlineInternetGuide(edition)
- const entries=[{name:'START-HERE.html',data:textBlob(guide.page,'text/html')},{name:'READ-ME.txt',data:textBlob(guide.readme)}]
+ const note=includeCredit?'\n\nWatch END-CREDITS.mp4 after the last lesson video. Follow Grind District on X @zulabs26 and Instagram @zulabs2026; Grind District on Facebook and LinkedIn; play grinddistrict.app.':''
+ const entries=[{name:'START-HERE.html',data:textBlob(includeCredit?guide.page.replace('</main>','<p><a href="END-CREDITS.mp4">Watch the end credits</a></p></main>'):guide.page,'text/html')},{name:'READ-ME.txt',data:textBlob(guide.readme+note)}]
  let bytes=0
  for(const [i,p] of mentorDownloadParts.entries()) {
   progress('Getting video '+(i+1)+' of '+mentorDownloadParts.length+'…')
@@ -132,6 +140,7 @@ export async function completeMentorFile(edition:InternetDownload,signal:AbortSi
    entries.push({name:p.name.replace(/\.mp4$/,'.en.vtt'),data})
   } catch (error) {signal.throwIfAborted();if(inStudioEdition)throw error /* Classic films have burned-in captions. */}
  }
+ if(includeCredit){const credit=await verifiedLessonCredit(signal,env);if(bytes+credit.size>maxPackBytes)throw Error('The lesson and credits exceed the offline pack limit.');entries.push({name:'END-CREDITS.mp4',data:credit})}
  progress('Assembling your offline lesson…')
  const zip=await lessonZip(entries,signal)
  return new File([zip],'Grind-District-The-Internet-Offline-Lesson.zip',{type:zip.type})

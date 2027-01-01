@@ -1915,6 +1915,14 @@
       "go": "panel:trade",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u0101-campus-stories",
+      "title": "New cinematic lessons and Web3 stories",
+      "body": "Open Campus to watch lessons with moving mentors and illustrated cutouts. Explore People & Stories for documentary films and optional practice.",
+      "go": "panel:learn",
+      "push": false,
+      "email": false
     }
   ]
 }

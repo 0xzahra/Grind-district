@@ -1,3 +1,4 @@
+import { cryptoStoriesCampus, storyCvEvidence } from './cryptoStories.ts'
 import './studioCharacterGallery.css'
 import { sectionCredentials, missingSectionLessons } from './campusSections.ts'
 import { openSectionCertificate, earlierCertificates } from './sectionCertificate.ts'
@@ -666,7 +667,7 @@ export function mountUi(
     }
     if (!earnedSections.length) certList.append(para('Complete a section on Campus to earn its certificate.', 'muted'))
     const skillSlot = document.createElement('div')
-    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, sub('Section certificates'), certList, sub('Skills by world'), skillSlot)
+    const cvFold = profileDisclosure('cv', 'CV & certificates', cvFirst && certIds.length > 0, cvWrap, sub('Section certificates'), certList, sub('Skills by world'), skillSlot,...(__STUDIO_TITLE__?[storyCvEvidence()]:[]))
     if (cvFirst && certIds.length) cvFold.open = true
     if (signedIn && certIds.length) {
       // Never query a shared guest handle. NEAR records remain legacy, read-only.
@@ -1037,6 +1038,7 @@ export function mountUi(
         }, true))
         body.prepend(choose)
       }
+      if (__STUDIO_TITLE__) {const storyKey=button('People & Stories · Crypto histories','ghost',()=>{leaveLesson();body.replaceChildren(cryptoStoriesCampus(showList,id=>{close();void runLab('risk',true,{space:'peopleStories',storyId:id})}));body.scrollTop=sheet.scrollTop=0});(body.querySelector('.lx-shortcuts')??body).append(storyKey)}
       if (__STUDIO_TITLE__) body.prepend(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), showCourse))
       if(recapScope())body.append(button('My Study Rhythm', 'ghost', ()=>open('profile',{studyRhythm:true})))
       body.append(button('Review course notes','ghost',()=>open('house',{house:'adaeze'})),advice())

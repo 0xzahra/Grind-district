@@ -2,13 +2,14 @@ import qrcode from 'qrcode-generator'
 import { nextLesson } from './lessonSequence.ts'
 import { clipKey } from './speech.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
+import { campusScenery,campusLocation } from './campusScenePlan.ts'
 
 export const narration = (line:string) => {
  const key=clipKey(line)
  return ZAHRA_CLIPS.has(key)?'/assets/voice/zahra/'+key+'.mp3':''
 }
 export const readingTime = (s:string) => Math.max(4.5,s.split(/\s+/).length*.37+.9)
-const formats=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']
+const formats=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']
 function caption(g:CanvasRenderingContext2D,text:string,y:number,max:number,size:number,color:string) {
  for(;size>=18;size--){
   g.font='bold '+size+'px "Inter Variable",Arial,sans-serif'
@@ -31,6 +32,8 @@ export type ExportFilm = {
  id:string; title:string
  beats:readonly {level:string;heading:string;text:string}[]
  draw:(g:CanvasRenderingContext2D, seconds:number, index:number)=>void
+ cinematicDraw?:(g:CanvasRenderingContext2D, seconds:number,index:number)=>void
+ warmVisuals?:()=>Promise<unknown>
 }
 
 // Recheck after recording, including sessions that expire during long lessons.
@@ -52,7 +55,7 @@ export async function exportAccess(signal:AbortSignal):Promise<boolean>{
 
 // Use one mono track and the audio clock for the entire movie. A slow download
 // must never create a silent scene or leave the captions ahead of the speaker.
-async function soundtrack(film:ExportFilm,signal:AbortSignal,progress:(label:string)=>void){
+export async function soundtrack(film:ExportFilm,signal:AbortSignal,progress:(label:string)=>void){
  const rate=24000
  const decoder=new OfflineAudioContext(1,1,rate)
  const clips:AudioBuffer[]=[]
@@ -99,12 +102,31 @@ function nextCard(id:string){
  ctx.fillStyle='white';ctx.font='bold 25px Arial';ctx.fillText(link,360,505,650)
  return card
 }
+// Portrait video renderer uses the same actual city performances as Campus.
+const drawCover=(g:CanvasRenderingContext2D,img:CanvasImageSource,iw:number,ih:number,x:number,y:number,w:number,h:number)=>{
+ const ratio=Math.max(w/iw,h/ih),sw=w/ratio,sh=h/ratio
+ g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)
+}
+export function spokenCaption(g:CanvasRenderingContext2D,text:string,elapsed:number,duration:number){
+ const words=text.trim().split(/\s+/).filter(Boolean),parts:string[][]=[]
+ for(let i=0;i<words.length;i+=7)parts.push(words.slice(i,i+7))
+ const part=parts[Math.min(parts.length-1,Math.floor(Math.max(0,elapsed)/Math.max(.2,duration)*parts.length))]??words
+ const lines:string[]=[];let line='';g.font='800 37px Arial'
+ for(const word of part){if(line&&g.measureText(line+' '+word).width>610){lines.push(line);line=''}line+=(line?' ':'')+word}if(line)lines.push(line)
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#051a13';g.lineWidth=6
+ const y=1130-(lines.length-1)*23
+ lines.forEach((l,i)=>{g.strokeText(l,360,y+i*46,620);g.fillStyle='#fff9ec';g.fillText(l,360,y+i*46,620)})
+}
 export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:string)=>void):Promise<File>{
  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('Video export needs a current version of Safari, Chrome or Firefox.')
  const type=formats.find(t=>MediaRecorder.isTypeSupported(t))
  if(!type)throw Error('This browser cannot record video. Try Safari or Chrome.')
- const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280
- const g=canvas.getContext('2d',{alpha:false})!
+ // Full-HD output with the existing 720-unit composition kept intact.
+ const scale=1.5
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920
+ const g=canvas.getContext('2d',{alpha:false})!;g.scale(scale,scale);g.imageSmoothingQuality='high'
+ const overlay=document.createElement('canvas');overlay.width=1080;overlay.height=810
+ const og=overlay.getContext('2d',{alpha:true})!;og.scale(scale,scale);og.imageSmoothingQuality='high'
  const logo=new Image();logo.src='/brand/logo-new.webp'
  const stream=canvas.captureStream(24)
  const audio=new AudioContext()
@@ -112,35 +134,73 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t))
  const parts:Blob[]=[]
  let recorder:MediaRecorder|undefined,failed=false
+ let rig:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>=null
+ const scenery=new Map<string,HTMLImageElement>()
  try{
   const [allowed]=await Promise.all([exportAccess(signal),audio.resume(),logo.decode(),document.fonts.ready])
   if(!allowed)throw Error('Please sign in again before downloading.')
   const {track,starts}=await soundtrack(film,signal,progress)
   signal.throwIfAborted()
-  const card=nextCard(film.id)
-  const expected=track.duration
+  const credit=new Image();credit.src='/campus/video-credits-clean.webp';await credit.decode()
+  if(film.cinematicDraw){
+   progress('Preparing the city performances and teaching cutouts')
+   await film.warmVisuals?.()
+   // A cinematic download must use the same moving, cap-free rig as the
+   // lesson. Fail clearly rather than silently exporting a still portrait or
+   // the older capped footage.
+   const {campusLiveMentor}=await import('./campusLiveMentor.ts')
+   const candidate=campusLiveMentor(narration(film.beats[0]!.text),'standing',true)
+   if(!candidate)throw Error('Animated mentor requires WebGL. Try another browser or download the original recording.')
+   if(!candidate.ready)await new Promise<void>((resolve,reject)=>{
+    const timer=window.setTimeout(()=>reject(Error('The animated mentor did not load. Please retry.')),15000)
+    candidate.canvas.addEventListener('mentorready',()=>{clearTimeout(timer);resolve()},{once:true})
+   }).catch(e=>{candidate.dispose();throw e})
+   candidate.setAudio(track.getChannelData(0),track.sampleRate)
+   rig=candidate
+   for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
+    signal.throwIfAborted()
+    const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
+   }
+  }
+  const expected=track.duration,legacyOutro=film.cinematicDraw?0:3.5,recordDuration=expected+legacyOutro+6
+  const card=legacyOutro?nextCard(film.id):null
   const voice=audio.createBufferSource()
   voice.buffer=track
   voice.connect(destination)
-  const rec=recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:1800000,audioBitsPerSecond:96000})
+  const rec=recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5_800_000,audioBitsPerSecond:128_000})
   const stopped=new Promise<void>(resolve=>{rec.onstop=()=>resolve()})
   rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
   rec.onerror=()=>{failed=true}
   const last=film.beats.length-1
   let i=-1
   const draw=(time:number)=>{
+    if(time>=expected){if(card&&time<expected+legacyOutro){g.fillStyle='#07171e';g.fillRect(0,0,720,1280);g.drawImage(card,0,340)}else g.drawImage(credit,0,0,720,1280);return}
     while(i<last&&time>=starts[i+1]!){
      i++
      progress('Recording clip '+(i+1)+' / '+film.beats.length)
     }
     const t=time-starts[i]!,beat=film.beats[i]!
+    if(film.cinematicDraw&&rig){
+     g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
+     const img=scenery.get(campusScenery(film.id,i))
+     if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
+     const shot=campusLocation(film.id,i).shot
+     if(!rig.renderAt(time,t,1/24,shot==='seated'?'standing':shot))throw Error('The mentor renderer stopped. Please retry the recording.')
+     g.drawImage(rig.canvas,0,0,720,1280)
+     const shade=g.createLinearGradient(0,670,0,1280);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231b42');shade.addColorStop(1,'#0a231bd1');g.fillStyle=shade;g.fillRect(0,670,720,610)
+     og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,680,720,410)
+     // A modest topic label and standalone caption, rather than a panel.
+     g.textAlign='left';g.textBaseline='middle';g.fillStyle='#f7f2e4';g.font='750 22px Arial';g.shadowColor='#061310';g.shadowBlur=5;if(time<3)g.fillText(film.title,50,53,520);g.textAlign='right';g.font='700 23px Arial';g.fillText(String(Math.ceil(expected-time))+'s',670,53);g.shadowBlur=0
+     const duration=i===last?expected-starts[i]!:starts[i+1]!-starts[i]!
+     spokenCaption(g,beat.text,t,duration)
+     return
+    }
     g.fillStyle='#07171e';g.fillRect(0,0,720,1280)
     g.drawImage(logo,47,24,132,82)
     g.font='bold 23px Arial';g.textAlign='right';g.textBaseline='middle';g.fillStyle='#8ff3c2'
     g.fillText(beat.level.toUpperCase(),672,67,440)
     caption(g,beat.heading===film.title?film.title:beat.heading,126,118,42,'white')
-    if(i===last&&expected-time<3.5)g.drawImage(card,0,252)
-    else {g.save();g.translate(0,252);film.draw(g,t,i);g.restore()}
+    {g.save();g.translate(0,252);film.draw(g,t,i);g.restore()}
     caption(g,beat.text,830,360,37,'#f6f5ef')
     g.fillStyle='#31494b';g.fillRect(50,1212,620,6)
     g.fillStyle='#42fca5';g.fillRect(50,1212,620*Math.min(1,time/expected),6)
@@ -157,17 +217,18 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
      clearInterval(timer);reject(Error('Recording interrupted. Keep this page open and retry.'));return
     }
     try {draw(time)}catch(e){clearInterval(timer);reject(e);return}
-    if(time>=expected){clearInterval(timer);resolve()}
+    if(time>=recordDuration){clearInterval(timer);resolve()}
    },1000/24)
   })
   rec.stop();await stopped
   if(failed||!parts.length)throw Error('The video could not be saved.')
   const format=type.split(';')[0]!
   const file=new File(parts,'Grind-District-'+film.id+'-full.'+format.split('/')[1],{type:format})
-  await checkDuration(file,expected)
+  await checkDuration(file,recordDuration)
   return file
  }finally{
   if(recorder?.state==='recording')recorder.stop()
+  rig?.dispose()
   stream.getTracks().forEach(t=>t.stop());void audio.close()
  }
 }

@@ -34,7 +34,16 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     : stage === 'end' ? 'Review the lesson' : stage === 'retry' ? 'Try again' : 'Help with this clip')
   if (stage === 'retry') button.classList.add('gd-guide-retry')
   const dock = __STUDIO_TITLE__ ? node('div', '', 'gd-lesson-bubble') : null
-  if (dock) { button.classList.add('gd-study-bubble'); dock.append(button) }
+  if (dock) {
+    if (stage === 'watch') {
+      // A help control, not a second floating portrait over the presenter.
+      button.replaceChildren(document.createTextNode('Lesson help'))
+      button.classList.add('gd-lesson-help-inline')
+      dock.classList.add('gd-lesson-help-dock')
+      button.setAttribute('aria-label','Open lesson help')
+    } else button.classList.add('gd-study-bubble')
+    dock.append(button)
+  }
   const cue = coachCues[stage === 'retry' ? 'replay' : stage]
   const guide = coachBar(cue, true)
   const panel = guide.bar

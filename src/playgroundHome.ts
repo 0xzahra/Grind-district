@@ -1,3 +1,5 @@
+import { mountCryptoStoryPractice } from './cryptoStories.ts'
+import type { StoryId } from './cryptoStoriesData.ts'
 import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
 import { marketCatalogButton } from './marketCatalog.ts'
 import { mountVibeCoding } from './vibeCodingLab.ts'
@@ -71,6 +73,7 @@ const lessons: Record<string, SkillId> = {
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
 export type PlaygroundStart = {
+  storyId?: StoryId
   space?: string
   lesson?: SkillId
   tab?: 'spot' | 'perps' | 'defi'
@@ -633,6 +636,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         card.append(brandRow)
         return
       }
+      case 'peopleStories': { mountCryptoStoryPractice(card,start.storyId); return }
       case 'careerReality': { mountCareerReality(card, () => finishStandalonePractice('careerReality'), message => { mentorSay(message); armIdle() }); return }
       case 'corporateRecords': { mountCorporateRecords(card); return }
       case 'scamInbox': { mountScamInbox(card); return }

@@ -1,5 +1,6 @@
 type Space = { id: string; name: string; line: string; icon: string }
 export const playgroundSpaces: Space[] = [
+  ...(typeof __STUDIO_TITLE__ !== 'undefined' && __STUDIO_TITLE__?[{id:'peopleStories',name:'People & Stories',line:'Apply a real crypto history case to evidence and custody decisions.',icon:'contract'}]:[]),
   { id: 'networkBasics', name: 'Network Basics', line: 'Investigate how a website reaches your phone.', icon: 'contract' },
   { id: 'budgetBasics', name: 'Money & Budget', line: 'Use a simulated budget to make a financial decision.', icon: 'wallet' },
   { id: 'careerReality', name: 'Career Reality Lab', line: 'Investigate paid promotion, venture funding, leverage and fintech runway with fictional cases.', icon: 'contract' },

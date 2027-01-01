@@ -58,6 +58,8 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
     actions.replaceChildren(key('Sign up',()=>login('signup'),true),key('Sign in',()=>login('signin')))
   }
   type Kind='zip'|'verified-zip'|'pilot'|'story'
+  const cinemaReady=!!film.cinematicDraw&&film.beats.every(b=>narration(b.text))
+  const cinemaOption=()=>{if(cinemaReady)actions.prepend(key('Prepare cinematic video · with credits',()=>void save('story'),true))}
   const prepare = async () => {
     if(!active())return
     actions.replaceChildren()
@@ -72,7 +74,8 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
         if(ready){
           const videos=additional.manifest.clips.length, checks=additional.lesson.checks.length
           say('Save '+videos+' captioned mentor videos, diagrams, and '+checks+' offline practice checks. Extract the ZIP and open Start Here. Progress and certificates still work only in the game.')
-          actions.append(key('Prepare offline lesson ZIP',()=>void save('verified-zip'),true))
+          if(cinemaReady)say('Save the new full-narration cinematic mentor video with Grind District credits, or keep the '+videos+' original clips, diagrams and '+checks+' offline practice checks in a ZIP. Video recording takes about the lesson duration; leave the tab open.')
+          actions.append(key('Prepare offline lesson ZIP',()=>void save('verified-zip'),!cinemaReady));cinemaOption()
           return
         }
       }
@@ -82,12 +85,14 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
         if(!active())return
         if(edition.complete&&mentorChecksReady(mentor)){
           say('Save the three captioned mentor videos, diagrams, and four offline practice checks. Extract the ZIP and open Start Here. Progress and certificates still work only in the game.')
-          actions.append(key('Prepare offline lesson ZIP',()=>void save('zip'),true))
+          if(cinemaReady)say('Save the new full-narration cinematic mentor video with Grind District credits, or keep the three original clips and offline practice in a ZIP. Video recording takes about the lesson duration; leave the tab open.')
+          actions.append(key('Prepare offline lesson ZIP',()=>void save('zip'),!cinemaReady));cinemaOption()
           return
         }
         if(edition.pilot){
           say('Only the 35-second mentor clip is available to download right now. The complete offline mentor lesson is not ready yet.')
-          actions.append(key('Prepare mentor clip MP4',()=>void save('pilot'),true))
+          if(cinemaReady)say('The original 35-second clip is available. The new full-narration cinematic export includes the complete lesson and end credits; leave the tab open for the duration.')
+          actions.append(key('Prepare mentor clip MP4',()=>void save('pilot'),!cinemaReady));cinemaOption()
           return
         }
       }
@@ -98,8 +103,8 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
         return
       }
       const seconds=Math.round(film.beats.reduce((sum,b)=>sum+readingTime(b.text),0))
-      say((additional?'The complete offline mentor edition is not available. ':mentor?'The mentor video is not available. ':'')+'This download is the narrated storyboard, not the mentor video or an interactive quiz. Keep this tab open for about '+Math.floor(seconds/60)+' min '+seconds%60+' sec.')
-      actions.append(key('Record storyboard video',()=>void save('story'),true))
+      say((additional?'The complete offline mentor edition is not available. ':mentor?'The mentor video is not available. ':'')+ (cinemaReady?'This cinematic video includes the narrator, moving mentor, illustrated cutouts and the complete lesson narration; no quiz is embedded. Keep this tab open for about ':'This download is the narrated storyboard, not the mentor video or an interactive quiz. Keep this tab open for about ')+Math.floor(seconds/60)+' min '+seconds%60+' sec.')
+      actions.append(key(cinemaReady?'Prepare cinematic video · with credits':'Record storyboard video',()=>void save('story'),true))
     } catch {
       if(!active())return
       say('Unable to prepare a download. Check your connection and retry.')
@@ -109,17 +114,17 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
   async function save(kind:Kind) {
     if(!active())return
     actions.replaceChildren(); close.textContent='Cancel'
-    say(kind==='story'?'Starting the storyboard recording…':kind==='pilot'?'Getting the mentor clip…':'Getting the offline lesson…')
+    say(kind==='story'?(cinemaReady?'Starting your cinematic video…':'Starting the storyboard recording…'):kind==='pilot'?'Getting the mentor clip…':'Getting the offline lesson…')
     const lock=kind==='story'?navigator.wakeLock?.request('screen').catch(()=>undefined):undefined
     try {
       // Start the generic storyboard’s Web Audio within the tap. The mentor MP4
       // and ZIP use the original encodes; never screen-record or transcode them.
       const isZip=kind==='zip'||kind==='verified-zip'
-      let file=kind==='verified-zip'&&additional?await mentorLessonArchive(additional,stop.signal,say)
-        :kind==='zip'&&mentor?await completeMentorFile(mentor,stop.signal,say)
+      let file=kind==='verified-zip'&&additional?await mentorLessonArchive(additional,stop.signal,say,undefined,true)
+        :kind==='zip'&&mentor?await completeMentorFile(mentor,stop.signal,say,undefined,true)
         :kind==='pilot'?await approvedMentorFile(stop.signal)
         :await movie(film,stop.signal,label=>say(label+' · keep this screen open'))
-      if(kind==='story')file=new File([file],'Grind-District-'+film.id+'-storyboard.'+file.name.split('.').pop(),{type:file.type})
+      if(kind==='story')file=new File([file],'Grind-District-'+film.id+(cinemaReady?'-cinematic.':'-storyboard.')+file.name.split('.').pop(),{type:file.type})
       if(!active())return
       if(!await exportAccess(stop.signal)){signIn();return}
       if(!active())return
@@ -139,7 +144,7 @@ export function downloadLesson(film: ExportFilm, mentor?:InternetDownload, addit
       const size=(file.size/1e6).toFixed(1)+' MB'
       say(isZip?'Offline lesson ready · '+size+'. Extract the ZIP and open START-HERE.html.'
         :kind==='pilot'?'Mentor clip ready · '+size+'. This is one video, not the full lesson.'
-        :'Storyboard video ready · '+size+'. On iPhone, you can save it to Files.')
+        :(cinemaReady?'Cinematic mentor video ready · ':'Storyboard video ready · ')+size+'. On iPhone, you can save it to Files.')
       a.focus({preventScroll:true})
     } catch(e) {
       if(!active())return

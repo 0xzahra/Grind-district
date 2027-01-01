@@ -1,5 +1,7 @@
+import { drawNarratedCutout } from './lessonSceneCutouts.ts'
 import { describeCutaway } from './campusWorkedVisuals.ts'
 import { campusPresenter } from './campusPresenter.ts'
+import { warmLessonMarks } from './lessonSceneCutouts.ts'
 import { studioFilmAsset, studioHDFilmAsset, defaultHDQuality, studioDownloadEdition } from './studioFilmEdition.ts'
 import { campusChartDescription } from './campusCandleChart.ts'
 import { layersMentorClip, layersMentorDownload } from './layersMentorMedia.ts'
@@ -98,7 +100,7 @@ export function studio(f:Film,o:Options){
  // browsers grant unmuted playback to an element, not to the entire page.
  const mentorVideo=node('video','st-mentor-video')
  mentorVideo.controls=true;mentorVideo.playsInline=true;mentorVideo.preload=__STUDIO_TITLE__?'none':'metadata'
- if(studioStarter)mentorVideo.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
+ if(studioStarter)mentorVideo.poster='/campus/posters/'+videoCovers[f.id]+'-rocketbox.webp'
  try{mentorVideo.muted=localStorage.getItem('gd.lessonVoice')==='off'||localStorage.getItem('gd.voices')==='off'}catch{/* storage can be blocked */}
  // One explicit fallback applies for the rest of a session; the original lessons never disappear.
  const params=new URLSearchParams(location.search)
@@ -108,6 +110,10 @@ export function studio(f:Film,o:Options){
  let shownOpening=false
  let removeOpening=()=>{}
  let showMentorFilm = mentorMode!=='0'
+ // Keep the beloved Internet masterclass first; every other Studio lesson opens
+ // in the new free-cutout presentation. Original recordings remain selectable.
+ let cinematicMode = __STUDIO_TITLE__&&mentorMode!=='0'&&mentorMode!=='1'&&params.get('lessonFormat')!=='original'
+ const selectCinematic=(at:number)=>{showMentorFilm=true;cinematicMode=true;coveredAppliedInFilm=false;coveredScamsApproval=false;chainMentorPlayback=false;paint(at)}
  let coveredAppliedInFilm=false, coveredScamsApproval=false, chainMentorPlayback=false
  const clearMentorSource=()=>{
   if(!mentorVideo.hasAttribute('src'))return
@@ -138,13 +144,14 @@ export function studio(f:Film,o:Options){
  const status=node('div','st-status');status.setAttribute('role','status')
  const playback=clipPlayback(root,status)
  const drawBeat=(g:CanvasRenderingContext2D,t:number,at:number,motion=true,overlay=false)=>{
-  if(guided)drawInternetLesson(g,at,t,motion,studioStarter)
+  if(guided&&overlay)drawNarratedCutout(g,f.beats[at]!,t,2)
+  else if(guided)drawInternetLesson(g,at,t,motion,studioStarter)
   else illustrate(g,f.beats[at]!,t,at,__STUDIO_TITLE__,overlay,f.id)
  }
  const newMentorEdition=plannedRedFlagsMentor?redFlagsMentorDownload:plannedP2PMentor?p2pMentorDownload:plannedScamsMentor?scamsMentorDownload:plannedEarnWays?earnWaysMentorDownload:undefined
  const offlineManifest=plannedMoneyMentor?moneyMentorDownload:plannedWebErasMentor?webErasMentorDownload:plannedLayersMentor?layersMentorDownload:plannedWalletMentor?walletMentorDownload:plannedWeb2SkillMentor?web2SkillMentorDownload:newMentorEdition
  const mentorDownload=()=>offlineManifest?(validatedMentorDownload(classicFilm?offlineManifest:studioDownloadEdition(offlineManifest,preferHD),f)??validatedMentorDownload(studioDownloadEdition(offlineManifest),f)??undefined):undefined
- const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload())}
+ const openDownload=()=>{pause();downloadLesson({...f,draw:drawBeat,...(!guided&&__STUDIO_TITLE__?{cinematicDraw:(g:CanvasRenderingContext2D,t:number,k:number)=>drawBeat(g,t,k,true,true),warmVisuals:()=>Promise.all(f.beats.map(warmLessonMarks))}:{})},guided?{checks:f.checks}:undefined,(plannedRedFlagsMentor||plannedScamsMentor||plannedLayersMentor)&&!showMentorFilm?undefined:mentorDownload())}
  function social(parent:HTMLElement=root){
   if(o.junior)return
   const row=node('div','st-social')
@@ -302,7 +309,8 @@ export function studio(f:Film,o:Options){
   i=at;const beat=f.beats[i]!
   o.track?.(i,false)
   const {meter,guide}=top()
-  const mentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedEarnWays?earnWaysMentorClip(i):plannedLayersMentor?layersMentorClip(i):plannedWalletMentor?walletMentorClip(i):plannedWeb2SkillMentor?web2SkillMentorClip(i):undefined):undefined
+  const availableMentorSegment=showMentorFilm?(guided?internetMentorClip(i):plannedMoneyMentor?moneyMentorClip(i):plannedWebErasMentor?webErasMentorClip(i):plannedRedFlagsMentor?redFlagsMentorClip(i):plannedP2PMentor?p2pMentorClip(i):plannedScamsMentor?scamsMentorClip(i):plannedInboxIntro?scamsInboxIntro(i):plannedEarnWays?earnWaysMentorClip(i):plannedLayersMentor?layersMentorClip(i):plannedWalletMentor?walletMentorClip(i):plannedWeb2SkillMentor?web2SkillMentorClip(i):undefined):undefined
+  const mentorSegment=cinematicMode?undefined:availableMentorSegment
   if(mentorSegment){
    const intro = !__STUDIO_TITLE__&&opening&&at===0&&replay<0&&!shownOpening ? lessonOpening(opening) : undefined
    if(intro)shownOpening=true
@@ -323,7 +331,7 @@ export function studio(f:Film,o:Options){
    editionSeek=undefined
    if(studioMotion){
     wrap.classList.add('st-studio-film');if(activeHD)wrap.classList.add('st-hd-film');if(alternate!.portrait)wrap.classList.add('st-portrait-film');video.poster=alternate!.poster
-   }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'.webp'
+   }else if(studioStarter)video.poster='/campus/posters/'+videoCovers[f.id]+'-rocketbox.webp'
    else video.removeAttribute('poster')
    const action=node('div','st-mentor-video-actions')
    const clipStatus=node('p','st-mentor-video-status');clipStatus.setAttribute('role','status');clipStatus.textContent=recoveryNotice;recoveryNotice='';if(activeHD)video.title=hd!.qualityLabel+' • use Film options for Data Saver';else video.removeAttribute('title')
@@ -398,8 +406,9 @@ export function studio(f:Film,o:Options){
      editions.append(quality)
     }
     if(kinetic){const toggle=btn(fullMasterCaptions?'Hide full captions':'Show full captions',()=>{fullMasterCaptions=!fullMasterCaptions;try{localStorage.setItem('gd.studio.full-captions',fullMasterCaptions?'on':'off')}catch{/* session preference */}toggle.textContent=fullMasterCaptions?'Hide full captions':'Show full captions';refreshFullCaption()});editions.append(toggle)}
+    if(__STUDIO_TITLE__&&!guided)editions.append(btn('Watch cinematic cutouts',()=>selectCinematic(at)))
     editions.append(swap,old);if(__STUDIO_TITLE__)action.append(editions);else wrap.append(editions)
-   }else wrap.append(old)
+   }else {wrap.append(old);if(__STUDIO_TITLE__&&!guided)wrap.append(btn('Watch cinematic cutouts',()=>selectCinematic(at)))}
    if(__STUDIO_TITLE__){iconKey(playPractice,'practice',playPractice.textContent?.trim()||'Practice in Playground');action.append(playPractice)}else wrap.append(playPractice)
    if(replay>=0)wrap.append(node('p','st-hint',guided?.nudges[replay]??f.checks[replay]!.hint))
    if(!o.junior){
@@ -570,14 +579,17 @@ export function studio(f:Film,o:Options){
   }
   clearMentorSource()
   const scene=node('canvas','st-art');scene.width=720;scene.height=540;scene.setAttribute('role','img');scene.setAttribute('aria-label',(__STUDIO_TITLE__&&beat.cutaway)?describeCutaway(beat.cutaway,beat.cutawayStage):beat.campusChart ? campusChartDescription+(beat.campusChart==='replay' ? ' Later closes are 101, then 98.' : '') : beat.labels.replaceAll('|',', '))
-  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior,i,!guided):undefined
+  const presenter=showMentorFilm?campusPresenter(f.id,beat.text,scene,o.junior,i,true):undefined
   const g=scene.getContext('2d',{alpha:!!presenter})!
   const visual=presenter?.stage??scene
   const panel=node('article','st-story'),copy=node('div','st-copy')
   copy.append(node('small','',(replay>=0?'Replay · your clue':(o.junior?'':teenLessons.includes(f.id)?'13+ · ':'18+ city · ')+beat.level)))
   const heading=guided?.chapters[i]??beat.heading
-  if(heading!==f.title)copy.append(node('h3','',heading))
-  const caption=node('p','',beat.text);caption.dir='auto';copy.append(caption)
+  if(heading!==f.title&&!presenter)copy.append(node('h3','',heading))
+  const caption=node('p','',beat.text);caption.dir='auto'
+  if(presenter){const transcript=node('details','st-more');transcript.append(node('summary','','Read transcript'),caption);copy.append(transcript)}
+  else copy.append(caption)
+  if(cinematicMode&&availableMentorSegment){const filmChoice=node('details','st-more');filmChoice.append(node('summary','','Film options'),btn('Watch recorded masterclass',()=>{cinematicMode=false;showMentorFilm=true;paint(at)}));filmChoice.ontoggle=()=>{if(filmChoice.open)pause()};copy.append(filmChoice)}
   if(plannedP2PMentor&&(i===4||i===5))copy.append(node('small','st-note','Updated text · no recording for this card yet.'))
   if(replay>=0){
    const hint=guided?.nudges[replay]??f.checks[replay]!.hint
@@ -598,13 +610,15 @@ export function studio(f:Film,o:Options){
   const warmNext=guided&&following&&replay<0&&!connection?.saveData&&!/2g$/.test(connection?.effectiveType??'')
    ?()=>prefetchVoice([following.text]):undefined
   const motion=!guided||!matchMedia('(prefers-reduced-motion: reduce)').matches
-  let shown=''
+  let shown='',lastArtTime=0
+  const artOverlay=!!presenter
+  if(artOverlay)void warmLessonMarks(beat).then(()=>{if(panel.isConnected)drawBeat(g,lastArtTime,at,motion,true)})
   const clip=playback.play(beat.text,meter,t=>{
    if(guided){
     const cue=internetCue(at,t)
     if(cue.title!==shown){shown=cue.title;scene.setAttribute('aria-label',cue.title+'. '+cue.detail)}
    }
-   drawBeat(g,t,at,motion,!!presenter&&!guided)
+   lastArtTime=t;drawBeat(g,t,at,motion,artOverlay)
   },next,warmNext,presenter?.sync)
   const {toggle}=clip
   pause=clip.pause
