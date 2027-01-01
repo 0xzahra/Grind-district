@@ -9,6 +9,9 @@
 if [ "${VERCEL_ENV:-}" = "preview" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" = "studio-redesign" ]; then
   exit 1 # Explicitly requested studio review branch.
 fi
+if [ "${VERCEL_ENV:-}" = "preview" ] && [ "${VERCEL_GIT_COMMIT_REF:-}" = "mobile-lesson-release-review" ]; then
+  exit 1 # Founder-requested, isolated mobile/lesson release verification.
+fi
 if [ "${VERCEL_GIT_COMMIT_REF:-}" != "main" ]; then
   echo "Branch ${VERCEL_GIT_COMMIT_REF:-unknown} is not main: no deployment needed."
   exit 0
