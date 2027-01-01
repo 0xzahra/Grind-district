@@ -7,6 +7,10 @@
 City, Career, Skills, CV<br>
 <a href="https://www.grinddistrict.app">www.grinddistrict.app</a> · free, in the browser, phone or desktop</p>
 
+## 1 January 2027 — Mobile controls and lesson readability
+
+Founder-requested release: use the top/left Move control layout with Menu, Gallery, Camera, Mentor and Metas. Keep game controls out of open sheets. Sign in, Sign up, entry and age selection share the same light/dark palette; the first Internet mission uses matching high-contrast panels and controls. Preserve lesson content, grading, rewards and account behaviour. Physical-device verification remains a separate gate.
+
 ## 30 December 2026 — Market data continuity (v5.8)
 
 Founder-approved transition from the expiring Analyst API access; isolated preview `3afc386a454b` verified. CoinLore provides free commercial-use reference quotes, the searchable coin directory, native daily catalog candles, market totals and meme rankings. The Ethereum Lists MIT registry supplies EVM network names; inclusion does not establish activity. Original curated NFT art remains; the extended live NFT directory and DEX pool metrics are temporarily unavailable. Direct chain checks remain available, but no pool-dependent practice orders execute without verified prices and pools. Existing holdings with unverified provider identity are preserved and may be temporarily unavailable to trade. City, lessons, grading, CV, credentials, play-money balances and native exchange charts are unchanged. The fallback is explicitly attributed and does not require an API subscription. See [market data continuity](MARKET-DATA-CONTINUITY.md). Earlier provider descriptions are historical.

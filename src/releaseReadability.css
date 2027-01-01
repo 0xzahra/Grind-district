@@ -1,0 +1,130 @@
+/* Shared, high-contrast materials for the account, age and first-lesson
+   screens. This layer is declared first in playControls.css. */
+@layer studio-fixes {
+  html body #login-dlg.login-dlg,
+  html body #age-choice.studio-age-choice,
+  html body #menu #entry.en-studio dialog.en-admission,
+  html body #sheet .gd-starter-mission,
+  html body #sheet .sheet-card:has(.gd-starter-mission) {
+    --r-panel:#10392b; --r-inset:#194b38; --r-ink:#f8f4e8;
+    --r-muted:#d3e4d8; --r-edge:#d4b475; --r-action:#00e676;
+    --r-action-ink:#08271b; --r-focus:#70edac;
+    color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important;
+    background:var(--r-panel)!important; border-color:var(--r-edge)!important;
+    color-scheme:dark;
+  }
+  html[data-ui=light] body #login-dlg.login-dlg,
+  html[data-ui=light] body #age-choice.studio-age-choice,
+  html[data-ui=light] body #menu #entry.en-studio dialog.en-admission,
+  html[data-ui=light] body #sheet .gd-starter-mission,
+  html[data-ui=light] body #sheet .sheet-card:has(.gd-starter-mission) {
+    --r-panel:#f8f4e8; --r-inset:#fffdf6; --r-ink:#122e24;
+    --r-muted:#405a4d; --r-edge:#a98d53; --r-action:#10392b;
+    --r-action-ink:#f8f4e8; --r-focus:#176b49;
+    color-scheme:light;
+  }
+  html body #login-dlg.login-dlg {
+    border:1px solid var(--r-edge)!important; border-radius:18px!important;
+    padding:18px!important; max-width:min(380px,calc(100vw - 28px))!important;
+    max-height:calc(100dvh - 28px)!important; overflow:auto!important;
+    box-shadow:0 12px 34px #021a1460!important;
+  }
+  html body #login-dlg.login-dlg .login-wordmark {
+    height:40px!important; margin:0 0 8px!important;
+    background:none!important; padding:0!important;
+    place-items:center start!important;
+  }
+  html body #login-dlg.login-dlg .login-wordmark::before {
+    height:38px!important; transform:none!important; filter:none!important;
+    animation:none!important;
+  }
+  html body #login-dlg.login-dlg h2,
+  html body #age-choice.studio-age-choice > h2,
+  html body #menu #entry.en-studio dialog.en-admission h2 {
+    font:500 24px/1.15 Georgia,serif!important; margin:0 0 8px!important;
+    color:var(--r-ink)!important; -webkit-text-fill-color:var(--r-ink)!important;
+    text-shadow:none!important;
+  }
+  html body #login-dlg.login-dlg :is(p,small,label,a),
+  html body #age-choice.studio-age-choice > p,
+  html body #menu #entry.en-studio dialog.en-admission p {
+    color:var(--r-muted)!important; -webkit-text-fill-color:var(--r-muted)!important;
+    font:500 14px/1.4 system-ui,sans-serif!important; text-shadow:none!important;
+  }
+  html body #login-dlg.login-dlg a {text-decoration:underline!important;}
+  html body #login-dlg.login-dlg :is(input,select,textarea) {
+    background:var(--r-inset)!important; color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important; border:1px solid var(--r-edge)!important;
+    border-radius:10px!important; font-size:16px!important;
+  }
+  html body #login-dlg.login-dlg button:not(.login-x),
+  html body #age-choice.studio-age-choice button.studio-age-path,
+  html body #menu #entry.en-studio dialog.en-admission button:not(.en-admission-back) {
+    background:var(--r-inset)!important; color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important; border:1px solid var(--r-edge)!important;
+    border-radius:12px!important; min-height:44px!important; box-shadow:none!important;
+    font:650 14px/1.25 system-ui,sans-serif!important; text-shadow:none!important;
+  }
+  html body #login-dlg.login-dlg button.primary,
+  html body #menu #entry.en-studio dialog.en-admission button.en-admission-primary {
+    background:var(--r-action)!important; color:var(--r-action-ink)!important;
+    -webkit-text-fill-color:var(--r-action-ink)!important;
+  }
+  html body #login-dlg.login-dlg .login-x,
+  html body #age-choice.studio-age-choice button.studio-age-back,
+  html body #menu #entry.en-studio dialog.en-admission button.en-admission-back {
+    background:transparent!important; color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important; border-color:transparent!important;
+    box-shadow:none!important;
+  }
+  html body :is(#login-dlg.login-dlg,#age-choice.studio-age-choice,dialog.en-admission) :focus-visible {
+    outline:3px solid var(--r-focus)!important; outline-offset:2px!important;
+  }
+
+  html body #sheet .sheet-card:has(.gd-starter-mission),
+  html body #sheet .sheet-card:has(.gd-starter-mission) .sheet-head {
+    background:var(--r-panel,#10392b)!important;
+  }
+  html body #sheet .sheet-card:has(.gd-starter-mission) .sheet-head button {
+    background:var(--r-inset)!important; color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important; border:1px solid var(--r-edge)!important;
+    box-shadow:none!important;
+  }
+  html body #sheet .gd-starter-mission {
+    width:100%; box-sizing:border-box; padding:clamp(12px,3vw,22px)!important;
+    border:1px solid var(--r-edge)!important; border-radius:14px!important;
+    font:500 15px/1.5 system-ui,sans-serif!important; text-align:start!important;
+  }
+  html body #sheet .gd-starter-mission :is(h1,h2,h3,p,li,span,strong,summary) {
+    color:var(--r-ink)!important; -webkit-text-fill-color:var(--r-ink)!important;
+    text-shadow:none!important; opacity:1!important;
+  }
+  html body #sheet .gd-starter-mission .sm-title {
+    font:600 clamp(22px,6vw,32px)/1.15 Georgia,serif!important;
+  }
+  html body #sheet .gd-starter-mission :is(.sm-eyebrow,.sm-terminal,.sm-footnote,.sm-progress li) {
+    color:var(--r-muted)!important; -webkit-text-fill-color:var(--r-muted)!important;
+  }
+  html body #sheet .gd-starter-mission :is(.sm-panel,.sm-restored-menu,.st-starter-receipt) {
+    background:var(--r-inset)!important; color:var(--r-ink)!important;
+    border:1px solid var(--r-edge)!important;
+  }
+  html body #sheet .gd-starter-mission :is(.sm-nav button,.sm-choices button,.sm-device,.sm-secondary) {
+    background:var(--r-panel)!important; color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important; border:1px solid var(--r-edge)!important;
+    box-shadow:none!important;
+  }
+  html body #sheet .gd-starter-mission :is(.sm-primary,.sm-choices button[data-answer=correct]) {
+    background:var(--r-action)!important; color:var(--r-action-ink)!important;
+    -webkit-text-fill-color:var(--r-action-ink)!important;
+  }
+  html body #sheet .gd-starter-mission .sm-choices button:disabled:not([data-answer=correct]) {opacity:.75!important;}
+  html body #sheet .gd-starter-mission .sm-progress li[data-state=current] {
+    border-color:var(--r-focus)!important; color:var(--r-ink)!important;
+    -webkit-text-fill-color:var(--r-ink)!important;
+  }
+  html body.sheet-open #hud :is(#city-quick-dock,#cam-dock,#ask-zahra,#city-metas,#stick) {
+    visibility:hidden!important; pointer-events:none!important;
+  }
+}

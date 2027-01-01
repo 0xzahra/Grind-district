@@ -1923,6 +1923,13 @@
       "go": "panel:learn",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u0101-mobile-lesson-contrast",
+      "title": "Clearer mobile controls and lesson screens",
+      "body": "Menu and Gallery sit above Move, with Camera, Mentor and Metas alongside. Account and age screens now share a consistent theme, and the first Internet mission has clearer text and controls.",
+      "push": false,
+      "email": false
     }
   ]
 }

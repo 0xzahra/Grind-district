@@ -28,7 +28,7 @@ try {
   await p.locator('#menu').waitFor({state:'hidden'})
   assert(await p.evaluate(()=>!document.body.classList.contains('flat')&&!!document.getElementById('view')?.getContext('webgl2')))
   console.log('City ready',width)
-  assert.equal(await p.locator('#city-metas').count(),0)
+  assert.equal(await p.locator('#city-metas').count(),1)
   await hit(p.locator('#rail-toggle'))
   const entry=p.locator('#nav-metas')
   await entry.waitFor()
