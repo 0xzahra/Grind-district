@@ -856,7 +856,7 @@ export async function deleteAccount(): Promise<boolean> {
       try { body.near = JSON.parse(nearRaw) } catch { /* */ }
     }
     const r = await fetch('/api/profile?op=delete-account', { method: 'POST', headers, body: JSON.stringify(body) }).catch(() => null)
-    if (!r || (!r.ok && r.status !== 404)) return false
+    if (!r || !r.ok) return false
   } catch {
     return false
   }

@@ -6,7 +6,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { issueNearChallenge, nearUserId, verifyNearAuth, type NearAuth } from './_nearAuth.js'
 import { certVoucher,certEasTest } from './_certMint.js'
 import { startExam, gradeExam, renewPass, consumePaper, tooManyFailedPapers } from './_certExam.js'
-import { BUCKET as DM_BUCKET } from './_dmMedia.js'
+import { erasePlayerData } from './_accountErase.js'
 import { issueCert, recordExamPass } from './_certStore.js'
 import { bustStatsCache, insertAnalyticsEvent } from './_stats.js'
 import { publicFields } from './_publicFields.js'
@@ -45,6 +45,28 @@ export default async function handler(req: Req, res: Res) {
   }
   const db = createClient(url, key, { auth: { persistSession: false } })
   const p = await db.from('players').select('username').eq('privy_user_id', userId).maybeSingle()
+  if (p.error) return res.status(503).json({ error: 'account lookup unavailable' })
+  if (req.query?.op === 'delete-account') {
+    // A retry may arrive after the player row was removed but before Privy
+    // deletion succeeded. Authentication above still verifies the caller.
+    res.setHeader('Cache-Control', 'private, no-store')
+    try {
+      await erasePlayerData(db, userId, p.data?.username ?? null, async () => {
+        if (userId.startsWith('near:')) return
+        const appId = process.env.PRIVY_APP_ID ?? process.env.VITE_PRIVY_APP_ID
+        const secret = process.env.PRIVY_APP_SECRET
+        if (!appId || !secret) throw new Error('identity service unavailable')
+        await new PrivyClient(appId, secret).deleteUser(userId)
+      })
+    } catch {
+      // Do not report success or reveal provider details. A signed-in retry
+      // can finish cleanup even when the player row is already gone.
+      return res.status(503).json({ error: 'Account deletion could not be completed. Please retry.' })
+    }
+    try { await insertAnalyticsEvent(db, 'account_deleted') } catch { /* anonymous metric is optional */ }
+    bustStatsCache()
+    return res.status(200).json({ ok: true })
+  }
   if (!p.data) return res.status(404).json({ error: 'claim a username first' })
   if (req.query?.op === 'summit') {
     res.setHeader('Cache-Control', 'private, no-store')
@@ -84,48 +106,6 @@ export default async function handler(req: Req, res: Res) {
     if (!req.body?.save || raw.length > 262_144) return res.status(400).json({ error: 'bad save' })
     const up = await db.from('player_progress').upsert({ privy_user_id: userId, save: req.body.save, updated_at: new Date().toISOString() }, { onConflict: 'privy_user_id' })
     return up.error ? res.status(503).json({ error: 'progress sync unavailable' }) : res.status(200).json({ ok: true })
-  }
-  if (req.query?.op === 'delete-account') {
-    const username = p.data.username
-    // Count the deletion first, with no identity in the event, then remove the account rows.
-    try { await insertAnalyticsEvent(db, 'account_deleted') } catch { /* still delete */ }
-    bustStatsCache()
-    await db.from('player_progress').delete().eq('privy_user_id', userId)
-    await db.from('player_grants').delete().eq('privy_user_id', userId)
-    try { await db.from('certificates').delete().eq('username', username) } catch { /* */ }
-    await db.from('public_profiles').delete().eq('username', username)
-    await db.from('reward_wallets').delete().eq('privy_user_id', userId)
-    await db.from('wallets').delete().eq('privy_user_id', userId)
-    if (/^[a-z0-9_]{3,16}$/.test(String(username ?? ''))) {
-      // Direct messages both ways. The columns are sender / recipient: the old filter named columns that do not
-      // exist, so the delete failed quietly and a deleted player's messages stayed behind.
-      await db.from('messages').delete().or(`sender.eq.${username},recipient.eq.${username}`)
-      // Their block list both ways, so a new player who later takes the name starts clean.
-      await db.from('message_blocks').delete().or(`blocker.eq.${username},blocked.eq.${username}`)
-      // The photos and voice notes they sent (dm-media/<username>/...).
-      try {
-        for (let page = 0; page < 20; page++) {
-          const list = await db.storage.from(DM_BUCKET).list(username, { limit: 1000 })
-          const paths = (list.data ?? []).filter((f) => f.name && f.id).map((f) => `${username}/${f.name}`)
-          if (!paths.length) break
-          const gone = await db.storage.from(DM_BUCKET).remove(paths)
-          if (gone.error) break
-        }
-      } catch { /* no attachments bucket yet */ }
-    }
-    try { await db.from('referrals').delete().or(`invitee_username.eq.${username},inviter_username.eq.${username}`) } catch { /* */ }
-    const del = await db.from('players').delete().eq('privy_user_id', userId)
-    if (del.error) return res.status(503).json({ error: 'could not delete player row' })
-    if (!userId.startsWith('near:')) {
-      try {
-        const appId = process.env.PRIVY_APP_ID ?? process.env.VITE_PRIVY_APP_ID
-        const secret = process.env.PRIVY_APP_SECRET
-        if (appId && secret) await new PrivyClient(appId, secret).deleteUser(userId)
-      } catch (e) {
-        return res.status(502).json({ error: 'server data removed; Privy delete failed', detail: String((e as Error)?.message ?? e) })
-      }
-    }
-    return res.status(200).json({ ok: true })
   }
   if (req.query?.op === 'cert-owned') {
     const result = await db.from('certificates').select('course_id,serial,course_title').eq('privy_user_id',userId).order('issued_ms',{ascending:false}).limit(100)
