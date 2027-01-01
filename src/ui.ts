@@ -1038,7 +1038,17 @@ export function mountUi(
         }, true))
         body.prepend(choose)
       }
-      if (__STUDIO_TITLE__) {const storyKey=button('People & Stories · Crypto histories','ghost',()=>{leaveLesson();body.replaceChildren(cryptoStoriesCampus(showList,id=>{close();void runLab('risk',true,{space:'peopleStories',storyId:id})}));body.scrollTop=sheet.scrollTop=0});(body.querySelector('.lx-shortcuts')??body).append(storyKey)}
+      if (__STUDIO_TITLE__) {const storyKey=button('People & Stories · Crypto histories','ghost',()=>{leaveLesson();body.replaceChildren(cryptoStoriesCampus(showList,id=>{close();void runLab('risk',true,{space:'peopleStories',storyId:id})}));body.scrollTop=sheet.scrollTop=0});storyKey.classList.add('lx-action', 'lx-stories');
+        storyKey.setAttribute('aria-label', 'People & Stories · Crypto histories');
+        const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        mark.setAttribute('viewBox', '0 0 24 24'); mark.setAttribute('aria-hidden', 'true');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        line.setAttribute('d', 'M4 5h7a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z M14 8a3 3 0 0 1 3-3h4v12h-4a3 3 0 0 0-3 3');
+        mark.append(line);
+        const label = document.createElement('b'); label.textContent = 'People & Stories';
+        const detail = document.createElement('small'); detail.textContent = 'Crypto histories';
+        storyKey.replaceChildren(mark, label, detail);
+        (body.querySelector('.lx-shortcuts')??body).append(storyKey)}
       if (__STUDIO_TITLE__) body.prepend(firstCityCaseCard(() => runLab('risk', true, {space:'scamInbox'}), showCourse))
       if(recapScope())body.append(button('My Study Rhythm', 'ghost', ()=>open('profile',{studyRhythm:true})))
       body.append(button('Review course notes','ghost',()=>open('house',{house:'adaeze'})),advice())

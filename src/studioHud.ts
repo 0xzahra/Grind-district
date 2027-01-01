@@ -79,7 +79,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   }
   // Layout B: Menu and Gallery above Move, then Camera and Mentor down its left.
   // These are the original buttons, not copies, so focus and all existing routes stay put.
-  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra']
+  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra', '#city-metas']
     .map(selector => document.querySelector<HTMLElement>(selector))
   for (const [index, label] of ['Menu', 'Gallery', 'Camera'].entries()) {
     const caption = document.createElement('span')
@@ -101,18 +101,6 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     const isClear = (slots: Point[]) => slots.every(({ x, y }) => blockers.every(b =>
       x + HALF_KEY + 4 <= b.left || x - HALF_KEY - 4 >= b.right ||
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
-    // Prefer a stable 2-by-2 block above Move. The same reading order is
-    // maintained on both sides of the screen and after dragging the stick.
-    const step = KEY + 8
-    const anchorX = clamp(cx - (KEY + step) / 2, left + HALF_KEY, right - HALF_KEY - step)
-    const bottomY = y - HALF_KEY - 12
-    const preferred: Point[][] = [
-      [0, 1, 2, 3].map(i => ({ x: anchorX + (i % 2) * step, y: bottomY - (i < 2 ? step : 0) })),
-      [0, 1, 2, 3].map(i => ({ x: clamp(cx - (KEY + 3 * step) / 2, left + HALF_KEY, right - HALF_KEY - 3 * step) + i * step, y: bottomY })),
-    ]
-    const placements: Point[][] = []
-    // Prefer a compact four-key corner around the stick, not a large empty ring.
-    // Each round 44px touch target stays separate, with at least 8px radial clearance from the well.
     const half = Math.max(w, h) / 2
     const separated = (slots: Point[]) => slots.every((a,i) => slots.every((b,j) =>
       i === j || Math.hypot(a.x - b.x, a.y - b.y) >= KEY + 8))
@@ -122,38 +110,39 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
       return Math.hypot(dx, dy) >= half + 8 &&
         (Math.abs(a.x - cx) >= HALF_KEY + 23 + 5 || a.y + HALF_KEY <= cy + h / 2 - 30 || a.y - HALF_KEY >= cy + h / 2 + 19)
     })
-    // Four evenly spaced satellites on a shared radius. Prefer the compact
-    // upper-left arc (mirrored for a left-hand stick); use a lower arc only
-    // when the player moves the stick close to the top of the screen.
-    for (const vertical of [1, -1]) for (const side of [1, -1]) {
-      for (const space of [38, 40, 42, 44, 46, 48, 52, 58, 64, 70, 76, 82, 88, 94]) {
-        for (const stepAngle of [40, 41, 42, 39, 38, 43, 36, 34, 32]) for (const rotate of [0, -3, 3, -6, 6, -9, 9, -12, 12]) {
-          const radius = half + space
-          const slots = shortcuts.map((_, i) => {
-            const angle = (-74 - i * stepAngle + rotate) * Math.PI / 180
-            return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
-          })
-          if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
-        }
-      }
-    }
-    // A short landscape viewport may not fit a tall arc. Keep a single row above
-    // Move, or beside it on either side, rather than wrap buttons underneath it.
-    const compact = [12, 8, 5].flatMap(gap => {
-      const step = KEY + gap, rowWidth = KEY + (shortcuts.length - 1) * step
-      const above = clamp(cx + HALF_KEY - rowWidth, left, right - rowWidth)
-      const beside = Math.min(x - rowWidth - 12, right - rowWidth)
-      const row = (leftEdge: number, centerY: number, mirror = false) => shortcuts.map((_, i) =>
-        ({ x: leftEdge + HALF_KEY + step * (mirror ? i : shortcuts.length - i - 1), y: centerY }))
+    // Layout B: two keys above Move, three down its left side. Mirror only
+    // when the player drags Move to the left edge. Keep every target separate.
+    const gap = 8
+    const step = KEY + gap
+    const sideSlots = (side: -1 | 1, topShift: number, sideShift: number): Point[] => {
+      const sideX = side < 0 ? x - HALF_KEY - gap : x + w + HALF_KEY + gap
+      const topY = y - HALF_KEY - gap
+      const topX = clamp(cx + topShift, left + HALF_KEY + step / 2, right - HALF_KEY - step / 2)
+      const sideY = clamp(cy + sideShift, topEdge + HALF_KEY + step, bottomEdge - HALF_KEY - step)
       return [
-        row(above, Math.min(y - HALF_KEY - 12, bottomEdge - HALF_KEY)),
-        row(beside, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY)),
-        row(x + w + 12, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY), true),
-        row(above, y + h + HALF_KEY + 23),
-      ].filter(fits)
-    })
-    const layout = preferred.find(slots => fits(slots) && isClear(slots) && separated(slots) && clearStick(slots))
-      ?? placements.find(isClear) ?? compact.find(slots => isClear(slots) && separated(slots) && clearStick(slots))
+        { x: topX + side * -step / 2, y: topY },
+        { x: topX + side * step / 2, y: topY },
+        { x: sideX, y: sideY - step },
+        { x: sideX, y: sideY },
+        { x: sideX, y: sideY + step },
+      ]
+    }
+    const preferredSide: -1 | 1 = cx >= (left + right) / 2 ? -1 : 1
+    const candidates = [preferredSide, -preferredSide as -1 | 1].flatMap(side =>
+      [0, -step / 2, step / 2].flatMap(shift =>
+        [0, -step / 2, step / 2].map(sideShift => sideSlots(side, shift, sideShift))))
+    const layout = candidates.find(slots => fits(slots) && separated(slots) && clearStick(slots) && isClear(slots))
+      ?? compactLayout()
+    function compactLayout(): Point[] | undefined {
+      // On very short viewports keep all five keys reachable in one row
+      // above Move. The normal phone layout is always the top/side cluster.
+      const rowWidth = KEY + (shortcuts.length - 1) * step
+      const rowLeft = clamp(cx - rowWidth / 2, left, right - rowWidth)
+      const row = shortcuts.map((_, i) => ({
+        x: rowLeft + HALF_KEY + i * step, y: y - HALF_KEY - gap,
+      }))
+      return fits(row) && separated(row) && clearStick(row) && isClear(row) ? row : undefined
+    }
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
     for (const [index, button] of shortcuts.entries()) {

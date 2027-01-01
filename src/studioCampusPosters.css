@@ -60,3 +60,13 @@ html body #sheet .studio-course-poster .studio-course-scene {
   top:3%;height:108%;object-fit:contain;object-position:50% 0;
 }
 html body #sheet .studio-course-poster .studio-course-mark { right:4%;bottom:6%; }
+
+
+/* Keep the whole thumbnail inside its frame at phone widths. */
+#sheet .lx-card .studio-course-poster {aspect-ratio:1.85!important;}
+#sheet .lx-card .studio-course-hook {
+  font-size:clamp(12px,7.7cqi,28px)!important;line-height:1.06!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+}
+#sheet .lx-card .studio-course-lockup {width:56%!important;top:44%!important;}
+#sheet .lx-card .studio-course-scene {width:47%!important;object-fit:contain!important;}

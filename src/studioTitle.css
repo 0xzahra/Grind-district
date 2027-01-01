@@ -847,3 +847,42 @@ html[data-ui='light'] body #menu #entry.en-studio .en-actions #menu-note a{color
     text-shadow: none !important;
   }
 }
+
+
+/* Entry and age selection share the same material and type scale. */
+html body #menu #entry.en-studio dialog.en-admission {
+  box-sizing:border-box;width:min(360px,calc(100vw - 32px))!important;
+  padding:18px!important;border-radius:18px!important;
+  border:1px solid #d4b475!important;text-align:start!important;
+}
+html body #menu #entry.en-studio dialog.en-admission h2 {
+  font:500 24px/1.15 Georgia,serif!important;margin:0!important;
+}
+html body #menu #entry.en-studio dialog.en-admission p {
+  font:500 14px/1.4 system-ui,sans-serif!important;margin:8px 0 14px!important;
+}
+html body #menu #entry.en-studio dialog.en-admission form {gap:8px!important;}
+html body #menu #entry.en-studio dialog.en-admission button {
+  min-height:44px!important;font:650 14px/1.2 system-ui,sans-serif!important;
+  border-radius:12px!important;
+}
+html[data-ui=light] body #menu #entry.en-studio dialog.en-admission {
+  background:#f8f4e8!important;color:#122e24!important;color-scheme:light;
+}
+html[data-ui=light] body #menu #entry.en-studio dialog.en-admission p {color:#405a4d!important;}
+html[data-ui=light] body #menu #entry.en-studio dialog.en-admission button {
+  background:#fffdf6!important;color:#122e24!important;-webkit-text-fill-color:#122e24!important;
+  border-color:#b49a64!important;box-shadow:none!important;
+}
+html[data-ui=light] body #menu #entry.en-studio dialog.en-admission button.en-admission-primary {
+  background:#10392b!important;color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;
+}
+html:not([data-ui=light]) body #menu #entry.en-studio dialog.en-admission {
+  background:#10392b!important;color:#f8f4e8!important;color-scheme:dark;
+}
+html:not([data-ui=light]) body #menu #entry.en-studio dialog.en-admission button.en-admission-primary {
+  background:#00e676!important;color:#08271b!important;-webkit-text-fill-color:#08271b!important;
+}
+html body #menu #entry.en-studio dialog.en-admission button.en-admission-back {
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+}
