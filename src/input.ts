@@ -214,6 +214,7 @@ export function createInput(canvas: HTMLCanvasElement, stick: HTMLElement, nub: 
   )
 
   window.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented) return
     if (blockCity ? blockCity(event.target) : event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
       if (blockCity) down.delete(event.code)
       return

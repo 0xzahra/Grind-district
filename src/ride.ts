@@ -388,11 +388,13 @@ export function createRide(scene: THREE.Scene, opts: RideOpts, deps: { toast: (m
       cabin.toggle(cameraView==='driver');paint()
     }; paint(); hud.append(view)
     if(opts.mode==='race'){
+      // C belongs to the race camera while racing, not the global pointer lock.
+      if (document.pointerLockElement) document.exitPointerLock()
       view.title='C · switch chase, driver and bonnet cameras'
       window.addEventListener('keydown',e=>{
         if(e.code!=='KeyC'||e.repeat||hud.hidden||e.ctrlKey||e.metaKey||e.altKey||(e.target as HTMLElement|null)?.closest?.('input,textarea,select,[contenteditable="true"]')||document.body.classList.contains('sheet-open'))return
         e.preventDefault();view.click()
-      },{signal:cameraKeys.signal})
+      },{capture:true,signal:cameraKeys.signal})
     }
   }
   const count = document.createElement('div'); count.id = 'ride-count'; count.hidden = true

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { dressDriverCar } from '../src/driverCabin.ts'
@@ -18,3 +19,11 @@ for (const id of ['cityhatch','familysedan','tourer','evcoupe','sportsaloon','su
   cabin.dispose()
 }
 console.log('PASS transformed vehicle driver and bonnet cameras')
+
+// The race shortcut must run before the global mouse-look handler. Otherwise
+// pressing C locks the pointer and makes the camera button impossible to tap.
+const input = readFileSync(new URL('../src/input.ts', import.meta.url), 'utf8')
+const ride = readFileSync(new URL('../src/ride.ts', import.meta.url), 'utf8')
+assert.match(input, /if \(event\.defaultPrevented\) return/)
+assert.ok(ride.includes("{capture:true,signal:cameraKeys.signal}"), "race shortcut must capture before global input")
+console.log('PASS race shortcut retains the pointer for camera controls')
