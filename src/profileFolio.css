@@ -349,6 +349,7 @@ html body #sheet .sheet-card.profile-folio .folio-portrait:not(:has(img[hidden])
 .profile-folio .proof-acts:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
 
 
+@layer studio-fixes {
 /* Phone Profile: one consistent compact disclosure row. Closed arrows
    point down; only an open section points up. */
 @media(max-width:520px) {
@@ -372,4 +373,6 @@ html body #sheet .sheet-card.profile-folio .folio-portrait:not(:has(img[hidden])
    transform:translateY(2px) rotate(-135deg)!important;
  }
  html body #sheet .sheet-card.player-profile.profile-folio .pfold-body {padding:3px 0 9px!important;}
+}
+
 }

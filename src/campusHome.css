@@ -145,7 +145,7 @@
 
 /* Compact Campus: four equal shortcuts, readable progress rings and
    uncropped lesson art. On narrow phones a poster gets the full row. */
-@layer studio-contrast {
+@layer studio-fixes {
  @media(max-width:520px) {
   #sheet .gd-guide-rail + .lx .lx-shortcuts {
     display:grid!important;grid-auto-flow:row!important;

@@ -849,6 +849,7 @@ html[data-ui='light'] body #menu #entry.en-studio .en-actions #menu-note a{color
 }
 
 
+@layer studio-fixes {
 /* Entry and age selection share the same material and type scale. */
 html body #menu #entry.en-studio dialog.en-admission {
   box-sizing:border-box;width:min(360px,calc(100vw - 32px))!important;
@@ -885,4 +886,6 @@ html:not([data-ui=light]) body #menu #entry.en-studio dialog.en-admission button
 }
 html body #menu #entry.en-studio dialog.en-admission button.en-admission-back {
   background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+}
+
 }

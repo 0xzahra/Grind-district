@@ -62,6 +62,7 @@ html body #sheet .studio-course-poster .studio-course-scene {
 html body #sheet .studio-course-poster .studio-course-mark { right:4%;bottom:6%; }
 
 
+@layer studio-fixes {
 /* Keep the whole thumbnail inside its frame at phone widths. */
 #sheet .lx-card .studio-course-poster {aspect-ratio:1.85!important;}
 #sheet .lx-card .studio-course-hook {
@@ -70,3 +71,5 @@ html body #sheet .studio-course-poster .studio-course-mark { right:4%;bottom:6%;
 }
 #sheet .lx-card .studio-course-lockup {width:56%!important;top:44%!important;}
 #sheet .lx-card .studio-course-scene {width:47%!important;object-fit:contain!important;}
+
+}

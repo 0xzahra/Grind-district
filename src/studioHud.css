@@ -730,7 +730,7 @@ html[data-ui='light'] body.studio-hud-mounted:not(.flat).rail-shut
 
 /* Phone controls: opaque, legible surfaces. Keep B's five shortcuts off the
    bottom edge and hide game controls while a sheet owns the screen. */
-@layer studio-panels {
+@layer studio-fixes {
  @media (max-width:820px), (orientation:portrait), (pointer:coarse) and (max-height:500px) {
   html body.studio-hud-mounted.touch.sheet-open :is(#city-quick-dock,#cam-dock,#ask-zahra,#city-metas,#stick) {
     visibility:hidden!important; pointer-events:none!important;
