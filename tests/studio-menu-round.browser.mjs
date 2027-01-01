@@ -23,10 +23,10 @@ try{
   await p.waitForFunction(()=>performance.getEntriesByName('gd:revealed').length>0,undefined,{timeout:240000})
   if(await p.locator('.studio-arrival[open] .studio-skip').isVisible())await p.locator('.studio-arrival[open] .studio-skip').click()
   await p.locator('#rail-toggle').waitFor();console.log('revealed',w)
-  assert.equal(await p.locator('#city-metas').count(),0)
+  assert.equal(await p.locator('#city-metas').count(),1)
   if(mobile){
    await p.waitForFunction(()=>document.body.classList.contains('studio-shortcuts-attached'))
-   const keys=await p.evaluate(()=>['#rail-toggle','#shot','#cam-toggle','#ask-zahra'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {s,w:r.width,h:r.height,x:r.x,y:r.y,radius:getComputedStyle(e).borderTopLeftRadius,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}))
+   const keys=await p.evaluate(()=>['#rail-toggle','#shot','#cam-toggle','#ask-zahra','#city-metas'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {s,w:r.width,h:r.height,x:r.x,y:r.y,radius:getComputedStyle(e).borderTopLeftRadius,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}))
    console.log(w,'keys',JSON.stringify(keys))
    assert(keys.every(k=>k.w>=43&&k.h>=43&&k.hit&&(k.radius==='50%'||parseFloat(k.radius)>=21)))
    assert(keys.every(k=>k.x>=0&&k.y>=0&&k.x+k.w<=w&&k.y+k.h<=h))

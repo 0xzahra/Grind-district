@@ -79,7 +79,7 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   }
   // Layout B: Menu and Gallery above Move, then Camera and Mentor down its left.
   // These are the original buttons, not copies, so focus and all existing routes stay put.
-  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra']
+  const shortcuts = ['#rail-toggle', '#shot', '#cam-toggle', '#ask-zahra', '#city-metas']
     .map(selector => document.querySelector<HTMLElement>(selector))
   for (const [index, label] of ['Menu', 'Gallery', 'Camera'].entries()) {
     const caption = document.createElement('span')
@@ -90,7 +90,6 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   }
   const camPanel = document.getElementById('cam-panel')
   const layoutShortcuts = (x: number, y: number, w: number, h: number, blockers: DOMRect[]) => {
-    const cx = x + w / 2, cy = y + h / 2
     const deck = dock.getBoundingClientRect()
     const left = deck.left, right = deck.right
     const topEdge = top.getBoundingClientRect().bottom + 8
@@ -101,59 +100,51 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     const isClear = (slots: Point[]) => slots.every(({ x, y }) => blockers.every(b =>
       x + HALF_KEY + 4 <= b.left || x - HALF_KEY - 4 >= b.right ||
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
-    const placements: Point[][] = []
-    // Prefer a compact four-key corner around the stick, not a large empty ring.
-    // Every square touch area remains at least 6px from its neighbours and 8px from the well.
-    const half = Math.max(w, h) / 2
-    const separated = (slots: Point[]) => slots.every((a,i) => slots.every((b,j) =>
-      i === j || Math.abs(a.x - b.x) >= KEY + 6 || Math.abs(a.y - b.y) >= KEY + 6))
-    const clearStick = (slots: Point[]) => slots.every(a => {
-      const dx = Math.max(0, Math.abs(a.x - cx) - HALF_KEY)
-      const dy = Math.max(0, Math.abs(a.y - cy) - HALF_KEY)
-      return Math.hypot(dx, dy) >= half + 8 &&
-        (Math.abs(a.x - cx) >= HALF_KEY + 23 + 5 || a.y + HALF_KEY <= cy + h / 2 - 30 || a.y - HALF_KEY >= cy + h / 2 + 19)
-    })
-    for (const gap of [8, 6]) for (const vertical of [1, -1]) for (const side of [1, -1]) {
-      const step = KEY + gap, outer = half + HALF_KEY + 10
-      const near = half - HALF_KEY - 2
-      const lateral = Math.max(outer, step * 2 - near)
-      for (const nudge of [0, -4, 4, -8, 8, -12, 12]) {
-        const first = -outer + 10 + nudge
-        const offsets = [[near,-outer],[near-step,-outer],[-lateral,first],[-lateral,first+step]]
-        const slots = offsets.map(([dx,dy]) => ({x:cx+side*dx!,y:cy+vertical*dy!}))
-        if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
-      }
+    // Layout B is a real top/side cluster, never a five-button row. If the
+    // current stick position cannot fit it, move the stick the smallest
+    // distance necessary within the playable area. Preserve left-handed use.
+    const step = KEY + 8
+    const { l, r, t, b } = bounds()
+    const clampX = (v: number) => clamp(v, l, r)
+    const clampY = (v: number) => clamp(v, t, b)
+    const xs = [...new Set([x, clampX(r - 4), clampX(l + 4), clampX((l + r) / 2)])]
+    const ys = [...new Set([y, clampY(b - 4), clampY(b - 76), clampY(t + 80)])]
+    const positions = xs.flatMap(sx => ys.map(sy => ({ sx, sy })))
+      .sort((a, b) => Math.hypot(a.sx-x, a.sy-y) - Math.hypot(b.sx-x, b.sy-y))
+    let found: { slots: Point[]; sx: number; sy: number } | undefined
+    search: for (const { sx, sy } of positions) {
+      const centerX = sx + w / 2, centerY = sy + h / 2
+      const sides: (-1 | 1)[] = centerX >= (left + right) / 2 ? [-1, 1] : [1, -1]
+      for (const side of sides) for (const gap of [20, 16, 24, 12])
+        for (const shift of [0, -step / 2, step / 2]) {
+          const sideX = side < 0 ? sx - gap - HALF_KEY : sx + w + gap + HALF_KEY
+          const sideY = clamp(centerY + shift, topEdge + HALF_KEY + step, bottomEdge - HALF_KEY - step)
+          const topX = clamp(centerX, left + HALF_KEY + step / 2, right - HALF_KEY - step / 2)
+          const topY = sy - gap - HALF_KEY
+          const slots = [
+            { x: topX - side * step / 2, y: topY }, // Menu
+            { x: topX + side * step / 2, y: topY }, // Gallery
+            { x: sideX, y: sideY - step },          // Camera
+            { x: sideX, y: sideY },                 // Mentor
+            { x: sideX, y: sideY + step },          // Metas
+          ]
+          const separated = slots.every((p, i) => slots.every((q, j) =>
+            i === j || Math.abs(p.x-q.x) >= KEY+6 || Math.abs(p.y-q.y) >= KEY+6))
+          const clear = slots.every(p => p.x+HALF_KEY+6 <= sx || p.x-HALF_KEY-6 >= sx+w ||
+            p.y+HALF_KEY+6 <= sy || p.y-HALF_KEY-6 >= sy+h+20)
+          if (fits(slots) && separated && clear && isClear(slots)) {
+            found = { slots, sx, sy }
+            break search
+          }
+        }
+      if (found) break
     }
-    // Equal angles and a shared radius keep every tap target equally far from its neighbours.
-    // The radius and step leave a clear gap between the square editorial keys on narrow phones.
-    // Keep the usual upper arc. If the player drags the joystick near the
-    // top, mirror the arc below it rather than cover the first-lesson card.
-    for (const space of [91, 85, 79, 73.5]) for (const vertical of [1, -1]) for (const side of [1, -1]) {
-      for (const stepAngle of [29, 28, 27.5]) for (const rotate of [0, -1.5, 1.5, -3, 3, -4.5, 4.5, -6, 6, -9, 9, -12, 12]) {
-        const radius = Math.max(w, h) / 2 + space
-        const slots = shortcuts.map((_, i) => {
-          const angle = (-77.5 - i * stepAngle + rotate) * Math.PI / 180
-          return { x: cx + side * Math.cos(angle) * radius, y: cy + vertical * Math.sin(angle) * radius }
-        })
-        if (fits(slots) && separated(slots) && clearStick(slots)) placements.push(slots)
-      }
+    if (found && (Math.abs(found.sx-x) > 1 || Math.abs(found.sy-y) > 1)) {
+      stick.style.setProperty('--studio-stick-x', `${found.sx}px`)
+      stick.style.setProperty('--studio-stick-y', `${found.sy}px`)
+      stick.classList.add('studio-stick-custom')
     }
-    // A short landscape viewport may not fit a tall arc. Keep a single row above
-    // Move, or beside it on either side, rather than wrap buttons underneath it.
-    const compact = [12, 8, 5].flatMap(gap => {
-      const step = KEY + gap, rowWidth = KEY + (shortcuts.length - 1) * step
-      const above = clamp(cx + HALF_KEY - rowWidth, left, right - rowWidth)
-      const beside = Math.min(x - rowWidth - 12, right - rowWidth)
-      const row = (leftEdge: number, centerY: number, mirror = false) => shortcuts.map((_, i) =>
-        ({ x: leftEdge + HALF_KEY + step * (mirror ? i : shortcuts.length - i - 1), y: centerY }))
-      return [
-        row(above, Math.min(y - HALF_KEY - 12, bottomEdge - HALF_KEY)),
-        row(beside, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY)),
-        row(x + w + 12, clamp(cy, topEdge + HALF_KEY, bottomEdge - HALF_KEY), true),
-        row(above, y + h + HALF_KEY + 23),
-      ].filter(fits)
-    })
-    const layout = placements.find(isClear) ?? compact.find(slots => isClear(slots) && separated(slots) && clearStick(slots))
+    const layout = found?.slots
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
     for (const [index, button] of shortcuts.entries()) {

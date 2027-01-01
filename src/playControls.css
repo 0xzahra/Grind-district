@@ -1,3 +1,4 @@
+@layer studio-fixes;
 /* Scoped, layered overrides keep the same geometry in both legacy game themes. */
 @layer playControls {
   :root {
@@ -198,4 +199,31 @@
   @media (min-width:980px) and (min-height:450px) and (hover:hover) and (pointer:fine) {
     body:not(.flat) {--gd-arc-radius:calc(var(--gd-stick-size) / 2 + 38px)}
   }
+}
+
+
+@layer studio-fixes {
+/* Match the entry dialog's compact type and opaque surfaces in both themes. */
+html body #age-choice.studio-age-choice {
+  width:min(360px,calc(100vw - 32px))!important;padding:18px!important;border-radius:18px!important;
+}
+html body #age-choice.studio-age-choice > h2 {
+  font:500 24px/1.15 Georgia,serif!important;margin:0!important;
+}
+html body #age-choice.studio-age-choice > p {font:500 14px/1.4 system-ui,sans-serif!important;margin:8px 0 14px!important;}
+html body #age-choice.studio-age-choice button {
+  min-height:44px!important;font:650 14px/1.2 system-ui,sans-serif!important;
+  border-radius:12px!important;margin:0 0 8px!important;
+}
+html[data-ui=light] body #age-choice.studio-age-choice {background:#f8f4e8!important;color:#122e24!important;border-color:#b49a64!important;}
+html[data-ui=light] body #age-choice.studio-age-choice button.studio-age-path {
+  background:#fffdf6!important;color:#122e24!important;-webkit-text-fill-color:#122e24!important;
+  border-color:#b49a64!important;box-shadow:none!important;
+}
+html:not([data-ui=light]) body #age-choice.studio-age-choice {background:#10392b!important;color:#f8f4e8!important;border-color:#d4b475!important;}
+html:not([data-ui=light]) body #age-choice.studio-age-choice button.studio-age-path {
+  background:#194b38!important;color:#f8f4e8!important;-webkit-text-fill-color:#f8f4e8!important;border-color:#d4b475!important;
+}
+html body #age-choice.studio-age-choice button.studio-age-back {background:transparent!important;box-shadow:none!important;border-color:transparent!important;}
+
 }

@@ -1,3 +1,4 @@
+import './releaseReadability.css'
 // Shared city opening for guests, returning players and the backdrop of deep links.
 import './entry.css'
 import './analyticsConsent.css'
