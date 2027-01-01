@@ -7,7 +7,7 @@ export type Context = {
  player:string
  rpc:Rpc
  // Required server-side eligibility check. Never accept these decisions from a client.
- authorize:(action:'buy'|'bundle'|'course',resource:string)=>Promise<boolean>
+ authorize:(action:'buy'|'bundle'|'course'|'event',resource:string)=>Promise<boolean>
 }
 export class RequestError extends Error {
  code:string
@@ -25,7 +25,7 @@ function keys(v:Record<string,unknown>,allowed:string[]) {
 export async function dispatchResale(ctx:Context,input:unknown) {
  if(!ctx.player||ctx.player.length>100)fail('unauthenticated')
  const v=obj(input),p=ctx.player
- const permit=async(action:'buy'|'bundle'|'course',resource:string)=>{
+ const permit=async(action:'buy'|'bundle'|'course'|'event',resource:string)=>{
   if(!await ctx.authorize(action,resource))fail('not_eligible')
  }
  let result:unknown
@@ -57,6 +57,13 @@ export async function dispatchResale(ctx:Context,input:unknown) {
    const offer=offerId(v.offer),request=uuid(v.request),look=uuid(v.look),jewel=uuid(v.jewel),rev=revision(v.revision)
    await permit('bundle',offer)
    result=await ctx.rpc('resale_stage_buy_bundle',{p_player:p,p_offer:offer,p_request:request,p_look:look,p_jewel:jewel,p_revision:rev})
+   break
+  }
+  case 'event-join': {
+   keys(v,['op','event'])
+   const id=typeof v.event==='string'&&/^20\d{2}-\d{2}-\d{2}-(AMA|Spaces talk|Demo day|Panel|Workshop)$/.test(v.event)?v.event:fail()
+   await permit('event',id)
+   result=await ctx.rpc('resale_stage_register_event',{p_player:p,p_id:id})
    break
   }
   case 'course-step': {

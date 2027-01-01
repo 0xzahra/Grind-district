@@ -340,3 +340,21 @@ the service-only function. Do not enable the legacy client reward alongside it.
 
     PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/course-milestones.check.mts
     PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/dispatch.check.mts
+
+## Verified scheduled event registration (isolated)
+
+`event-registration.sql` installs a reviewed copy of the weekly programme
+from `src/events.ts`. Its service-only registration RPC uses the database
+clock and Lagos schedule, not a browser's time, reward, reputation or
+attendance claim. It locks the player's balance, settles the canonical reward
+once and records registration and its reputation entitlement atomically.
+A replay returns the original registration even after the window closes.
+
+This records joining an event, not proof of physical attendance. The stored
+reputation entitlement still needs authoritative rank/profile projection
+before cutover. The preview must explicitly allow event IDs through
+`RESALE_STAGE_ALLOWED_EVENTS`; the authenticated dispatcher also requires
+an eligibility decision. No live handler or database is enabled.
+
+    PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/event-registration.check.mts
+    node --experimental-strip-types tools/resale-staging/preview-config.check.mts

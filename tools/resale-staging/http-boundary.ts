@@ -30,6 +30,8 @@ export function createStageBoundary(deps:Dependencies) {
    // Do not disclose database details, tokens or account identifiers.
    const message=e instanceof Error?e.message:''
    if(/stale (balance |preference |checkpoint )?revision|course version changed/i.test(message))return reply(409,{error:'refresh_required'})
+   if(/event closed/i.test(message))return reply(409,{error:'event_closed'})
+   if(/invalid event/i.test(message))return reply(400,{error:'invalid_request'})
    if(/insufficient|ownership limit|already own|sell attached|no verified owned purchase/i.test(message))return reply(409,{error:'operation_refused'})
    return reply(503,{error:'temporarily_unavailable'})
   }
