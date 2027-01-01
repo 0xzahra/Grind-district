@@ -101,6 +101,15 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
     const isClear = (slots: Point[]) => slots.every(({ x, y }) => blockers.every(b =>
       x + HALF_KEY + 4 <= b.left || x - HALF_KEY - 4 >= b.right ||
       y + HALF_KEY + 4 <= b.top || y - HALF_KEY - 4 >= b.bottom))
+    // Prefer a stable 2-by-2 block above Move. The same reading order is
+    // maintained on both sides of the screen and after dragging the stick.
+    const step = KEY + 8
+    const anchorX = clamp(cx - (KEY + step) / 2, left + HALF_KEY, right - HALF_KEY - step)
+    const bottomY = y - HALF_KEY - 12
+    const preferred: Point[][] = [
+      [0, 1, 2, 3].map(i => ({ x: anchorX + (i % 2) * step, y: bottomY - (i < 2 ? step : 0) })),
+      [0, 1, 2, 3].map(i => ({ x: clamp(cx - (KEY + 3 * step) / 2, left + HALF_KEY, right - HALF_KEY - 3 * step) + i * step, y: bottomY })),
+    ]
     const placements: Point[][] = []
     // Prefer a compact four-key corner around the stick, not a large empty ring.
     // Each round 44px touch target stays separate, with at least 8px radial clearance from the well.
@@ -143,7 +152,8 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
         row(above, y + h + HALF_KEY + 23),
       ].filter(fits)
     })
-    const layout = placements.find(isClear) ?? compact.find(slots => isClear(slots) && separated(slots) && clearStick(slots))
+    const layout = preferred.find(slots => fits(slots) && isClear(slots) && separated(slots) && clearStick(slots))
+      ?? placements.find(isClear) ?? compact.find(slots => isClear(slots) && separated(slots) && clearStick(slots))
     document.body.classList.toggle('studio-shortcuts-attached', !!layout)
     if (!layout) return
     for (const [index, button] of shortcuts.entries()) {

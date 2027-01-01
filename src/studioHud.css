@@ -697,3 +697,32 @@ html[data-ui='light'] body.studio-hud-mounted #studio-hud-top .studio-hud-wallet
 
 /* Studio guide bubbles use the same original Rocketbox mentor as the city. */
 html.studio-mentor-art body { --gd-mentor-icon: url(/campus/mentor/rocketbox-mentor-icon.webp); }
+
+/* Shared movement materials: avoid a pale stick beside dark shortcut keys. */
+html[data-ui='light'] body.studio-hud-mounted {
+  --studio-hud-face: linear-gradient(160deg,#fffdf5,#e4efdf 66%,#c3d9c5);
+  --studio-hud-ink: #123f2d;
+  --studio-hud-icon: #123f2d;
+  --studio-hud-edge: #b49a64;
+  --studio-hud-balance: #123f2d;
+  --studio-hud-rank: #405c4b;
+  --studio-dock-face: linear-gradient(160deg,#f8f8ec,#d5e7d4);
+  --studio-dock-edge: #b49a64;
+  --studio-dock-shadow: inset 0 1px 0 #fff, 0 2px #a89364, 0 4px 9px #2639263d;
+}
+html[data-ui='light'] body.studio-hud-mounted:not(.flat).rail-shut
+  :is(#city-quick-dock,#cam-dock,#ask-zahra.gd-city-face,#city-metas) {
+  --studio-move-face: var(--studio-hud-face);
+  --studio-move-ink: var(--studio-hud-ink);
+}
+html[data-ui='light'] body.studio-hud-mounted:not(.flat).rail-shut
+  :is(#city-quick-dock,#cam-dock) :is(#rail-toggle,#shot,#cam-toggle,.cam-btn) {
+  background: var(--studio-hud-face) !important;
+  color: var(--studio-hud-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: var(--studio-hud-edge) !important;
+}
+html[data-ui='light'] body.studio-hud-mounted:not(.flat).rail-shut
+  :is(#city-quick-dock,#cam-dock) :is(#rail-toggle,#shot,#cam-toggle,.cam-btn) :is(svg,svg *) {
+  color: var(--studio-hud-icon) !important; stroke: var(--studio-hud-icon) !important;
+}
