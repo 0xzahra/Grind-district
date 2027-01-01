@@ -821,3 +821,29 @@ html[data-ui='light'] body #menu #entry.en-studio .en-actions #menu-note a{color
     bottom: max(230px, calc(env(safe-area-inset-bottom) + 220px)) !important;
   }
 }
+
+/* Phone light appearance: preserve the city and use dark ink on the pale wash.
+   The shared phone layout above uses white type for the dark appearance only. */
+@media (max-width: 799px) and (orientation: portrait) {
+  html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-shade {
+    background: linear-gradient(0deg, rgba(244,250,247,.97) 0%,
+      rgba(244,250,247,.92) 25%, rgba(244,250,247,.58) 43%,
+      rgba(244,250,247,.12) 62%, transparent 76%) !important;
+  }
+  html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-hero .en-card .en-head,
+  html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-hero .en-card .en-sub {
+    color: #12352b !important;
+    -webkit-text-fill-color: #12352b !important;
+    text-shadow: none !important;
+  }
+  html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-hero .en-card .en-head em {
+    color: #0c5a3d !important;
+    -webkit-text-fill-color: #0c5a3d !important;
+    text-shadow: none !important;
+  }
+  html[data-ui='light'] body #menu.entry-on #entry.en-studio .en-company {
+    color: #12352b !important;
+    -webkit-text-fill-color: #12352b !important;
+    text-shadow: none !important;
+  }
+}
