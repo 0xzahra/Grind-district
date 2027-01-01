@@ -358,3 +358,19 @@ an eligibility decision. No live handler or database is enabled.
 
     PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/event-registration.check.mts
     node --experimental-strip-types tools/resale-staging/preview-config.check.mts
+
+## Verified event progress projection (isolated)
+
+Apply `event-progress.sql` after `event-registration.sql`. The service-only
+read returns only the authenticated player's verified new event receipts. The
+pure `projectEventProgress` helper adds their XP and separate reputation to an
+independently verified baseline, skips IDs already accounted for, and derives
+rank from the existing game ladder. It never awards money or writes a profile.
+
+This is not a full profile authority. A trusted migration must establish the
+baseline and already-accounted IDs before enabling any real account; the event
+join path must also reject already-imported registrations before settlement.
+Other XP/reputation sources and rank starting grants still require verified
+server paths. No live profile or database is changed by these files.
+
+    PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/event-progress.check.mts

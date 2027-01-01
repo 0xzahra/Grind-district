@@ -32,6 +32,8 @@ export async function dispatchResale(ctx:Context,input:unknown) {
  switch(v.op) {
   case 'read':
    keys(v,['op']);return ctx.rpc('resale_stage_preferences_read',{p_player:p})
+  case 'event-progress':
+   keys(v,['op']);return ctx.rpc('resale_stage_event_progress',{p_player:p})
   case 'checkpoint-read':
    keys(v,['op']);return ctx.rpc('resale_stage_checkpoint_read',{p_player:p})
   case 'checkpoint-write':
