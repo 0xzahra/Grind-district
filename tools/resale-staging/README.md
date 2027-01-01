@@ -374,3 +374,19 @@ Other XP/reputation sources and rank starting grants still require verified
 server paths. No live profile or database is changed by these files.
 
     PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/event-progress.check.mts
+
+## Rank grant planning (isolated, not settlement)
+
+`rank-grants.ts` derives the existing one-time starter and rank-step amounts
+from `RANK_START` and the rank ladder. It plans all uncredited contiguous
+tiers, including when several thresholds are crossed at once. It accepts only
+an independently verified player, revision, XP and credited-tier checkpoint.
+A regressed rank or stale revision is rejected.
+
+This is a pure planner, not authority to mint credits. The eventual server
+must derive the checkpoint from immutable grant receipts, lock it with the
+balance, and settle each deterministic grant ID exactly once. Never accept
+these fields from a client or infer historical grants from a browser save.
+No runtime, production database, account or wallet is changed.
+
+    node --experimental-strip-types tools/resale-staging/rank-grants.check.mts
