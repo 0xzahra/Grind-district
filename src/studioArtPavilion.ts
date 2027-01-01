@@ -1,7 +1,7 @@
 // Furnished waterfront museum. This is a visual shell; the existing gallery
 // entrance opens the full playable museum. No accounts or wallets are touched.
 import * as THREE from 'three'
-import { museumLantern, museumReception } from './studioMuseumSignature.ts'
+import { museumReception } from './studioMuseumSignature.ts'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 type Model = 'woman1'|'woman2'|'woman3'|'woman4'|'man1'|'man2'|'man3'|'man4'
@@ -122,28 +122,36 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
  }
  let {ctx,map}=atlas(.25)
  const artGeos:THREE.BufferGeometry[]=[]
- // Each panel has two separately framed works on each side. The front
- // works can resolve to real token imagery; the reverse shows original studies.
+ // Display works on continuous interior walls, not freestanding billboards.
+ // Each wall sits just inside the pavilion glazing. Frames are human-scale
+ // and face the viewing aisle; a thin glass cover protects each work.
+ const glazing=new THREE.MeshPhysicalMaterial({color:0xe1f3ef,transparent:true,
+  opacity:.09,roughness:.12,metalness:.04,depthWrite:false,side:THREE.DoubleSide})
+ const panes:THREE.BufferGeometry[]=[]
  for(let level=0;level<3;level++){
   const y=.71+level*5.2
-  for(const [pi,x] of [-7.4,0,7.4].entries()){
-   box(mats.stone,4.35,3.45,.18,x,y,-.8)
-   box(mats.brass,4.42,.07,.22,x,y+3.45,-.8)
-   box(mats.wood,4.5,.12,.40,x,y,-.8)
-   for(const side of [0,1])for(const [slot,dx] of [-1.03,1.03].entries()){
-    const id=level*6+pi*2+slot, tile=side?18+id:id
-    const z=-.8+(side?-.12:.12),rot=side?Math.PI:0
-    shape(mats.brass,new THREE.BoxGeometry(1.61,1.83,.09),x+dx,y+2.04,z,rot)
-    const plane=new THREE.PlaneGeometry(1.48,1.70),uv=plane.getAttribute('uv')
-    const col=tile%COLS,row=Math.floor(tile/COLS)
-    for(let k=0;k<uv.count;k++)uv.setXY(k,(col+uv.getX(k))/COLS,1-(row+1-uv.getY(k))/COLS)
-    if(side)plane.rotateY(Math.PI)
-    plane.translate(x+dx,y+2.04,z+(side?-.051:.051));artGeos.push(plane.toNonIndexed())
-   }
-   box(mats.brass,3.3,.08,.4,x,y+4.48,.1)
-   box(mats.light,3.0,.03,.28,x,y+4.43,.1)
+  box(mats.stone,24.35,3.35,.18,0,y,-5.89)
+  box(mats.stone,.18,3.35,11.55,-12.32,y,0)
+  box(mats.stone,.18,3.35,11.55,12.32,y,0)
+  const slots:Array<[number,number,number]>=[
+   ...[-8.75,-5.25,-1.75,1.75,5.25,8.75].map(x=>[x,-5.77,0] as [number,number,number]),
+   ...[-3.65,0,3.65].map(z=>[-12.20,z,Math.PI/2] as [number,number,number]),
+   ...[-3.65,0,3.65].map(z=>[12.20,z,-Math.PI/2] as [number,number,number]),
+  ]
+  for(const [j,[x,z,yaw]] of slots.entries()){
+   const tile=level*12+j,dx=Math.sin(yaw),dz=Math.cos(yaw),cy=y+1.76
+   shape(mats.brass,new THREE.BoxGeometry(1.39,1.58,.075),x+dx*.04,cy,z+dz*.04,yaw)
+   const plane=new THREE.PlaneGeometry(1.28,1.47),uv=plane.getAttribute('uv')
+   const col=tile%COLS,row=Math.floor(tile/COLS)
+   for(let k=0;k<uv.count;k++)uv.setXY(k,(col+uv.getX(k))/COLS,1-(row+1-uv.getY(k))/COLS)
+   plane.rotateY(yaw);plane.translate(x+dx*.083,cy,z+dz*.083)
+   artGeos.push(plane.toNonIndexed())
+   const glass=new THREE.PlaneGeometry(1.31,1.50)
+   glass.rotateY(yaw);glass.translate(x+dx*.089,cy,z+dz*.089);panes.push(glass.toNonIndexed())
+   // Slim wall-mounted light and a brass rail above each viewing bay.
+   shape(mats.brass,new THREE.BoxGeometry(.86,.055,.10),x+dx*.10,y+2.65,z+dz*.10,yaw)
+   shape(mats.light,new THREE.BoxGeometry(.72,.018,.065),x+dx*.11,y+2.62,z+dz*.11,yaw)
   }
-  museumLantern(root,-3.8,y+3.92,2.2,.92)
   // Flush brass inlays define the viewing bays without blocking circulation.
   for(const z of [-5.45,4.75]){
    box(mats.brass,23.5,.009,.028,0,y-.014,z)
@@ -152,12 +160,6 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
   }
   bench(8.6,y,3.35);chair(5.9,y,3.3)
   if(level>0){bench(-8.2,y,3.35);chair(-5.8,y,3.3)}
-  for(const x of [-4.5,4.5]){
-   box(mats.stone,.88,.65,.88,x,y,-4.25)
-   box(mats.brass,.94,.06,.94,x,y+.65,-4.25)
-   const sculpture=new THREE.TorusKnotGeometry(.30,.075,36,6,2,3)
-   shape(mats.green,sculpture,x,y+1.10,-4.25,level*.7+x)
-  }
   for(const x of [-9,0,9]){
    box(mats.brass,3.1,.08,.55,x,y+4.42,3.3)
    box(mats.light,2.85,.025,.38,x,y+4.39,3.3)
@@ -176,7 +178,10 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
  artGeos.forEach(g=>g.dispose())
  const artMaterial=new THREE.MeshBasicMaterial({map,toneMapped:false,side:THREE.DoubleSide})
  const pictures=new THREE.Mesh(pictureGeo,artMaterial)
- pictures.name='Thirty-six framed museum works';root.add(pictures)
+ pictures.name='Thirty-six wall-mounted museum works';root.add(pictures)
+ const glassGeo=mergeGeometries(panes)!
+ panes.forEach(g=>g.dispose())
+ const covers=new THREE.Mesh(glassGeo,glazing);covers.name='Protective display glass';root.add(covers)
  // A readable desk sign is separate from the artwork, not a window billboard.
  const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=96
  const s=signCanvas.getContext('2d')!;s.fillStyle='#174638';s.fillRect(0,0,512,96)
@@ -227,9 +232,10 @@ export function buildStudioArtPavilion(scene:THREE.Scene,at:{x:number;z:number},
   for(let level=0;level<3;level++){
    const y=.71+level*5.2
    add((['man2','woman1','man3'] as Model[])[level]!,'sit',8.6,y,3.35,0)
-   add((['woman4','man1','woman3'] as Model[])[level]!,'stand',2.6,y,1.55,Math.PI)
+   // Visitors stand in the aisle, facing the wall-mounted works.
+   add((['woman4','man1','woman3'] as Model[])[level]!,'stand',-5.25,y,-3.8,Math.PI)
    if(high&&!matchMedia('(pointer: coarse)').matches){
-    add((['man1','woman2','man4'] as Model[])[level]!,'stand',-4.5,y,1.0,Math.PI*.8)
+    add((['man1','woman2','man4'] as Model[])[level]!,'stand',9.8,y,0,Math.PI/2)
     add((['woman1','man3','woman4'] as Model[])[level]!,'sit',5.9,y,3.3,0)
    }
   }

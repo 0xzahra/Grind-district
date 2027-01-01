@@ -173,3 +173,42 @@
 @media(prefers-reduced-motion:reduce){
  .st-campus-cutout-scene .st-campus-live-mentor{animation:none!important}
 }
+
+/* The scene gets the full lesson width. Architecture is the establishing
+   shot; the mentor remains at street scale and graphics stay in their own bay. */
+.studio .st-story:has(.st-campus-presenter),
+.studio.gd-release-mentor .st-story:has(.st-campus-presenter) {
+ display:block!important;
+}
+.studio .st-story:has(.st-campus-presenter) .st-copy {
+ display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.5rem 0 0!important;
+}
+.studio .st-story .st-campus-cutout-scene .st-campus-host {
+ aspect-ratio:16/9!important;background-size:cover!important;background-position:center!important;
+}
+.studio .st-story .st-campus-rigged .st-campus-host .st-cutout-art {
+ inset:16% 3% auto auto!important;width:34%!important;height:48%!important;
+ object-fit:contain!important;background:transparent!important;
+}
+.st-campus-expand {
+ position:absolute;z-index:6;right:2%;top:3%;width:36px;height:36px;
+ border:1px solid #cfb77e;border-radius:8px;background:#102a22cc;color:#fff9ec;
+ font:700 22px/1 system-ui;cursor:pointer;display:grid;place-items:center;
+}
+.st-campus-presenter:fullscreen,.st-campus-presenter.st-campus-expanded {
+ display:flex!important;align-items:center;justify-content:center;background:#081711!important;
+}
+.st-campus-presenter.st-campus-expanded {
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ z-index:10000!important;
+}
+.studio .st-story .st-campus-presenter:is(:fullscreen,.st-campus-expanded) .st-campus-host {
+ width:min(100vw,177.778dvh)!important;height:auto!important;aspect-ratio:16/9!important;
+}
+@media(max-width:600px) {
+ .studio .st-story .st-campus-cutout-scene .st-campus-host{aspect-ratio:4/3!important}
+ .studio .st-story .st-campus-rigged .st-campus-host .st-cutout-art {
+  inset:18% 3% auto auto!important;width:39%!important;height:43%!important;
+ }
+ .st-campus-expand{width:30px;height:30px;font-size:18px}
+}

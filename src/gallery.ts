@@ -11,8 +11,7 @@ import { std, cube, sign, person } from './travel.ts'
 import { buildGalleryExhibit, registerCuratedGalleryArt } from './galleryExhibit.ts'
 import { galleryDirectory } from './galleryDirectory.ts'
 import { studioRevolvingDoor } from './studioDoor.ts'
-import { addMuseumStudyWall } from './studioArtPavilion.ts'
-import { museumLantern, museumReception } from './studioMuseumSignature.ts'
+import { museumReception } from './studioMuseumSignature.ts'
 import type { Obstacle } from './physics.ts'
 
 export const GAL = { x: 120, z: 1400 }
@@ -28,11 +27,11 @@ type Slot = { id: string; x: number; z: number; ry: number; w: number; h: number
 // Where each work hangs (room-local: x east, z south; ry turns the frame to face into the hall).
 const N = 0, E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI
 const SLOTS: Slot[] = [
-  { id: 'beeple-5000', x: 0, z: -HZ + 0.06, ry: N, w: 4.6, h: 4.6, y: 3.25, label: 'EVERYDAYS: THE FIRST 5000 DAYS' },
-  { id: 'beeple-human-one', x: -8.6, z: -HZ + 0.06, ry: N, w: 2.4, h: 3.4, y: 2.9, label: 'HUMAN ONE' },
-  ...['bayc-8817', 'bayc-3749', 'bayc-1', 'mayc-2', 'mayc-30001'].map((id, i) => ({ id, x: HX - 0.06, z: -8 + i * 4, ry: E, w: 1.9, h: 1.9, y: 2.25, label: id })),
-  ...['punk-5822', 'punk-7804', 'punk-3100', 'squiggle-0', 'fidenza-313', 'ringers-879'].map((id, i) => ({ id, x: -HX + 0.06, z: -8.5 + i * 3.4, ry: W, w: 1.75, h: 1.75, y: 2.25, label: id })),
-  ...([['azuki-9605', -13.2], ['doodles-1', -9.4], ['pudgy-6873', -5.6], ['wow-1', 6.4], ['coolcats-1', 10.6]] as const).map(([id, x]) => ({ id, x, z: HZ - 0.06, ry: S, w: 1.9, h: 1.9, y: 2.25, label: id })),
+  { id: 'beeple-5000', x: 0, z: -HZ + 0.06, ry: N, w: 2.3, h: 2.3, y: 1.95, label: 'EVERYDAYS: THE FIRST 5000 DAYS' },
+  { id: 'beeple-human-one', x: -8.6, z: -HZ + 0.06, ry: N, w: 1.55, h: 2.05, y: 1.95, label: 'HUMAN ONE' },
+  ...['bayc-8817', 'bayc-3749', 'bayc-1', 'mayc-2', 'mayc-30001'].map((id, i) => ({ id, x: HX - 0.06, z: -8 + i * 4, ry: E, w: 1.35, h: 1.35, y: 1.8, label: id })),
+  ...['punk-5822', 'punk-7804', 'punk-3100', 'squiggle-0', 'fidenza-313', 'ringers-879'].map((id, i) => ({ id, x: -HX + 0.06, z: -8.5 + i * 3.4, ry: W, w: 1.35, h: 1.35, y: 1.8, label: id })),
+  ...([['azuki-9605', -13.2], ['doodles-1', -9.4], ['pudgy-6873', -5.6], ['wow-1', 6.4], ['coolcats-1', 10.6]] as const).map(([id, x]) => ({ id, x, z: HZ - 0.06, ry: S, w: 1.35, h: 1.35, y: 1.8, label: id })),
 ]
 
 /** Raw SVG data URLs break at their first '#' colour; encode them before loading. */
@@ -179,6 +178,12 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
     A.wall(l,rect.x0,rect.z1,rect.x1,rect.z1,H-.25,'glass',l===0?[[C.x-2.5,C.x+2.5]]:[])
     A.wall(l,rect.x0,rect.z0,rect.x0,rect.z1,H-.25,'glass')
     A.wall(l,rect.x1,rect.z0,rect.x1,rect.z1,H-.25,'glass')
+    // Continuous interior lining behind the glazing. Artwork hangs on these
+    // walls at eye level, not on freestanding display boards.
+    cube(levelGroup,HX*2-.12,3.75,.035,wall,C.x,y+1.875,C.z-HZ+.018,false)
+    cube(levelGroup,.035,3.75,HZ*2-.12,wall,C.x-HX+.018,y+1.875,C.z,false)
+    cube(levelGroup,.035,3.75,HZ*2-.12,wall,C.x+HX-.018,y+1.875,C.z,false)
+
     for(const x of [rect.x0,rect.x1])for(const z of [rect.z0,rect.z1])cube(levelGroup,.48,H,.48,limestone,x,y+H/2,z,false)
     // Signature horizontal champagne band and wide ivory floor edge.
     for(const z of [rect.z0,rect.z1]){cube(levelGroup,HX*2+.6,.32,.54,limestone,C.x,y+H-.12,z,false);cube(levelGroup,HX*2+.6,.065,.57,brass,C.x,y+H-.37,z,false)}
@@ -199,21 +204,13 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
           for(const dx of [-2.0,2.0])cube(levelGroup,.10,.36,.10,brass,x+dx,y+H-.25,z,false)
         }
       }
-      for(const dx of [-4.3,4.3]){
-        const x=C.x+dx,z=C.z+2.2
-        cube(levelGroup,2.25,.24,2.25,limestone,x,y+.12,z,false);cube(levelGroup,1.95,.82,1.95,ink,x,y+.65,z,false)
-        const sculpture=new THREE.Mesh(new THREE.TorusKnotGeometry(.63,.12,64,8,2,3),brass);sculpture.position.set(x,y+1.65,z);sculpture.rotation.set(.3,.55,dx*.08);levelGroup.add(sculpture)
-        A.block(l,{x0:x-1.15,z0:z-1.15,x1:x+1.15,z1:z+1.15})
-        const label=sign('DIGITAL FORM · STUDY',1.8,.26,{fg:'#143d2e',bg:'#f8f4e8',weight:700,px:28});label.position.set(x,y+1.08,z+1.14);levelGroup.add(label)
-      }
       for(const x of [C.x-18,C.x+18])for(const z of [C.z-11,C.z+11]){
         const pot=new THREE.Mesh(new THREE.CylinderGeometry(.46,.38,.7,12),limestone);pot.position.set(x,y+.35,z);levelGroup.add(pot)
         const crown=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),ink);crown.scale.set(1,1.8,1);crown.position.set(x,y+1.25,z);levelGroup.add(crown)
         A.block(l,{x0:x-.5,z0:z-.5,x1:x+.5,z1:z+.5})
       }
       // Suspended original studies and a quiet lounge make each upper floor a gallery, not a directory wall.
-      addMuseumStudyWall(levelGroup,C,y,l)
-      museumLantern(levelGroup,C.x,y+H-1.45,C.z-2.8,1.25)
+      // Keep the perimeter visible; artwork belongs on the gallery walls.
       for(const dx of [-13,-9,-5,5,9,13]){
         A.block(l,{x0:C.x+dx-1.1,z0:C.z+15.32,x1:C.x+dx+1.1,z1:C.z+15.56})
       }
@@ -304,6 +301,11 @@ export function buildGallery(A: Arch, X: TravelCtx): void {
       art.scale.set(w, h, 1); mat.scale.set(w + 0.2, h + 0.2, 1); outer.scale.set(w + 0.32, h + 0.32, 1)
     }
     fit(1)
+    const cover=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshPhysicalMaterial({
+      color:0xdbeee9,transparent:true,opacity:.055,roughness:.16,depthWrite:false
+    }))
+    cover.position.z=.105;cover.scale.set(s.w+.04,s.h+.04,1);f.add(cover)
+
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.39), new THREE.MeshBasicMaterial({ map: labelTexture(null, s.label) }))
     label.position.set(Math.min(s.w, s.h) / 2 + 0.62, 1.45 - s.y, 0.03); f.add(label)
     // Track light: a black can on a short stem above the frame, and a soft wash of light on the wall.

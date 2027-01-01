@@ -73,6 +73,23 @@ export function campusPresenter(lesson:string, line:string, illustration:HTMLCan
  const hideButton=()=>{motionButton.hidden=true;motionButton.style.setProperty('display','none','important')}
  const showButton=()=>{motionButton.hidden=false;motionButton.style.removeProperty('display')}
  hideButton();host.append(motionButton)
+ // Expand the actual scene, not a cropped thumbnail. Native fullscreen is
+ // preferred; a fixed overlay provides the same control on older browsers.
+ const expand=document.createElement('button')
+ expand.type='button';expand.className='st-campus-expand';expand.textContent='⛶'
+ expand.setAttribute('aria-label','Expand lesson scene');expand.title='Expand lesson scene'
+ host.append(expand)
+ const syncExpand=()=>{const on=document.fullscreenElement===stage||stage.classList.contains('st-campus-expanded')
+  expand.textContent=on?'×':'⛶';expand.setAttribute('aria-label',on?'Exit expanded scene':'Expand lesson scene')}
+ expand.onclick=async()=>{
+  if(document.fullscreenElement===stage){await document.exitFullscreen();return}
+  if(stage.classList.contains('st-campus-expanded')){stage.classList.remove('st-campus-expanded');syncExpand();return}
+  try{if(!stage.requestFullscreen)throw Error('unsupported');await stage.requestFullscreen()}
+  catch{stage.classList.add('st-campus-expanded');syncExpand()}
+ }
+ stage.addEventListener('fullscreenchange',syncExpand)
+ stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('st-campus-expanded')){stage.classList.remove('st-campus-expanded');syncExpand()}})
+
  const status=document.createElement('p')
  status.className='st-campus-motion-status';status.setAttribute('role','status');status.hidden=true
  status.style.setProperty('display','none','important')

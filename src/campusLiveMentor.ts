@@ -19,11 +19,11 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  const device=typeof navigator==='undefined'?null:navigator as Navigator & {deviceMemory?:number}
  const lowPower=!offline&&!!device&&((device.deviceMemory!==undefined&&device.deviceMemory<=4)||
   (device.hardwareConcurrency>0&&device.hardwareConcurrency<=4))
- renderer.setSize(offline?720:lowPower?480:720,offline?1280:lowPower?360:540,false)
+ renderer.setSize(offline?720:lowPower?640:960,offline?1280:lowPower?360:540,false)
  renderer.setClearColor(0x000000,0)
  renderer.outputColorSpace=THREE.SRGBColorSpace
  const scene=new THREE.Scene()
- const camera=new THREE.PerspectiveCamera(36,offline?9/16:4/3,.1,30)
+ const camera=new THREE.PerspectiveCamera(36,offline?9/16:16/9,.1,30)
  camera.position.set(0,1.22,3.65)
  camera.lookAt(0,1.13,0)
  scene.add(new THREE.HemisphereLight(0xfff5df,0x92b4a2,2.1))
@@ -34,7 +34,7 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
  const avatar=createZuri(),root=avatar.object
  root.userData.cinematic=true
  root.userData.speechExpected=true
- root.position.x=offline?-.25:-.55
+ root.position.x=offline?-.15:-2.8
  scene.add(root)
  let ready=false,disposed=false,running=false,clock=0,frame=0,last=0,energy:Float32Array|undefined
  const abort=new AbortController()
@@ -99,10 +99,11 @@ export function campusLiveMentor(voiceUrl:string,shot:"standing"|"seated"|"walki
   // Keep the performer oriented toward the lens while the narration-led
   // camera moves from an establishing frame to a closer explanation.
   avatar.face(-root.position.x,Math.max(1,mentorCameraFrame(running?sceneTime:0,pose==='walking').distance-root.position.z),dt,true)
-  const frame=mentorCameraFrame(running?sceneTime:0,pose==='walking')
-  camera.fov=frame.fov
-  camera.position.set(offline?0:.18,frame.cameraY,frame.distance)
-  camera.lookAt(offline?frame.targetX:.18,frame.targetY,0)
+  // A fixed wide establishing camera preserves the Campus architecture.
+  // The mentor moves within the scene, never toward the lens.
+  camera.fov=36
+  camera.position.set(0,2.0,14.0)
+  camera.lookAt(0,3.1,0)
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
  }
