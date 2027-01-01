@@ -323,3 +323,20 @@ path is enabled by this reference.
 
     TZ=UTC node --experimental-strip-types tools/resale-staging/scheduled-event.check.mts
     TZ=America/New_York node --experimental-strip-types tools/resale-staging/scheduled-event.check.mts
+
+## Verified Campus milestones (isolated)
+
+Apply `course-milestones.sql` after `course-step.sql`. The staged dispatcher
+uses the wrapper to settle the existing $25 Campus stipend once after a
+verified Internet or Spot pass, and the $50 World 1 reward once after verified
+Internet, Money and Web Eras passes. The course bonus, milestones and ledger
+entries share the same transaction and account lock. A replay cannot grant a
+second reward. No browser-provided amount or completion flag is accepted.
+
+These are isolated reference functions, not a live migration or a cutover.
+Legacy accounts need a verified baseline to avoid rewarding past passes again.
+The server must grade every answer against the actual course bank before calling
+the service-only function. Do not enable the legacy client reward alongside it.
+
+    PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/course-milestones.check.mts
+    PGLITE_MODULE=file:///tmp/gd-stage-qa/node_modules/@electric-sql/pglite/dist/index.js node --experimental-strip-types tools/resale-staging/dispatch.check.mts

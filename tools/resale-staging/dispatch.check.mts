@@ -6,7 +6,7 @@ import {courseById} from '../../src/courses.ts'
 const modulePath=process.env.PGLITE_MODULE;if(!modulePath)throw Error('PGLITE_MODULE required')
 const {PGlite}=await import(modulePath);const db=new PGlite()
 const q=(s:string,a:unknown[]=[])=>db.query(s,a)
-const allowed=new Set(['resale_stage_preferences_read','resale_stage_preferences_write','resale_stage_buy','resale_stage_sell','resale_stage_buy_bundle','resale_stage_course_step','resale_stage_checkpoint_read','resale_stage_checkpoint_write'])
+const allowed=new Set(['resale_stage_preferences_read','resale_stage_preferences_write','resale_stage_buy','resale_stage_sell','resale_stage_buy_bundle','resale_stage_course_step_with_milestones','resale_stage_checkpoint_read','resale_stage_checkpoint_write'])
 const rpc:Rpc=async(name,args)=>{
  if(!allowed.has(name))throw Error('unexpected RPC')
  const keys=Object.keys(args)
@@ -18,7 +18,7 @@ const ctx={player:'a',rpc,authorize:async()=>true}
 const run=(v:unknown)=>dispatchResale(ctx,v)
 try{
  await db.exec('create role anon;create role authenticated;create role service_role bypassrls;create role resale_stage_grader')
- for(const f of ['schema.sql','snapshot.sql','settlement.sql','course-rewards.sql','course-step.sql','preferences.sql','bundle-schema.sql','checkpoint.sql'])await db.exec(readFileSync(new URL(f,import.meta.url),'utf8'))
+ for(const f of ['schema.sql','snapshot.sql','settlement.sql','course-rewards.sql','course-step.sql','course-milestones.sql','preferences.sql','bundle-schema.sql','checkpoint.sql'])await db.exec(readFileSync(new URL(f,import.meta.url),'utf8'))
  const catalog=JSON.parse(readFileSync(new URL('catalog.json',import.meta.url),'utf8'))
  for(const c of catalog)await q('insert into public.resale_stage_catalog values($1,$2,$3,$4,$5)',[c.sku,c.category,c.price_cents,c.limit,c.attached])
  await q("insert into public.resale_stage_balance(player,earned_cents,toppedup_cents) values('a',10000000,50000),('b',1000000,0)")

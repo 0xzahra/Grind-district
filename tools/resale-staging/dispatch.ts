@@ -64,7 +64,7 @@ export async function dispatchResale(ctx:Context,input:unknown) {
    let step:ReturnType<typeof checkCourseStep>
    try{step=checkCourseStep(v.course,v.question,v.choice)}catch{ return fail() }
    await permit('course',step.course)
-   result=await ctx.rpc('resale_stage_course_step',{p_player:p,p_course:step.course,p_total:step.total,p_question:step.question,p_correct:step.correct})
+   result=await ctx.rpc('resale_stage_course_step_with_milestones',{p_player:p,p_course:step.course,p_total:step.total,p_question:step.question,p_correct:step.correct})
    break
   }
   default: return fail()
