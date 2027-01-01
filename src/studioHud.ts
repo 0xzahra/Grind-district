@@ -90,7 +90,6 @@ export function mountStudioHud(stick: HTMLElement, routes: Routes) {
   }
   const camPanel = document.getElementById('cam-panel')
   const layoutShortcuts = (x: number, y: number, w: number, h: number, blockers: DOMRect[]) => {
-    const cx = x + w / 2, cy = y + h / 2
     const deck = dock.getBoundingClientRect()
     const left = deck.left, right = deck.right
     const topEdge = top.getBoundingClientRect().bottom + 8
