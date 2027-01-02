@@ -21,7 +21,7 @@ export function registerCuratedGalleryArt(items:ReadonlyArray<{id:string;img:str
  }
 }
 const curatedInitial:Record<Kind,Entry[]> = {
- networks:[['bitcoin','Bitcoin','BTC'],['ethereum','Ethereum','ETH'],['solana','Solana','SOL'],['base','Base','ETH gas'],['near-protocol','NEAR Protocol','NEAR'],['monero','Monero','XMR'],['cardano','Cardano','ADA'],['polkadot','Polkadot','DOT'],['sui','Sui','SUI'],['avalanche','Avalanche','AVAX']].map(([id,name,detail])=>({id:id!,name:name!,detail:detail!})),
+ networks:[['bitcoin','Bitcoin','BTC'],['ethereum','Ethereum','ETH'],['base','Base','ETH gas'],['near-protocol','NEAR Protocol','NEAR'],['monero','Monero','XMR'],['cardano','Cardano','ADA'],['polkadot','Polkadot','DOT'],['sui','Sui','SUI'],['avalanche','Avalanche','AVAX']].map(([id,name,detail])=>({id:id!,name:name!,detail:detail!})),
  memes:[['dogecoin','Dogecoin','DOGE'],['shiba-inu','Shiba Inu','SHIB'],['pepe','Pepe','PEPE'],['bonk','Bonk','BONK'],['dogwifcoin','dogwifhat','WIF'],['floki','Floki','FLOKI'],['turbo','Turbo','TURBO'],['book-of-meme','Book of Meme','BOME'],['cat-in-a-dogs-world','cat in a dogs world','MEW'],['pudgy-penguins','Pudgy Penguins','PENGU']].map(([id,name,detail])=>({id:id!,name:name!,detail:detail!})),
  nfts:[['cryptopunks','CryptoPunks'],['bored-ape-yacht-club','Bored Ape Yacht Club'],['mutant-ape-yacht-club','Mutant Ape Yacht Club'],['pudgy-penguins','Pudgy Penguins'],['azuki','Azuki'],['doodles','Doodles'],['world-of-women','World of Women'],['cool-cats','Cool Cats'],['chromie-squiggle-by-snowfro','Chromie Squiggle'],['fidenza-by-tyler-hobbs','Fidenza']].map(([id,name])=>({id:id!,name:name!,detail:'Curated Ethereum artwork'})),
 }
@@ -62,7 +62,9 @@ export function buildGalleryExhibit(parent:THREE.Group,kind:Kind,x:number,z:numb
  group.add(new THREE.Mesh(mergeGeometries(backs)!,new THREE.MeshStandardMaterial({color:0xd0b77f,roughness:.65})))
  const plaques=new THREE.Mesh(mergeGeometries(faces)!,new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));plaques.name='raised-catalog-plaques';group.add(plaques)
  const title=kind==='networks'?'WORLD CHAIN ATLAS':kind==='nfts'?'NFT COMMUNITY COLLECTIONS':'MEME COIN COLLECTION'
- let entries:Entry[]=[...(marketContinuity?curatedInitial[kind]:(kind==='networks'?snapshot.networks:kind==='nfts'?snapshot.nfts:snapshot.memes))],page=marketContinuity?Math.min(startPage,Math.max(0,exhibitPageCount(curatedInitial[kind])-1)):startPage,apiPage=1,more=kind!=='networks'&&!(marketContinuity&&kind==='nfts'),fresh=marketContinuity&&kind==='nfts',loading=false,notice=marketContinuity?'Curated learning exhibits':'Snapshot · '+snapshot.asOf
+ // Solana entries are hidden from the gallery plaques: Base only.
+ const notSolana=(e:Entry)=>!/solana/i.test(e.name+' '+e.id+' '+e.detail)
+ let entries:Entry[]=[...(marketContinuity?curatedInitial[kind]:(kind==='networks'?snapshot.networks:kind==='nfts'?snapshot.nfts:snapshot.memes))].filter(notSolana),page=marketContinuity?Math.min(startPage,Math.max(0,exhibitPageCount(curatedInitial[kind])-1)):startPage,apiPage=1,more=kind!=='networks'&&!(marketContinuity&&kind==='nfts'),fresh=marketContinuity&&kind==='nfts',loading=false,notice=marketContinuity?'Curated learning exhibits':'Snapshot · '+snapshot.asOf
  const icons=new Map<string,HTMLImageElement>(),art=new Map<string,HTMLImageElement>(),asked=new Set<string>(),curatedAsked=new Set<string>(),curatedShown=new Set<string>()
  // Only thumbnails required by a nearby exhibition page are loaded. No requests at city startup.
  const safeThumb=(v:unknown)=>{if(typeof v!=='string')return false;try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='coin-images.coingecko.com'&&!u.port&&!u.username&&!u.password&&/^\/nft_contracts\/images\/[^?#]+\.(png|jpe?g|webp|gif)$/i.test(u.pathname)}catch{return false}}
@@ -145,7 +147,7 @@ export function buildGalleryExhibit(parent:THREE.Group,kind:Kind,x:number,z:numb
    if(!Array.isArray(raw))throw Error('Unavailable')
    const next:Entry[]=raw.map((v:any)=>({name:clean(v?.name,100),id:clean(v?.id,100),detail:kind==='networks'?(typeof v?.chainId==='number'?'Chain ID '+v.chainId: v?.nativeCoinId?'Native: '+clean(v.nativeCoinId,35):'Indexed platform'):kind==='nfts'?clean(v?.platform,30)+' · '+clean(v?.symbol,32):clean(v?.sym,32)})).filter((v:Entry)=>v.name)
    if(!next.length)throw Error('End of catalog')
-   entries=kind==='networks'?next.sort((a,b)=>a.name.localeCompare(b.name)):next
+   entries=(kind==='networks'?next.sort((a,b)=>a.name.localeCompare(b.name)):next).filter(notSolana)
    apiPage=n;more=kind!=='networks'&&!!j.more;fresh=true;notice=marketContinuity?'Loaded current provider index':'Loaded from CoinGecko';return true
   }catch{notice='Catalog unavailable · last available display';return false}finally{loading=false}
  }

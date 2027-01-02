@@ -26,7 +26,7 @@ const BRAND: Record<string, string> = {
   ton: '#0098ea', avalanche: '#e84142', cardano: '#3468d1',
 }
 /** The first blocks are the chains Grind District itself runs on; any chain added to the atlas later follows them. */
-const FIRST = ['near', 'base', 'solana', 'polygon', 'robinhood', 'ethereum', 'bitcoin', 'arbitrum', 'optimism', 'bnb', 'hyperliquid', 'hedera', 'midnight', 'sui', 'ton', 'avalanche', 'cardano']
+const FIRST = ['near', 'base', 'polygon', 'robinhood', 'ethereum', 'bitcoin', 'arbitrum', 'optimism', 'bnb', 'hyperliquid', 'hedera', 'midnight', 'sui', 'ton', 'avalanche', 'cardano']
 
 const CELL_W = 256, CELL_H = 320, COLS = 4
 const FONT = '"Inter Variable", Inter, system-ui, sans-serif'
@@ -159,7 +159,8 @@ export function buildCityGallery(scene: THREE.Scene, o: { obstacles: Obstacle[];
   o.obstacles.push({ kind: 'circle', x: RING.x, z: RING.z, r: 1.75 })
 
   // The blocks: every chain in the Atlas, in a ring that leaves the side facing the doorway open.
-  const list = [...FIRST.map((id) => ATLAS.find((c) => c.id === id)).filter((c): c is (typeof ATLAS)[number] => !!c), ...ATLAS.filter((c) => !FIRST.includes(c.id))]
+  // Solana block hidden: Base only.
+  const list = [...FIRST.map((id) => ATLAS.find((c) => c.id === id)).filter((c): c is (typeof ATLAS)[number] => !!c), ...ATLAS.filter((c) => !FIRST.includes(c.id))].filter((c) => c.id !== 'solana')
   const n = list.length, rows = Math.ceil(n / COLS)
   const gap = 30, step = n > 1 ? (360 - 2 * gap) / (n - 1) : 0
   const placed: Placed[] = list.map((c, i) => {

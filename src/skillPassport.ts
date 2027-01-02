@@ -106,5 +106,6 @@ export function renderPassport(body: HTMLElement, go: (to: string) => void): voi
     for (const id of g.ids) grid.append(stamp(id))
     body.append(grid)
   }
-  body.append(solanaPage(go))
+  // Solana page hidden: Base only. solanaPage stays in the code for later.
+  void solanaPage
 }

@@ -1,7 +1,7 @@
 import {marketCredit} from './marketProviderUI.ts'
 // The Chain Atlas: the big blockchains in one place, in plain words. For each: what it is, how it works (consensus,
 // speed, fees), what people build and do there, how people earn there, the risks, and a live demo: its newest block
-// number ticking up as blocks arrive (api/_chains.ts), so a player sees ten-minute Bitcoin blocks next to Solana's
+// number ticking up as blocks arrive (api/_chains.ts), so a player sees ten-minute Bitcoin blocks next to a fast chain's
 // sub-second slots. Prices from CoinGecko, value locked from DefiLlama. Education, not advice.
 import { attendChurch } from './state.ts'
 import { createZahraGuide } from './zahraGuide.ts'
@@ -160,7 +160,7 @@ export function openChainAtlas(): void {
   body.append(el('p', 'Each blockchain is a city with its own rules: how fast it runs, what it costs, what people build there and how they earn. Tap one to watch its blocks arrive live.', 'an-says ch-lead'))
   const grid = el('div', '', 'ch-grid')
   const cells = new Map<string, { price: HTMLElement; tvl: HTMLElement }>()
-  for (const c of CHAINS) {
+  for (const c of CHAINS.filter((x) => x.id !== 'solana')) { // Solana tile hidden: Base only
     const b = el('button', '', 'ch-cell'); b.type = 'button'
     const top = el('span', '', 'ch-top'); top.append(logoOf(c), el('b', c.name))
     const price = el('small', c.cg ? `${c.coin} …` : c.coin, 'ch-price'), tvl = el('small', '', 'ch-tvl')
@@ -172,15 +172,16 @@ export function openChainAtlas(): void {
   body.append(galleryDirectory('networks'), grid, el('p', 'Prices: '+marketCredit+' · value locked in apps (TVL): DefiLlama · blocks read live from each chain. Education, not financial advice.', 'an-foot'))
   const ids = [...new Set(CHAINS.map((c) => c.cg).filter(Boolean))]
   void get<{ prices?: Record<string, { usd: number; chg: number }> }>(`op=cg-prices&ids=${ids.join(',')}`).then((j) => {
-    for (const c of CHAINS) { const p = j?.prices?.[c.cg]; const cell = cells.get(c.id); if (p && cell) { cell.price.textContent = `${c.coin.split(' ')[0]} ${usd(p.usd)} · ${p.chg >= 0 ? '+' : ''}${p.chg.toFixed(1)}%`; cell.price.dataset.dir = p.chg < 0 ? 'down' : 'up' } }
+    for (const c of CHAINS) { if (c.id === 'solana') continue; const p = j?.prices?.[c.cg]; const cell = cells.get(c.id); if (p && cell) { cell.price.textContent = `${c.coin.split(' ')[0]} ${usd(p.usd)} · ${p.chg >= 0 ? '+' : ''}${p.chg.toFixed(1)}%`; cell.price.dataset.dir = p.chg < 0 ? 'down' : 'up' } }
   })
   void get<{ tvl?: Record<string, number> }>('op=chain-tvl').then((j) => {
-    for (const c of CHAINS) { const v = c.llama ? j?.tvl?.[c.llama] : 0; const cell = cells.get(c.id); if (cell && v) cell.tvl.textContent = `${usd(v)} locked in apps` }
+    for (const c of CHAINS) { if (c.id === 'solana') continue; const v = c.llama ? j?.tvl?.[c.llama] : 0; const cell = cells.get(c.id); if (cell && v) cell.tvl.textContent = `${usd(v)} locked in apps` }
   })
 }
 
 /** One chain: plain-words explainer and its blocks arriving live. */
 export function openChain(id: string): void {
+  if (id === 'solana') id = 'base' // Solana page hidden: Base only
   const c = CHAINS.find((x) => x.id === id); if (!c) return
   const { body, alive } = shell(c.name, `${c.kind} · since ${c.born}`, () => openChainAtlas())
   const hero = el('div', '', 'an-hero'); const hw = el('div'); hw.append(el('b', c.coin, 'an-price'), el('small', c.one)); hero.append(logoOf(c, true), hw)
