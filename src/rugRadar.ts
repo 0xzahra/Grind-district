@@ -1,6 +1,6 @@
 import {marketCredit} from './marketProviderUI.ts'
 import { createZahraGuide } from './zahraGuide.ts'
-// The Rug Radar: the reason to come back tomorrow. Every day, three brand-new Solana tokens (CoinGecko on-chain
+// The Rug Radar: the reason to come back tomorrow. Every day, three brand-new Base tokens (CoinGecko on-chain
 // data, minted in the last hours). The player reads each one's safety check and calls it: "Rug coming", "Will drop"
 // or "Holds up". The results unlock only the next day: what actually happened to each price and pool, whether the
 // call was right, and a Radar streak. No money and no stakes: it trains the eye for red flags on real tokens.
@@ -12,7 +12,7 @@ type Day = { date: string; picks: Pick[]; revealed?: Array<{ mint: string; resul
 type Stats = { days: number; right: number; total: number; streak: number; last: string }
 type Pool = { mint: string; sym: string; token: string; image: string; price: number; liq: number; vol24: number; created: string }
 
-const KEY = 'gd.radar', STATS = 'gd.radar.stats'
+const KEY = 'gd.radar.base', STATS = 'gd.radar.stats' // moved to Base tokens; old Solana picks are left under gd.radar
 const today = () => new Date().toISOString().slice(0, 10)
 const read = <T>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') as T | null } catch { return null } }
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode */ } }
@@ -68,7 +68,7 @@ async function showResults(body: HTMLElement, finish: (m: string) => void): Prom
   type Tok = { sym?: string; price?: number; liq?: number }
   const look = async (mint: string): Promise<Tok | null> => {
     for (let i = 0; i < 3; i++) {
-      const t = await api<Tok>(`op=cg-sol-token&mint=${mint}`)
+      const t = await api<Tok>(`op=cg-base-token&mint=${mint}`)
       if (t && (t.sym || Number(t.price) > 0)) return t
       if (i < 2) await new Promise((r) => window.setTimeout(r, 2500))
     }
@@ -128,12 +128,12 @@ async function showToday(body: HTMLElement, finish: (m: string) => void): Promis
   let d = read<Day>(KEY)
   if (!d || d.date !== today() || !d.picks.length) {
     body.replaceChildren(el('p', 'Finding today\'s brand-new tokens…', 'gm-sub'))
-    const j = await api<{ pools?: Pool[] }>('op=cg-sol-pools&kind=new')
+    const j = await api<{ pools?: Pool[] }>('op=cg-base-pools&kind=new')
     const all = (j?.pools ?? []).filter((p) => p.mint && p.price > 0 && p.liq > 0)
     // Prefer tokens that already have a name and are at least 15 minutes old: their checks have something to read.
     const named = all.filter((p) => p.sym), aged = named.filter((p) => Date.now() - Date.parse(p.created) > 15 * 60_000)
     const pools = aged.length >= 3 ? aged : named.length >= 3 ? named : all
-    if (pools.length < 3) { body.replaceChildren(el('p', 'The Solana desk is busy right now. Try again in a minute.', 'gm-sub')); return }
+    if (pools.length < 3) { body.replaceChildren(el('p', 'The Base desk is busy right now. Try again in a minute.', 'gm-sub')); return }
     // Three different tokens, spread across the list so they are not all the same kind.
     const step = Math.max(1, Math.floor(pools.length / 3))
     const picks = [pools[0]!, pools[Math.min(pools.length - 1, step)]!, pools[Math.min(pools.length - 1, step * 2)]!]
@@ -149,14 +149,14 @@ async function showToday(body: HTMLElement, finish: (m: string) => void): Promis
       const top = el('div', '', 'rr-top'); const pic = safePic(p.image)
       if (pic) { const i = el('img', '', 'rr-pic'); i.src = pic; i.alt = ''; i.referrerPolicy = 'no-referrer'; top.append(i) } else top.append(el('span', p.sym[0] ?? '?', 'rr-pic rr-letter'))
       const words = el('div', '', 'rr-words'); words.append(el('b', p.sym), el('small', `${age(p.created)} · pool ${usd(p.liq)}`))
-      const read = el('button', 'Read the check', 'an-learn rr-read'); read.type = 'button'; read.onclick = () => void import('./solDesk.ts').then((m) => { m.openToken(p.mint, finish, 'sol'); watchBack() })
+      const read = el('button', 'Read the check', 'an-learn rr-read'); read.type = 'button'; read.onclick = () => void import('./solDesk.ts').then((m) => { m.openToken(p.mint, finish, 'base'); watchBack() })
       top.append(words, read); row.append(top)
       const calls = el('div', '', 'rr-calls')
       for (const c of ['rug', 'drop', 'hold'] as const) { const b = el('button', LABEL[c], `od-pick rr-call${p.call === c ? ' on' : ''}`); b.type = 'button'; b.disabled = done && p.call !== c; b.onclick = () => { if (done) return; p.call = c; write(KEY, day); window.dispatchEvent(new CustomEvent('gd:did', { detail: 'radar_call' })); paint() }; calls.append(b) }
       row.append(calls); nodes.push(row)
     }
     if (done) nodes.push(el('p', `⏳ Results in ${untilReveal()} (after midnight UTC). Come back tomorrow to see if you were right.`, 'rr-wait'))
-    nodes.push(statsBox(), el('p', 'Practice only: no money, no stakes. '+marketCredit+' · read from Solana mainnet; market checks may be unavailable.', 'an-foot'))
+    nodes.push(statsBox(), el('p', 'Practice only: no money, no stakes. '+marketCredit+' · read from Base mainnet; market checks may be unavailable.', 'an-foot'))
     body.replaceChildren(...nodes)
   }
   // After reading a token's check (its own window), come back to the Radar.

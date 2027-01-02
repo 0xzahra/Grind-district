@@ -199,8 +199,9 @@ export function openAnalysis(cgId: string, back?: () => void, finish?: (m: strin
     else {
       sec.append(el('p', 'It is a token living on other chains. Always check the contract address against the official site, never a link from a post. A copy with the same name is the oldest trick there is.', 'an-says'))
       for (const pl of c.platforms) {
+        if (/solana/i.test(pl.chain)) continue // Solana rows hidden: Base only
         const row = el('div', '', 'an-plat'); row.append(el('b', pl.chain), el('code', `${pl.addr.slice(0, 6)}…${pl.addr.slice(-4)}`))
-        const net = pl.chain === 'solana' ? 'sol' : pl.chain === 'base' ? 'base' : ''
+        const net = pl.chain === 'base' ? 'base' : ''
         if (net) { const b = el('button', 'Run the safety check ›', 'an-learn'); b.type = 'button'; b.onclick = () => { void import('./solDesk.ts').then((m) => m.openToken(pl.addr, finish ?? (() => undefined), net as 'sol' | 'base')) }; row.append(b) }
         sec.append(row)
       }
