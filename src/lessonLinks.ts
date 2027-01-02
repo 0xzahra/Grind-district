@@ -1,25 +1,25 @@
 import type { PanelId, SkillId } from './logic.ts'
 
-export const desks = {spot:'Spot', perps:'Perps', convert:'Convert', stake:'Stake', defi:'DeFi', p2p:'P2P', sol:'Solana', base:'Base'}
+export const desks = {spot:'Spot', perps:'Perps', convert:'Convert', stake:'Stake', defi:'DeFi', p2p:'P2P', sol:'Base', base:'Base'} // sol: the Solana desk is hidden, its links open Base
 export type Desk = keyof typeof desks
 type Destination = 'roles'|'chains'|'radar'|'career'|Extract<PanelId,'bounty'|'climate'|'robot'|'society'|'profile'|'conference'|'wellness'|'tax'|'gym'>
 type Route = [Desk,Destination]
 export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<string,Route> = {
- internet:['spot','chains'],money:['convert','tax'],webEras:['sol','chains'],redFlags:['sol','radar'],
- p2pSharks:['p2p','radar'],scams:['sol','radar'],w2Boss:['p2p','radar'],wallets:['convert','chains'],
- custody:['convert','chains'],explorer:['sol','chains'],solCheck:['sol','radar'],records:['spot','tax'],
- chainBlocks:['sol','chains'],chainTraits:['base','chains'],chainTypes:['sol','chains'],chainHistory:['spot','chains'],
- trilemma:['sol','chains'],layers:['base','chains'],apps:['defi','chains'],useCases:['base','climate'],w4Boss:['base','chains'],
+ internet:['spot','chains'],money:['convert','tax'],webEras:['base','chains'],redFlags:['base','radar'],
+ p2pSharks:['p2p','radar'],scams:['base','radar'],w2Boss:['p2p','radar'],wallets:['convert','chains'],
+ custody:['convert','chains'],explorer:['base','chains'],solCheck:['base','radar'],records:['spot','tax'],
+ chainBlocks:['base','chains'],chainTraits:['base','chains'],chainTypes:['base','chains'],chainHistory:['spot','chains'],
+ trilemma:['base','chains'],layers:['base','chains'],apps:['defi','chains'],useCases:['base','climate'],w4Boss:['base','chains'],
  defi:['defi','chains'],liquidity:['defi','chains'],swapFees:['convert','chains'],stockTokens:['base','chains'],
  stables:['convert','chains'],nfts:['base','chains'],daos:['defi','roles'],carbon:['base','climate'],
- earnWays:['spot','career'],web2Skill:['spot','profile'],timePaths:['sol','bounty'],moneyPaths:['stake','career'],
- builderPaths:['sol','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
- airdrops:['sol','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
+ earnWays:['spot','career'],web2Skill:['spot','profile'],timePaths:['base','bounty'],moneyPaths:['stake','career'],
+ builderPaths:['base','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
+ airdrops:['base','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
  marketCaps:['spot','radar'],flowRead:['perps','radar'],topDown:['spot','chains'],cycleRisk:['perps','wellness'],
  tradeFoundations:['spot','chains'],tradeCandles:['spot','radar'], tradeAdvancedPatterns:['spot','radar'], tradeSmcStructure:['spot','radar'], tradeSmcZones:['spot','radar'],tradeLabRisk:['spot','wellness'],
  aiReview:['spot','career'],aiEvidence:['spot','career'],aiAgentReview:['spot','robot'], corporateRecords:['spot','career'],
- quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['sol','radar'],
- marketing:['spot','bounty'],challenge:['sol','radar'],growth:['spot','career'],discipline:['perps','gym'],
+ quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['base','radar'],
+ marketing:['spot','bounty'],challenge:['base','radar'],growth:['spot','career'],discipline:['perps','gym'],
  consistency:['spot','gym'],psychology:['perps','wellness'],procrastination:['spot','career'],listening:['p2p','society'],
  conversation:['p2p','society'],speaking:['spot','conference'],temperament:['p2p','wellness'],ethics:['p2p','society'],
 }

@@ -5,6 +5,8 @@ import { track, flushTracking } from './track.ts'
 import { ensureEmbeddedWallet, GAME_WALLET_KEY } from './privyWallet.ts'
 import type { SolWallet } from './solanaLogin.ts'
 import { NEAR_ENABLED } from './nearGate.ts'
+// Solana wallet sign-in is hidden so only Base is shown. The code stays for later.
+const SOLANA_LOGIN_SHOWN = false
 const APP_ID = import.meta.env.VITE_PRIVY_APP_ID as string | undefined
 const USERNAME = /^[a-z0-9_]{3,20}$/
 export const CLAIMED_KEY = 'gd.privy.username'
@@ -218,7 +220,7 @@ function renderLogin(notice: string, mode: LoginMode): void {
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] })
   document.body.append(dlg)
   if (NEAR_ENABLED) { void warmNearLoginConnector(); warmNearChallenge() }
-  void import('./solanaLogin.ts').then((m) => m.watchSolanaWallets()).catch(() => { /* wallet list is optional */ })
+  // Solana wallet sign-in is hidden (Base only). The wallet watcher is not started.
   const msg = el('p', notice, 'muted')
 
   const bind = async (token: string | null, j: { username?: string | null; userId?: string; save?: unknown }, nearProof?: unknown, opts?: { firstClaim?: boolean }) => {
@@ -334,7 +336,7 @@ function renderLogin(notice: string, mode: LoginMode): void {
       if (err !== true) { state.textContent = String(err); save.disabled = false }
     }
     body.replaceChildren(
-      el('p', NEAR_ENABLED ? 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X, email, NEAR, or Solana wallet).' : 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X, email, or Solana wallet).'),
+      el('p', NEAR_ENABLED ? 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X, email or NEAR).' : 'Choose your Game ID. This is your unique username in the city — it stays with this account (Google, X or email).'),
       input, state, save,
     )
     void userId
@@ -632,7 +634,8 @@ function renderLogin(notice: string, mode: LoginMode): void {
       if (opts.google) stack.append(social('google'))
     }
     if (NEAR_ENABLED) stack.append(nearButton())
-    if (APP_ID && opts?.solana) stack.append(solanaButton())
+    // Solana wallet sign-in hidden: only Base is shown. Flip SOLANA_LOGIN_SHOWN to bring it back.
+    if (SOLANA_LOGIN_SHOWN && APP_ID && opts?.solana) stack.append(solanaButton())
     if (stack.childElementCount) parts.push(stack)
     if (!APP_ID) {
       parts.push(el('p', NEAR_ENABLED ? 'Google, X and email need the Privy app set up on this build. NEAR still works.' : 'Google, X and email need the Privy app set up on this build.', 'muted'))
@@ -775,7 +778,7 @@ export async function openEmailAccountActions(): Promise<void> {
     const email = (user as { email?: { address?: string } | null }).email?.address
       ?? (user as { linkedAccounts?: Array<{ type?: string; address?: string }> }).linkedAccounts?.find((a) => a.type === 'email')?.address
     if (!email) {
-      status.textContent = 'No email is linked to this account (you may have signed in with Google, X, NEAR, or a Solana wallet only). To change identity, delete the account and sign up again.'
+      status.textContent = 'No email is linked to this account (you may have signed in with Google, X or NEAR only). To change identity, delete the account and sign up again.'
       const c1 = el('button', 'Close', 'glass-btn ghost'); c1.onclick = close; body.append(c1)
       return
     }

@@ -1121,17 +1121,19 @@ export function renderExchange(desk: 'unit' | 'meme', hooks: { finish: (message:
     related.replaceChildren(h('summary','','Related lessons · '+(ids.length+extras.length)),courses(ids),...extras.map(x=>sideLessonKey(x.id,x.title)))
     related.open=false
     live = []; dropCharts()
-    const pane = tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()
+    if ((tab as string) === 'sol') tab = 'base'
+  const pane = tab === 'spot' ? spot() : tab === 'sol' ? renderSolDesk((m) => hooks.finish(m), courses) : tab === 'base' ? renderSolDesk((m) => hooks.finish(m), courses, 'base') : tab === 'perps' ? perpsPane() : tab === 'convert' ? convertPane() : tab === 'stake' ? stakePane() : tab === 'defi' ? renderDefi({ done: (m) => hooks.finish(m), live: (f) => live.push(f) }) : p2pPane()
     body.replaceChildren(__STUDIO_TITLE__ ? deskLayout(pane) : pane)
     if (__STUDIO_TITLE__) { root.dataset.desk = tab; live.push(paintHistory) }
     paintNow()
   }
   // Two groups (the owner's call, 2 Dec): Markets (the desks) and Chains (each blockchain with its own coins,
   // tokens, memecoins and, on Base, tokenized stocks).
-  const MARKETS = ['spot', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const, CHAINS = ['sol', 'base'] as const
+  // Solana desk hidden (Base only): the Chains group shows Base alone. The Solana desk code stays in solDesk.ts.
+  const MARKETS = ['spot', 'perps', 'convert', 'p2p', 'stake', 'defi'] as const, CHAINS = ['base'] as const
   const chain = tab==='sol' || tab==='base'
   const marketsRow = segmented(['Spot', 'Perps', 'Convert', 'P2P', 'Stake', 'DeFi'], Math.max(0,MARKETS.findIndex(x=>x===tab)), (i) => { tab = MARKETS[i]!; p2pOrder = null; result.textContent = ''; show() }, 'tabs')
-  const chainsRow = segmented(['◎ Solana', '◉ Base'], tab==='base'?1:0, (i) => { tab = CHAINS[i]!; result.textContent = ''; show() }, 'chains')
+  const chainsRow = segmented(['◉ Base'], 0, (i) => { tab = CHAINS[i]!; result.textContent = ''; show() }, 'chains')
   chainsRow.hidden = !chain
   marketsRow.hidden = chain
   const picked = (row: HTMLElement) => Math.max(0, [...row.children].findIndex((c) => c.getAttribute('aria-selected') === 'true'))

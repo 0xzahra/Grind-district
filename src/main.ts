@@ -1628,7 +1628,8 @@ const apiAgents = createRemoteAgents(scene)
     if (go.startsWith('desk:')) {
       const desk = go.slice(5)
       if (['spot','perps','convert','stake','defi','p2p','sol','base'].includes(desk)) {
-        ui.open('trade', { desk: desk as import('./lessonLinks.ts').Desk })
+        // Solana desk hidden: an old Solana link opens the Base desk.
+        ui.open('trade', { desk: (desk === 'sol' ? 'base' : desk) as import('./lessonLinks.ts').Desk })
         return true
       }
     }
@@ -1950,6 +1951,7 @@ const apiAgents = createRemoteAgents(scene)
   })
   window.addEventListener('gd:course', (e) => {
     const course = (e as CustomEvent).detail as SkillId
+    if (course === 'solCheck') return // token-check lesson hidden: Base only
     setCC(false)
     window.setTimeout(() => ui.open('learn', { course }), 0)
   })
@@ -1964,7 +1966,7 @@ const apiAgents = createRemoteAgents(scene)
     }
     if (go === 'practice:scamInbox') { setCC(false); ui.close(); void import('./practiceLab.ts').then(m => m.runLab('scams',true,{space:'scamInbox'})); return }
     if (go.startsWith('career:')) { window.dispatchEvent(new CustomEvent('gd:career', { detail: go.slice(7) })); return }
-    if (go.startsWith('course:')) { window.dispatchEvent(new CustomEvent('gd:course', { detail: go.slice(7) })); return }
+    if (go.startsWith('course:')) { if (go.slice(7) === 'solCheck') return true; window.dispatchEvent(new CustomEvent('gd:course', { detail: go.slice(7) })); return }
     if (go.startsWith('cert:')) { void import('./certs.ts').then((m) => m.openCertificate(go.slice(5) as SkillId)); return }
     follow(go)
   }
