@@ -34,7 +34,8 @@ import { createWeather } from './weather.ts'
 import { createCarbonClimate } from './carbonClimate.ts'
 import { foliageMaterial } from './trees.ts'
 import { canGraduate, graduatedOn } from './diploma.ts'
-import { setMixerViewer, posedHuman, releaseHuman, type HumanModel, type Look, type Extras } from './humans.ts'
+import { setMixerViewer, posedHuman, releaseHuman, upgradeToHuman, type HumanModel, type Look, type Extras } from './humans.ts'
+import { createZuri } from './zuri.ts'
 import { createMentorCard, tourSeen } from './mentor.ts'
 import { nextStep } from './objective.ts'
 import { FREE_WILL_PRICE, buyFreeWill, ownsFreeWill, settleAway, markSeen } from './freeWill.ts'
@@ -76,7 +77,7 @@ import type { Ride, RideOpts } from './ride.ts'
 import type { Homes, AreaId } from './homes.ts'
 import type { Metro, StationId } from './metro.ts'
 import { cleanLook, lookOf, setHomeInView, type HomeId, type HomeLook, type StyleId } from './homesShop.ts'
-import { setLivePortraitMaker, ZAHRA_CAST } from './livePortraits.ts'
+import { setLivePortraitMaker } from './livePortraits.ts'
 import { dmUnread, mountMessages, openInbox, openThread, openProfile, playerPic, setPortraitMaker, setPresence } from './messages.ts'
 import { createTraffic } from './traffic.ts'
 import { applyEnvironment, createPost, createProbe } from './quality.ts'
@@ -474,16 +475,16 @@ const apiAgents = createRemoteAgents(scene)
     { const at = new THREE.Vector3(); sign.onBeforeRender = (_r, _s, cam) => { sign.getWorldPosition(at); const k = THREE.MathUtils.clamp(at.distanceTo(cam.position) * 0.05, 0.7, 3.2); sign.scale.set(k * 2.67, k, 1); sign.updateMatrixWorld() } }
     firstMarker.add(sign)
   }
-  // Zahra, the Campus mentor, stands beside the marker: walking up to her starts the first lesson in the street.
-  const ada = posedHuman(ZAHRA_CAST.m, { pose: 'stand', height: ZAHRA_CAST.h, extras: ZAHRA_CAST.extras })
-  ada.position.set(1.9, 0, -40.9)
+  // Keep the Campus mentor at her existing spot. Unlike a posed figure this
+  // instance has the shared female motion mixer (Idle, Walk and Talk).
+  const zahraAvatar = createZuri()
+  const ada = zahraAvatar.object
   const ZAHRA_REST = -0.35
-  ada.rotation.y = ZAHRA_REST
-  {
-    const tag = nameLabel('Zahra', 'NPC, Campus mentor')
-    tag.position.y = 2.25
-    ada.add(tag)
-  }
+  ada.position.set(1.9, 0, -40.9)
+  zahraAvatar.face(Math.sin(ZAHRA_REST), Math.cos(ZAHRA_REST), 1, true)
+  upgradeToHuman(zahraAvatar, 'zahra-mentor-official', {
+    look: { figure: 'zahra-mentor-official' }, height: 1.68, detail: .7,
+  })
   ada.userData.ghost = true
   scene.add(ada)
   // She is solid: players stop in front of her instead of walking into her (her waving hand went through heads).
@@ -3826,6 +3827,8 @@ const apiAgents = createRemoteAgents(scene)
   }
 
   const update = (dt: number, stride: number) => {
+    // Advance the idle clip before applying any existing talk gestures.
+    zahraAvatar.step(dt, false, 0)
     zahraMoves.tick(dt)
     serverMoves?.tick(dt)
     market.tick(dt)
@@ -4202,8 +4205,9 @@ const apiAgents = createRemoteAgents(scene)
         if (t && Math.hypot(t.x - pos.x, t.z - pos.z) < 4) avatar.face(t.x - pos.x, t.z - pos.z, dt, true)
       }
       const want = talkingTo ? Math.atan2(dx, dz) : ZAHRA_REST
-      const turnBy = Math.atan2(Math.sin(want - ada.rotation.y), Math.cos(want - ada.rotation.y))
-      if (Math.abs(turnBy) > 0.002) ada.rotation.y += turnBy * Math.min(1, dt * (talkingTo ? 5 : 1.5))
+      // The animated rig owns its heading; rotating the root as well would
+      // double the turn and make the mentor face away from the player.
+      zahraAvatar.face(Math.sin(want), Math.cos(want), dt * (talkingTo ? 1 : .3), true)
     }
     // Tapping the ground walks (the walk animation, never the jog); the stick and keys pick walk or run by speed.
     avatar.object.userData.walkOnly = tapWalk

@@ -1930,6 +1930,14 @@
       "body": "Menu and Gallery sit above Move, with Camera, Mentor and Metas alongside. Account and age screens now share a consistent theme, and the first Internet mission has clearer text and controls.",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u0102-mentor-idle",
+      "title": "Campus mentor animation",
+      "body": "Zahra now idles beside the Campus entrance using the game’s animated mentor figure.",
+      "go": "place:Campus",
+      "push": false,
+      "email": false
     }
   ]
 }
