@@ -173,7 +173,7 @@ const IDEAS: Def[] = [
   { id: 'risk', icon: '🛡️', goals: { trader: 1 }, when: (f) => f.trades >= 2 && !f.passed.has('risk') && open('risk'),
     title: () => 'The one rule pro traders never skip', why: (f) => `You made ${plural(f.trades, 'practice trade')} lately. The Risk lesson shows how to size a trade so one bad call cannot wipe you out.`, go: () => 'course:risk', key: 'Learn it' },
   { id: 'radar', icon: '🚨', goals: { trader: 1, learner: 0.3 }, when: (f) => f.radarTotal < 3,
-    title: () => 'Call three brand-new tokens today', why: (f) => f.trades ? 'You like markets. Rug Radar trains the eye that matters most: spotting a rug before it happens. Results tomorrow.' : 'Three real Solana tokens born today. Call rug, drop or holds, and see tomorrow who was right.', go: () => 'radar', key: 'Open Rug Radar' },
+    title: () => 'Call three brand-new tokens today', why: (f) => f.trades ? 'You like markets. Rug Radar trains the eye that matters most: spotting a rug before it happens. Results tomorrow.' : 'Three real Base tokens born today. Call rug, drop or holds, and see tomorrow who was right.', go: () => 'radar', key: 'Open Rug Radar' },
   { id: 'solcheck', icon: '🔎', goals: { trader: 1, builder: 0.4 }, when: (f) => f.radarTotal >= 3 && !f.passed.has('solCheck') && open('solCheck'),
     title: () => 'Check a token yourself before you call it', why: (f) => `You have made ${plural(f.radarTotal, 'Rug Radar call')}${f.radarTotal ? `, ${f.radarRight} right` : ''}. This lesson teaches the three checks that catch most rugs.`, go: () => 'course:solCheck', key: 'Learn the checks' },
   { id: 'stake', icon: '🌱', goals: { trader: 0.8, earner: 0.6 }, when: (f) => f.coins >= 1 && f.stakes === 0,
@@ -225,7 +225,7 @@ export function ideas(n = 3): Idea[] {
   try {
     const f = facts(), g = goals(f), s = load(), now = Date.now()
     const scored: Array<[number, Idea]> = []
-    for (const d of IDEAS) {
+    for (const d of IDEAS.filter((x) => x.id !== 'solcheck')) { // token-check lesson hidden
       let ok = false
       try { ok = d.when(f) } catch { ok = false }
       if (!ok) continue

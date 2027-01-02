@@ -17,7 +17,7 @@ export function mountVibeCoding(
   const heading = el('h3','Build a workshop list')
   const setup = el('label','Optional practice network')
   const network = el('select'); network.setAttribute('aria-label','Optional practice network')
-  for(const [name] of VIBE_NETWORKS) network.add(new Option(name))
+  for(const [name] of VIBE_NETWORKS) { const o=new Option(name); if(/solana/i.test(name)) o.hidden=true; network.add(o) } // Solana Devnet hidden: Base only
   const networkNote=el('p',VIBE_NETWORKS[0][1],'vcamp-muted')
   network.onchange=()=>{
     networkNote.textContent=VIBE_NETWORKS[network.selectedIndex]?.[1]??VIBE_NETWORKS[0][1]
@@ -54,7 +54,7 @@ export function mountVibeCoding(
   for(const [label, select] of [['Sample wallet network',wallet],['Sample RPC network',rpc],['Sample explorer network',explorer]] as const){
     select.setAttribute('aria-label',label)
     select.add(new Option('Not checked',''))
-    for(const [name] of VIBE_NETWORKS.slice(1)) select.add(new Option(name,name))
+    for(const [name] of VIBE_NETWORKS.slice(1).filter(([n])=>!/solana/i.test(n))) select.add(new Option(name,name))
     const field=el('label',label)
     field.append(select);networkCheck.append(field)
     select.onchange=()=>{networkReviewed=false;networkStatus.textContent='Selection changed. Compare the three labels again.'}

@@ -39,7 +39,7 @@ export async function syncRailTopups(onChange: () => void): Promise<void> {
   if (!railOn('solana') && !railOn('intents')) return
   let changed = false
   // A payment made after the panel was closed (or the game was left): check the open order once on load.
-  for (const r of ['intents', 'solana'] as const) {
+  for (const r of ['intents'] as Rail[]) { // Solana rail hidden: Base only
     if (!railOn(r)) continue
     let o: Reply | null = null
     try { o = JSON.parse(localStorage.getItem(ORDER_KEY(r)) ?? 'null') as Reply | null } catch { o = null }

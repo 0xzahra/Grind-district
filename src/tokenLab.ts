@@ -46,7 +46,7 @@ const ALLOC_COLOR: Record<AllocKey, string> = {
   community: '#4ade80', liquidity: '#38bdf8', team: '#fbbf24', treasury: '#a78bfa', backers: '#fb7185',
 }
 export const SUPPLIES = [1_000_000, 10_000_000, 100_000_000, 1_000_000_000]
-const CHAINS: TokenChain[] = ['Base', 'Ethereum', 'Solana']
+const CHAINS: TokenChain[] = ['Base', 'Ethereum'] // Solana option hidden: Base only
 
 type Alloc = Record<AllocKey, number>
 type TokenState = {
@@ -440,7 +440,7 @@ export function openTokenLab(initialTab: TokenTab = 'builder', onClose?: () => v
   }
   const lessonsRow = () => {
     const wrap = el('div', '', 'tk-lessons')
-    wrap.append(lessonBtn('scams', 'Spotting scams & rug pulls'), lessonBtn(state.chain === 'Solana' ? 'solCheck' : 'memes', state.chain === 'Solana' ? 'Check a Solana token' : 'Memecoins'))
+    wrap.append(lessonBtn('scams', 'Spotting scams & rug pulls'), lessonBtn(state.chain === 'Solana' ? 'solCheck' : 'memes', state.chain === 'Solana' ? 'Check a token before you buy' : 'Memecoins'))
     return wrap
   }
 

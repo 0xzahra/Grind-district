@@ -88,7 +88,7 @@ export const PATTERNS: Pattern[] = [
     ],
     rust: [
       L('pub fn transfer(ctx: Context<Transfer>, amount: u64) -> Result<()> {', 'Instruction start', 'A Solana program instruction. The accounts it may touch are listed in the Transfer struct.', 'If the accounts are not checked, a caller can pass accounts that belong to someone else.', ['apps', 'Blockchain Applications']),
-      L('    let from = &mut ctx.accounts.from;', 'Sender token account', 'Loads the token account the tokens leave from.', 'The program must confirm this account is owned by the token program, or fake accounts can be used.', ['solCheck', 'Check a Solana token']),
+      L('    let from = &mut ctx.accounts.from;', 'Sender token account', 'Loads the token account the tokens leave from.', 'The program must confirm this account is owned by the token program, or fake accounts can be used.', ['solCheck', 'Check a token before you buy']),
       L('    let to = &mut ctx.accounts.to;', 'Receiver token account', 'Loads the token account that receives the tokens.', 'Sending to the wrong token account, such as one for a different token, can lose the tokens.', ['wallets', 'Wallet safety & seed phrases']),
       L('    require!(from.amount >= amount, ErrorCode::NotEnough);', 'Balance check', 'Makes sure the sender has enough tokens.', 'Without it, the subtraction below could fail or, in unchecked builds, wrap around.', ['records', 'Reading a transfer']),
       L('    from.amount = from.amount.checked_sub(amount).unwrap();', 'Take from sender', 'Subtracts safely and stops the program if the result would be negative.', 'Plain subtraction in release builds can wrap around to a huge number.', ['chainBlocks', 'What a blockchain is']),
@@ -111,11 +111,11 @@ export const PATTERNS: Pattern[] = [
     ],
     rust: [
       L('pub fn mint_nft(ctx: Context<MintNft>) -> Result<()> {', 'Instruction start', 'Mints one NFT using the accounts passed in.', 'Every account in the struct needs the right owner and signer checks.', ['nfts', 'NFT basics']),
-      L('    let cfg = &mut ctx.accounts.config;', 'Collection settings', 'Loads the saved settings, including how many NFTs exist and the cap.', 'If this account is not checked, a fake settings account could raise the cap.', ['solCheck', 'Check a Solana token']),
+      L('    let cfg = &mut ctx.accounts.config;', 'Collection settings', 'Loads the saved settings, including how many NFTs exist and the cap.', 'If this account is not checked, a fake settings account could raise the cap.', ['solCheck', 'Check a token before you buy']),
       L('    require!(cfg.minted < cfg.max_supply, ErrorCode::SoldOut);', 'Mint cap', 'Stops minting once the cap is reached.', 'Without the cap the collection can grow without limit.', ['nfts', 'NFT basics']),
       L('    require!(ctx.accounts.payer.lamports() >= cfg.price, ErrorCode::WrongPrice);', 'Price check', 'Checks the payer has enough SOL for the mint price.', 'Missing payment checks let people mint for free.', ['nfts', 'NFT basics']),
       L('    cfg.minted = cfg.minted.checked_add(1).unwrap();', 'Count the mint', 'Adds one to the minted count safely.', 'Unchecked math can overflow in release builds.', ['chainBlocks', 'What a blockchain is']),
-      L('    mint_to_collection(...)?;', 'Create the NFT', 'Creates the NFT token in the buyer token account.', 'The mint authority must be the program itself, not a person who could mint extra.', ['solCheck', 'Check a Solana token']),
+      L('    mint_to_collection(...)?;', 'Create the NFT', 'Creates the NFT token in the buyer token account.', 'The mint authority must be the program itself, not a person who could mint extra.', ['solCheck', 'Check a token before you buy']),
       L('    Ok(())', 'Finish', 'Returns success.', 'Any failed check cancels the whole transaction.', ['explorer', 'Reading a block explorer (Basescan)']),
       L('}'),
     ],
@@ -164,7 +164,7 @@ export const PATTERNS: Pattern[] = [
       L('    require!(ctx.accounts.allow_entry.owner_wallet == ctx.accounts.claimer.key(), ErrorCode::NotAllowed);', 'Allowlist check', 'Checks the allowlist entry belongs to this claimer.', 'If the entry account is not checked, a fake entry can pass.', ['airdrops', 'Airdrops']),
       L('    require!(!ctx.accounts.allow_entry.claimed, ErrorCode::AlreadyClaimed);', 'Claim once', 'Stops a second claim.', 'Without it the pool can be drained.', ['airdrops', 'Airdrops']),
       L('    ctx.accounts.allow_entry.claimed = true;', 'Mark claimed', 'Records the claim before tokens move.', 'Order matters to prevent repeats.', ['scams', 'Spotting scams & rug pulls']),
-      L('    transfer_claim_tokens(&ctx)?;', 'Send the tokens', 'Moves the claim tokens to the claimer token account.', 'Token accounts must be checked for the right mint.', ['solCheck', 'Check a Solana token']),
+      L('    transfer_claim_tokens(&ctx)?;', 'Send the tokens', 'Moves the claim tokens to the claimer token account.', 'Token accounts must be checked for the right mint.', ['solCheck', 'Check a token before you buy']),
       L('    Ok(())', 'Finish', 'Returns success.', 'A failed check rolls everything back.', ['explorer', 'Reading a block explorer (Basescan)']),
       L('}'),
     ],
@@ -499,7 +499,8 @@ export function openSmartContractsLab(initialTab: ScTab = 'explorer', onClose?: 
     const lines = state.lang === 'solidity' ? p.solidity : p.rust
 
     const pick = card('Choose a contract')
-    pick.append(chips<ScLang>([['solidity', 'Solidity (EVM)'], ['rust', 'Rust (Solana / Anchor)']], state.lang, v => { state.lang = v; state.pick = -1; render() }, 'Language', 'sc-lang'))
+    // Rust (Solana / Anchor) option hidden: Base only
+    pick.append(chips<ScLang>([['solidity', 'Solidity (EVM)']], state.lang, v => { state.lang = v; state.pick = -1; render() }, 'Language', 'sc-lang'))
     pick.append(chips(PATTERNS.map(x => [x.id, x.name] as const), state.pattern, v => { state.pattern = v; state.pick = -1; render() }, 'Contract pattern', 'sc-patterns'))
     pick.append(el('p', p.blurb + ' Tap a highlighted line to see what it does.', 'sc-note'))
     left.append(pick)
@@ -556,7 +557,7 @@ export function openSmartContractsLab(initialTab: ScTab = 'explorer', onClose?: 
 
     const form = card('Build a practice transaction')
     form.append(el('span', 'Network', 'sc-label'))
-    form.append(chips(NETWORKS.map(n => [n.id, n.id] as const), state.network, v => {
+    form.append(chips(NETWORKS.filter(n => n.id !== 'Solana').map(n => [n.id, n.id] as const), state.network, v => {
       const wasSol = state.network === 'Solana'
       state.network = v
       if (wasSol !== (v === 'Solana')) state.recipient = v === 'Solana' ? PRESETS[0].sol : toChecksum(PRESETS[0].evm)

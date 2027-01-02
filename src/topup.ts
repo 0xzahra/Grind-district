@@ -101,7 +101,8 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   // Optional rails: hidden unless switched on at build time (VITE_TOPUP_RAILS) or by a tester flag.
   const tSol = chainCard('solana', 'Solana', 'USDC or SOL')
   const tAny = chainCard('any', 'Other chains', 'Pay with any coin')
-  if (railOn('solana')) tabs.append(tSol)
+  // Solana top-up hidden: Base only. The rail code stays for later.
+  void tSol
   if (NEAR_ENABLED && railOn('intents')) tabs.append(tAny)
   // One chain only (today's default): no picker to confuse anyone, the steps start at "Pick a coin".
   const chainStep = step('Where do you hold your money?', 'Pick the network your wallet is on.')
@@ -144,7 +145,7 @@ export function renderTopup(root: HTMLElement, onCredited: () => void, opts: { d
   // NEAR mainnet panel: built only when the NEAR receiver is configured at build time.
   const nearPanel = NEAR_ENABLED && nearTopupOn() ? renderNearTopup(box, () => onCredited(), opts) : null
   nearPanel?.show(false)
-  const solPanel = railOn('solana') ? renderRailTopup(box, 'solana', () => onCredited()) : null
+  const solPanel = null as ReturnType<typeof renderRailTopup> | null // Solana top-up hidden: Base only
   const anyPanel = NEAR_ENABLED && railOn('intents') ? renderRailTopup(box, 'intents', () => onCredited()) : null
 
   const stopPoll = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null } }

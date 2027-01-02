@@ -84,7 +84,7 @@ const networkMeta: Record<string, ChainMeta> = {
   Polygon: { label: 'Polygon', color: '#8247e5', fee: 0, kind: 'evm', start: 14, asset: 'POL' },
   'BNB Chain': { label: 'BNB Chain', color: '#f0b90b', fee: 1, kind: 'evm', start: 18, asset: 'BNB' },
 }
-const NETWORKS = Object.keys(networkMeta)
+const NETWORKS = Object.keys(networkMeta).filter((n) => n !== 'Demo Harbor') // Solana practice network hidden: Base only
 const chainName = (n: string) => networkMeta[n]?.label ?? n
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 function fakeHash(seed: string, len: number) {

@@ -292,7 +292,7 @@ export function vote(pid: string, choice: 'for' | 'against' | 'abstain'): R {
 type Desk = 'wallet' | 'swap' | 'vaults' | 'bridge' | 'cross' | 'lend' | 'borrow' | 'dao'
 // Cross-chain lives inside Bridge (one tab, two modes), so the two look as related as they are.
 const DESKS: Array<[Desk, string]> = [['wallet', 'Wallet'], ['swap', 'Swap'], ['vaults', 'Vaults'], ['bridge', 'Bridge'], ['lend', 'Lend'], ['borrow', 'Borrow'], ['dao', 'DAO']]
-const ui = { desk: 'wallet' as Desk, chain: 'base' as Chain, from: 'USDC' as Tok, to: 'ETH' as Tok, frac: 0.5, slip: 0.5, btok: 'USDC' as Tok, bfrom: 'base' as Chain, bto: 'arbitrum' as Chain, cfrom: 'base' as Chain, cin: 'USDC' as Tok, cto: 'solana' as Chain, cout: 'SOL' as Tok, ltok: 'ETH' as LendTok }
+const ui = { desk: 'wallet' as Desk, chain: 'base' as Chain, from: 'USDC' as Tok, to: 'ETH' as Tok, frac: 0.5, slip: 0.5, btok: 'USDC' as Tok, bfrom: 'base' as Chain, bto: 'arbitrum' as Chain, cfrom: 'base' as Chain, cin: 'USDC' as Tok, cto: 'arbitrum' as Chain, cout: 'ETH' as Tok, ltok: 'ETH' as LendTok }
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n }
 const btn = (label: string, cls: string, on: () => void) => { const b = h('button', cls, label); b.type = 'button'; b.onclick = on; return b }
@@ -327,19 +327,21 @@ export function renderDefi(o: { done: (message: string) => void; live: (f: () =>
     row.append(pick('Move', [['bridge', 'Same token'], ['cross', 'Swap across chains']], ui.desk === 'cross' ? 'cross' : 'bridge', (v) => { ui.desk = v as Desk; redraw() }))
     row.append(explain('Bridge or cross-chain: what is the difference?', [
       'Bridge: the same token moves to another chain. USDC on Base becomes USDC on Arbitrum. Official rollup bridges are the safest; going back to Ethereum waits out a challenge window.',
-      'Cross-chain swap: you send one token and receive a different one on another chain, in one step. USDC on Base becomes SOL on Solana. A solver does the swap and the move for a fee.',
+      'Cross-chain swap: you send one token and receive a different one on another chain, in one step. USDC on Base becomes ETH on Arbitrum. A solver does the swap and the move for a fee.',
       'Use a bridge when you want the same coin somewhere else; use a cross-chain swap when you also want a different coin.',
     ]))
     return row
   }
   const quote = (lines: Array<[string, string]>) => { const dl = h('dl', 'xch-preview'); for (const [k, v] of lines) dl.append(h('dt', '', k), h('dd', '', v)); return dl }
-  const chainOpts = (list: Chain[] = CHAIN_IDS): Array<[Chain, string]> => list.map((c) => [c, CHAINS[c].name])
+  // Solana hidden from the DeFi desk: Base only. The Solana chain stays in defiCore.ts for saved balances.
+  const SHOWN_CHAINS: Chain[] = CHAIN_IDS.filter((c) => c !== 'solana')
+  const chainOpts = (list: Chain[] = SHOWN_CHAINS): Array<[Chain, string]> => list.filter((c) => c !== 'solana').map((c) => [c, CHAINS[c].name])
   const tokOpts = (c: Chain): Array<[Tok, string]> => CHAINS[c].toks.map((t) => [t, t])
   const bal = (c: Chain, t: Tok) => `${qty(has(s, c, t), t)} ${t}`
 
   if (ui.desk === 'wallet') {
     const list = h('div', 'df-list')
-    for (const c of CHAIN_IDS) {
+    for (const c of SHOWN_CHAINS) {
       const toks = Object.entries(s.bal[c] ?? {}).filter(([, q]) => (q ?? 0) > 0)
       const card = h('div', 'df-card'), hd = h('div', 'df-ch')
       hd.append(h('b', '', CHAINS[c].name), h('small', '', `${CHAINS[c].layer} · gas ${gasLabel(c)}`))
@@ -384,7 +386,7 @@ export function renderDefi(o: { done: (message: string) => void; live: (f: () =>
   }
   if (ui.desk === 'vaults') {
     body.append(h('p', 'xch-note', 'Vaults and staking: deposit a token, earn yield on it. Yield runs at game speed (an hour here is a day). A higher yield always means a bigger risk somewhere.'))
-    for (const v of VAULTS) {
+    for (const v of VAULTS.filter((x) => x.chain !== 'solana')) {
       const mine = s.vaults.filter((x) => x.v === v.id), inside = mine.reduce((n, x) => n + vaultQty(x), 0)
       const card = h('div', `df-card df-vault${v.warn ? ' warn' : ''}`)
       const hd = h('div', 'df-ch'); hd.append(h('b', '', `${v.name} · ${v.tok} · ${CHAINS[v.chain].name}`), h('small', '', `${v.apy}% APY · risk: ${v.risk}`))
@@ -406,7 +408,7 @@ export function renderDefi(o: { done: (message: string) => void; live: (f: () =>
   if (ui.desk === 'bridge') {
     const pairs: Tok[] = ['USDC', 'ETH']
     if (!pairs.includes(ui.btok)) ui.btok = 'USDC'
-    const okChains = CHAIN_IDS.filter((c) => CHAINS[c].toks.includes(ui.btok))
+    const okChains = SHOWN_CHAINS.filter((c) => CHAINS[c].toks.includes(ui.btok))
     if (!okChains.includes(ui.bfrom)) ui.bfrom = okChains[0]!
     if (!okChains.includes(ui.bto) || ui.bto === ui.bfrom) ui.bto = okChains.find((c) => c !== ui.bfrom)!
     const r = bridgeRoute(ui.bfrom, ui.bto, ui.btok), amount = usable(s, ui.bfrom, ui.btok, ui.frac)
@@ -422,7 +424,7 @@ export function renderDefi(o: { done: (message: string) => void; live: (f: () =>
   }
   if (ui.desk === 'cross') {
     if (!CHAINS[ui.cfrom].toks.includes(ui.cin)) ui.cin = CHAINS[ui.cfrom].toks[0]!
-    if (ui.cto === ui.cfrom) ui.cto = CHAIN_IDS.find((c) => c !== ui.cfrom)!
+    if (ui.cto === ui.cfrom || ui.cto === 'solana' || ui.cfrom === 'solana') { if (ui.cfrom === 'solana') ui.cfrom = 'base'; ui.cto = SHOWN_CHAINS.find((c) => c !== ui.cfrom)! }
     if (!CHAINS[ui.cto].toks.includes(ui.cout)) ui.cout = CHAINS[ui.cto].toks[CHAINS[ui.cto].toks.length - 1]!
     const r = crossRoute(ui.cfrom, ui.cto, ui.cin, ui.cout), amount = usable(s, ui.cfrom, ui.cin, ui.frac)
     const getUsd = r ? amount * px(ui.cin) * (1 - r.feePct / 100) - r.feeUsd : 0

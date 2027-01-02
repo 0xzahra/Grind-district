@@ -235,7 +235,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
     const left = el('div', '', 'df-col')
     const posTag = el('span', s.active ? 'In pool' : 'Not in pool', 'df-tag' + (s.active ? ' on' : ''))
     const c1 = card('LP Pool', posTag)
-    c1.append(chips(POOLS.map(p => ({
+    c1.append(chips(POOLS.filter(p => p.base !== 'SOL' && !/solana/i.test(p.id)).map(p => ({ // SOL pool hidden: Base only
       label: p.cgId?p.base+'/USDC · '+p.cgId:p.id,
       sub: (p.feeRate * 100).toFixed(2) + '% fee',
       on: p.id === pool.id,
@@ -393,7 +393,7 @@ export function openDefiLab(initialTab: DefiTab = 'liquidity', onClose?: () => v
     const left = el('div', '', 'df-col')
     const c1 = card('Staking vaults')
     const list = el('div', '', 'df-vault-list')
-    for (const x of VAULTS) {
+    for (const x of VAULTS.filter(x => x.asset !== 'SOL')) { // SOL staking hidden: Base only
       const b = btn('', 'df-vault' + (x.id === v.id ? ' on' : ''))
       b.setAttribute('aria-pressed', String(x.id === v.id))
       const top = el('div', '', 'df-vault-top')
