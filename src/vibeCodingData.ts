@@ -51,7 +51,7 @@ export const VIBE_CHAPTERS = [
   },
   {
     "title": "Test networks are optional",
-    "te": "A normal web app needs no chain. If a chain adds a real feature, start with a read-only example or a separate practice wallet and test funds. An RPC URL is how a project talks to the network; an explorer lets you check what that network recorded. Solana Devnet is for app development; Solana Testnet primarily exercises the network and validators. Base Sepolia and NEAR Testnet are different practice networks, not interchangeable settings. Verify wallet, RPC and explorer all show the same network. Network badges and wallet connections do not prove a transaction happened. Keep any real release or payment behind a separate approval.",
+    "te": "A normal web app needs no chain. If a chain adds a real feature, start with a read-only example or a separate practice wallet and test funds. An RPC URL is how a project talks to the network; an explorer lets you check what that network recorded. Base Sepolia and NEAR Testnet are different practice networks, not interchangeable settings. Verify wallet, RPC and explorer all show the same network. Network badges and wallet connections do not prove a transaction happened. Keep any real release or payment behind a separate approval.",
     "prompt": "Add only a read-only example on the chosen practice network. Show the active network badge and how to verify it. Do not connect mainnet, request secrets, or sign a transaction.",
     "exercise": "Select a practice network in Playground. Make the sample wallet, RPC and explorer agree before you rehearse a release. A regular website can skip this check entirely."
   },

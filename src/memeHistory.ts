@@ -24,10 +24,10 @@ export function memeHistoryPanel(id: string): HTMLElement | undefined {
     section('The internet meme', story.cultureDate, story.culture))
   if (story.token) body.append(section('The on-chain asset', `${story.tokenDate} · ${story.network}`, story.token))
   const networks = memeNetworks[story.id]
-  if (networks?.length) {
+  if (networks?.some((x) => x.chain !== 'Solana')) {
     const details = el('details', 'mh-reading'), rows = el('ul', 'mh-chain-list')
     details.append(el('summary', '', 'Verified networks & addresses'), rows)
-    for (const network of networks) {
+    for (const network of networks.filter((x) => x.chain !== 'Solana')) { // Solana rows hidden: Base only
       const row = el('li'), a = el('a', '', network.address ? 'View on explorer ↗' : 'About this native coin ↗')
       a.href = network.explorer; a.target = '_blank'; a.rel = 'noopener noreferrer'
       row.append(el('strong', '', network.chain + ' · ' + network.kind))
@@ -89,7 +89,7 @@ export function memeHistoryLibrary(): HTMLElement {
     const item=el('button','mh-category-chip',`${cat.label} · ${size}`);item.type='button';item.dataset.category=cat.id;item.setAttribute('aria-pressed',String(cat.id==='all'));categories.append(item);return item
   })
   const chain=el('select','mh-filter mh-chain-filter');chain.setAttribute('aria-label','Filter by network')
-  const allChains=[...new Set(memeHistories.flatMap(s=>memeNetworks[s.id]?.map(x=>x.chain)??[]))].sort()
+  const allChains=[...new Set(memeHistories.flatMap(s=>memeNetworks[s.id]?.map(x=>x.chain)??[]))].filter(c=>c!=='Solana').sort()
   for(const label of ['All networks',...allChains]){const option=el('option','',label);option.value=label==='All networks'?'':label;chain.append(option)}
   node.append(galleryDirectory('memes'),field,categories,chain,count)
   const group = el('section', 'mh-group')
@@ -121,7 +121,7 @@ export function memeHistoryLibrary(): HTMLElement {
     }
     group.append(panel)
     const chains = memeNetworks[story.id]?.map(item => item.chain) ?? []
-    filters.push({ panel, category:memeCategoryFor(story.id),chains,terms: [story.name,story.symbol,story.hook,story.culture,story.network,...chains].join(' ').toLowerCase() })
+    filters.push({ panel, category:memeCategoryFor(story.id),chains:chains.filter(c=>c!=='Solana'),terms: [story.name,story.symbol,story.hook,story.culture,story.network,...chains].join(' ').toLowerCase() })
   }
   const refresh = () => {
     const terms = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean)

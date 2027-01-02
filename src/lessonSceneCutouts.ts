@@ -7,7 +7,6 @@ const coins = [
  ['Ethereum','ETH','eth.png',/\bEthereum\b|\bETH\b/i],
  ['Litecoin','LTC','ltc.png',/\bLitecoin\b|\bLTC\b/i],
  ['Monero','XMR','xmr.png',/\bMonero\b|\bXMR\b/i],
- ['Solana','SOL','sol.png',/\bSolana\b|\bSOL\b/],
  ['BNB Chain','BNB','bnb.png',/\bBNB\b/i],
  ['NEAR','NEAR','near.png',/\bNEAR\b/],
  ['Arbitrum','ARB','arb.png',/\bArbitrum\b/i],

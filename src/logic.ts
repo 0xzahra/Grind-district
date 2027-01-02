@@ -291,7 +291,7 @@ export const COIN_CATEGORIES: { id: CoinCategory; label: string; note: string; v
 export const COINS: { id: string; cat: CoinCategory; label: string; base: number; minRank: RankId }[] = [
   { id: 'btc', cat: 'big', label: 'BTC · Bitcoin', base: 64000, minRank: 'shrimp' },
   { id: 'eth', cat: 'big', label: 'ETH · Ether', base: 1800, minRank: 'shrimp' },
-  { id: 'sol', cat: 'big', label: 'SOL · Solana', base: 75, minRank: 'shrimp' },
+  { id: 'sol', cat: 'big', label: 'SOL', base: 75, minRank: 'shrimp' },
   { id: 'xrp', cat: 'big', label: 'XRP · XRP', base: 0.99, minRank: 'shrimp' },
   { id: 'link', cat: 'alt', label: 'LINK · Chainlink', base: 9.2, minRank: 'shrimp' },
   { id: 'near', cat: 'alt', label: 'NEAR · NEAR Protocol', base: 3.4, minRank: 'shrimp' },
@@ -1216,7 +1216,7 @@ export function bookRows(save: Save, isPublic = false): BookRow[] {
       else coins.push(pos('Coins', `${coin.label} · ${cat}`, h, price))
     }
   }
-  rows.push(...(coins.length ? coins : [{ section: 'Coins' as const, label: 'BTC, ETH, SOL and more on the Markets desk', value: 'None held' }]))
+  rows.push(...(coins.length ? coins : [{ section: 'Coins' as const, label: 'BTC, ETH and more on the Markets desk', value: 'None held' }]))
   rows.push(...tokens)
   rows.push({ section: 'Stocks', label: 'Stocks', value: 'None listed yet' })
   return rows

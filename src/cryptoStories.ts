@@ -34,7 +34,7 @@ const pictureFor=(id:StoryId,beat:StoryBeat,index:number):string|null=>{
  if(id==='satoshi'&&index===0)return '/campus/stories/bitcoin-paper-title.webp'
  if(id==='mtgox')return beat.asset==='exchange'?'/campus/stories/mtgox.webp':beat.asset==='btc'?'/campus/stories/bitcoin-2010.webp':beat.asset==='court'?'/campus/stories/court-2.webp':beat.asset==='paper'?'/campus/stories/deadline-1.webp':null
  if(id==='hyperliquid'&&beat.asset==='btc')return '/coins/hype.png'
- if(id==='ansem'&&index===0)return '/coins/sol.png'
+ // Solana logo hidden from the Ansem story: Base only
  if(beat.asset==='btc'&&(id==='satoshi'||id==='malmi'))return '/campus/stories/bitcoin-2010.webp'
  return null
 }

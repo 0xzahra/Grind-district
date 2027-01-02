@@ -32,7 +32,7 @@ export const web3Metas: readonly Era[] = [
   },
   {
     title: 'Ordinals, Runes and meme trading', era: '2023–2024 · New markets',
-    happened: 'Ordinals inscriptions let people attach content to individual satoshis; Runes introduced fungible units on Bitcoin. Separately, Solana token-launch tools lowered the barrier to starting a memecoin. These are different mechanisms that drew attention to creating and trading assets.',
+    happened: 'Ordinals inscriptions let people attach content to individual satoshis; Runes introduced fungible units on Bitcoin. Separately, token-launch tools lowered the barrier to starting a memecoin. These are different mechanisms that drew attention to creating and trading assets.',
     next: 'Some communities persisted while launches multiplied and competed for the same attention. New listings are not the same as sustained demand or usable liquidity.',
     signal: 'Separate launch counts, returning participants and actual liquidity. Look for independently verifiable activity rather than a trending ticker.',
     sources: [['Ordinal Theory Handbook · Inscriptions', 'https://docs.ordinals.com/inscriptions.html'], ['Ordinal Theory Handbook · Runes', 'https://docs.ordinals.com/runes.html'], ['Pump · Bonding curve explained', 'https://solana.pump.fun/docs/bonding-curve']],
@@ -60,7 +60,7 @@ export const web3Metas: readonly Era[] = [
   },
   {
     title: 'AI-assisted building and hackathons', era: '2026 · AI-assisted hackathons',
-    happened: 'Coding tools lowered some barriers to prototyping. In 2026 Colosseum announced an agent hackathon on Solana and later published results for a competition open across ecosystems. Hackathons existed before coding agents; the newer story is who can build and how they work.',
+    happened: 'Coding tools lowered some barriers to prototyping. In 2026 Colosseum announced an agent hackathon and later published results for a competition open across ecosystems. Hackathons existed before coding agents; the newer story is who can build and how they work.',
     next: 'A useful next question is what happens after demo day. Working links, maintained projects and people returning to use them matter more than submission volume alone.',
     signal: 'Track whether entries are testable and still maintained a month later. Faster building and a prize pool do not guarantee good products or paid work.',
     sources: [['Colosseum · Agent Hackathon', 'https://blog.colosseum.com/announcing-colosseums-agent-hackathon/'], ['Colosseum · Cross-chain World’s Fair results', 'https://blog.colosseum.com/announcing-the-winners-of-crypto-worlds-fair/']],

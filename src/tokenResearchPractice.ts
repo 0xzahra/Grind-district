@@ -134,11 +134,11 @@ export function openTokenResearchPractice(onClose?: () => void): void {
         : 'The project says “audited”, but no report, version or scope was supplied. Mark the claim unverified, not disproven.'
       const report = node('section', '', 'tr-report')
       report.append(node('h3', sample.audit ? 'Sample report published' : 'Audit claim only'), node('p', line))
-      record.replaceChildren(node('small', 'Fictional Solana explorer · Token Program'), node('h3', sample.name), fields, report)
+      record.replaceChildren(node('small', 'Fictional token explorer · Token Program'), node('h3', sample.name), fields, report)
       note.textContent = sample.name + ' record shown.'
     }
     viewRecord()
-    const limits = fold('What these checks cannot prove', 'On this Solana Token Program mint, a mint authority can issue more units. A freeze authority can freeze or thaw individual token accounts, restricting transfers while frozen. Revoking them removes those specific permissions; it does not verify other contracts, token extensions, liquidity or distribution. A published audit covers defined code and dates. Match the reviewed version to what is deployed; read exclusions and unresolved findings. Neither badge proves safety.')
+    const limits = fold('What these checks cannot prove', 'On this Token Program mint, a mint authority can issue more units. A freeze authority can freeze or thaw individual token accounts, restricting transfers while frozen. Revoking them removes those specific permissions; it does not verify other contracts, token extensions, liquidity or distribution. A published audit covers defined code and dates. Match the reviewed version to what is deployed; read exclusions and unresolved findings. Neither badge proves safety.')
     const evm = fold('Using an EVM explorer instead?', 'ERC-20 defines an interface, not universal mint or freeze fields. Inspect the specific verified contract: mint roles, who can pause or restrict transfers, and whether an upgradeable proxy can replace the code. Read the current implementation, roles and admin controls. Missing or unverified evidence stays unknown.')
     const next = node('button', 'Write the evidence note', 'tr-primary')
     next.onclick = () => open('notebook')

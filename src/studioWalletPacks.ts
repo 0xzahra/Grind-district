@@ -118,7 +118,7 @@ export function studioRealWalletCard(options: {
   const buy = button('Buy game balance', options.onBuy, 'swp-key swp-primary')
   const actions = el('div', '', 'swp-actions'); actions.append(receive, refresh, buy)
   paint(); showFunds()
-  root.append(title, owner, el('p', 'Real crypto belongs to you. It is separate from play money. This address is Base only; Solana wallet sign-in is a separate route.', 'swp-muted'), identity, values, actions, receipt, status)
+  root.append(title, owner, el('p', 'Real crypto belongs to you. It is separate from play money. This address is Base only.', 'swp-muted'), identity, values, actions, receipt, status)
   return root
 }
 

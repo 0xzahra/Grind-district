@@ -468,7 +468,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
             {label:'Web 2: read and write',ok:true,reply:'Yes. The platform hosts accounts and posts. Ownership and portability depend on its rules.'},
             {label:'Web 1: read only',ok:false,reply:'Here you can publish a post.'},
             {label:'Web 3 automatically guarantees ownership',ok:false,reply:'Ownership depends on actual keys, contracts, and access; the label alone guarantees nothing.'}]],
-          tokenEvidence: ['A fictional Solana token has a locked pool but an active freeze authority and unknown holder concentration. Is a safe purchase established?', [
+          tokenEvidence: ['A fictional new token has a locked pool but an active freeze authority and unknown holder concentration. Is a safe purchase established?', [
             {label:'No: investigate the authorities and holders',ok:true,reply:'Correct. A liquidity lock alone does not establish safety. Unknown evidence is not a clean bill of health.'},
             {label:'Yes: locked liquidity proves safety',ok:false,reply:'Freeze and concentration risk remain.'},
             {label:'Use the ticker alone',ok:false,reply:'Identify the mint address and source. Tickers can be copied.'}]],
@@ -684,7 +684,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         for (const t of ['An app builds a transaction for you.', 'Your wallet shows what it will do.', 'You approve or reject it.']) steps.append(node('li', t))
         const links = node('p', '', 'gd-pg-links')
         links.append('Want to learn the code? ')
-        for (const [n, u] of [['Remix IDE', 'https://remix-ide.readthedocs.io/en/latest/run.html'], ['OpenZeppelin Wizard', 'https://docs.openzeppelin.com/wizard'], ['Solana Developers', 'https://solana.com/developers/docs/programs/build-first-program']]) {
+        for (const [n, u] of [['Remix IDE', 'https://remix-ide.readthedocs.io/en/latest/run.html'], ['OpenZeppelin Wizard', 'https://docs.openzeppelin.com/wizard']]) {
           const a = node('a', n)
           a.href = u
           a.target = '_blank'

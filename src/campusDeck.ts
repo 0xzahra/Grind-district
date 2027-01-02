@@ -53,7 +53,7 @@ export const DECK: Slide[] = [
     { icon: 'Chart', h: 'Measure', p: ['It prices things: this phone costs ₦250,000.'] },
     { icon: 'Lock', h: 'Store', p: ['You can save it and use it later.'] }] },
   { k: 'cards', eyebrow: 'The big word', title: 'What is crypto?', lead: 'Short for [[cryptocurrency]]: digital money protected by maths (cryptography) and recorded on a blockchain instead of in a bank.', cards: [
-    { tag: 'Coin', h: 'Has its own blockchain', p: ['Bitcoin (BTC) on Bitcoin. Ether (ETH) on Ethereum. SOL on Solana.'] },
+    { tag: 'Coin', h: 'Has its own blockchain', p: ['Bitcoin (BTC) on Bitcoin. Ether (ETH) on Ethereum. And many more coins, each on its own chain.'] },
     { tag: 'Token', h: 'Lives on someone else’s chain', p: ['Stablecoins like USDC, project tokens, memecoins. Like a shop inside a mall.'] },
     { tag: 'Stablecoin', h: 'Built to stay at $1', p: ['Used for salaries and payments because the price barely moves.'] }] },
   { k: 'cards', bg: 'alt', eyebrow: 'What is a blockchain?', statement: 'A shared notebook that thousands of computers keep a copy of, and nobody can secretly edit.', cards: [
@@ -73,7 +73,7 @@ export const DECK: Slide[] = [
     left: [['Smart contract', 'A program on the blockchain that runs itself: “if paid, then deliver”.'], ['Gas fee', 'The small fee you pay the network to process a transaction.'], ['Exchange', 'Where you buy and sell crypto. CEX: run by a company. DEX: run by smart contracts.'], ['DeFi', 'Decentralised finance: saving, lending and swapping with no bank.']],
     right: [['NFT', 'A one-of-one digital item you own: art, a ticket, a certificate.'], ['DAO', 'An online group that votes on decisions and shares a treasury.'], ['Staking', 'Locking coins to help secure a network, and earning rewards for it.'], ['Airdrop', 'Free tokens a project gives early users. Never pay to “claim” one.']] },
   { k: 'cards', bg: 'alt', eyebrow: 'Layers', title: 'Roads, express lanes, and the shops on them', cards: [
-    { big: 'L1', h: 'The main road', p: ['The base blockchain. Secure but can get busy.', '[[Bitcoin, Ethereum, NEAR, Solana]]'] },
+    { big: 'L1', h: 'The main road', p: ['The base blockchain. Secure but can get busy.', '[[Bitcoin, Ethereum, NEAR, and more]]'] },
     { big: 'L2', h: 'The express lane', p: ['Bundles many payments and settles them on L1. Fees in cents.', '[[Base, Arbitrum, Optimism]]'] },
     { big: 'Apps', h: 'The shops', p: ['What you actually use every day.', '[[Wallets, exchanges, games, NFT markets]]'] }] },
   { k: 'cards', eyebrow: 'AI meets Web3', title: 'AI agents: software that can hold a wallet', lead: 'AI gives it a brain. A wallet gives it hands.', cards: [
