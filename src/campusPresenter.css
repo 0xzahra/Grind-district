@@ -212,3 +212,49 @@
  }
  .st-campus-expand{width:30px;height:30px;font-size:18px}
 }
+
+/* The tour is always a native 9:16 frame. Never stretch a portrait canvas to
+   the old landscape host, including on narrow Android screens. */
+.studio .st-story .st-campus-tour,
+.studio.gd-studio-starter .st-story .st-campus-tour{
+ width:min(100%,520px)!important;max-width:100%!important;margin-inline:auto!important;
+}
+.studio .st-story .st-campus-tour .st-campus-host{
+ width:100%!important;height:auto!important;aspect-ratio:9/16!important;
+ background-size:cover!important;background-position:center!important;overflow:hidden;
+}
+.studio .st-story .st-campus-tour :is(.st-campus-tour-plate,.st-campus-live-mentor){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ object-fit:contain!important;object-position:center!important;pointer-events:none;
+}
+.st-campus-tour-plate,.st-campus-tour .st-campus-live-mentor{visibility:hidden}
+.st-campus-tour-ready .st-campus-tour-plate,.st-campus-tour-ready .st-campus-live-mentor{visibility:visible}
+.st-campus-tour-plate{z-index:1}
+.st-campus-tour .st-campus-live-mentor{z-index:2}
+.studio .st-story .st-campus-tour .st-campus-host::before{
+ inset:78% 0 0!important;z-index:3!important;pointer-events:none;
+ background:linear-gradient(transparent,#071c14d9)!important;
+}
+.studio .st-story .st-campus-tour .st-campus-host .st-cutout-art{
+ position:absolute!important;inset:4% 3% auto auto!important;
+ width:39%!important;height:20%!important;max-width:39%!important;
+ object-fit:contain!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;z-index:4!important;pointer-events:none;
+}
+.studio .st-story .st-campus-tour .st-campus-kinetic{
+ position:absolute!important;inset:auto 5% 3%!important;min-height:0!important;
+ color:#fff9ec!important;background:#102b21d9!important;padding:.45em .65em!important;
+ font:700 clamp(.83rem,3.4vw,1.1rem)/1.3 system-ui,sans-serif!important;
+ text-align:center!important;z-index:5!important;border-radius:.35rem;
+}
+.st-campus-tour .st-campus-expand,.st-campus-tour .st-campus-motion-button{z-index:6}
+.studio .st-story .st-campus-tour:is(:fullscreen,.st-campus-expanded) .st-campus-host{
+ width:min(100vw,56.25dvh)!important;height:auto!important;aspect-ratio:9/16!important;
+}
+.studio .st-story .st-campus-tour .st-campus-host .st-cutout-art{
+ inset:1% 2% auto auto!important;width:54%!important;height:23%!important;max-width:54%!important;
+ object-fit:contain!important;
+}
+.st-campus-tour [hidden]{display:none!important}
+.st-campus-tour .st-campus-expand{left:2%;right:auto;top:2%}
+html body #sheet .st-campus-tour .st-campus-motion-button[hidden]{display:none!important}

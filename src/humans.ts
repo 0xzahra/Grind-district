@@ -899,7 +899,7 @@ export function upgradeToHuman(avatar: ShrimpAvatar, model: HumanModel, opts: { 
         const gait = !moving ? 0 : root.userData.walkOnly || speed < pace.walk * 1.75 ? 1 : speed < pace.jog * 1.6 ? 2 : 3
         // Talking: chatting with a neighbour, or saying a line to you (userData.talkUntil, a performance.now() time).
         const now = performance.now()
-        const speaking = !moving && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now || (__STUDIO_TITLE__&&root.userData.speechActive))
+        const speaking = (!moving || !!root.userData.steadyPresenter) && (!!root.userData.chat || (root.userData.talkUntil ?? 0) > now || (__STUDIO_TITLE__&&root.userData.speechActive))
         const chat = speaking && !!talk
         const open=__STUDIO_TITLE__&&root.userData.speechExpected
           ? (root.userData.speechActive?(root.userData.speechMouth?.()??mouthOpen(now/1000+(root.id%7))):0)

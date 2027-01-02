@@ -2,7 +2,7 @@ import qrcode from 'qrcode-generator'
 import { nextLesson } from './lessonSequence.ts'
 import { clipKey } from './speech.ts'
 import { ZAHRA_CLIPS } from './zahraVoice.ts'
-import { campusScenery,campusLocation } from './campusScenePlan.ts'
+import { lessonTourClock } from './lessonTimeline.ts'
 
 export const narration = (line:string) => {
  const key=clipKey(line)
@@ -102,11 +102,6 @@ function nextCard(id:string){
  ctx.fillStyle='white';ctx.font='bold 25px Arial';ctx.fillText(link,360,505,650)
  return card
 }
-// Portrait video renderer uses the same actual city performances as Campus.
-const drawCover=(g:CanvasRenderingContext2D,img:CanvasImageSource,iw:number,ih:number,x:number,y:number,w:number,h:number)=>{
- const ratio=Math.max(w/iw,h/ih),sw=w/ratio,sh=h/ratio
- g.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)
-}
 export function spokenCaption(g:CanvasRenderingContext2D,text:string,elapsed:number,duration:number){
  const words=text.trim().split(/\s+/).filter(Boolean),parts:string[][]=[]
  for(let i=0;i<words.length;i+=7)parts.push(words.slice(i,i+7))
@@ -135,7 +130,8 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
  const parts:Blob[]=[]
  let recorder:MediaRecorder|undefined,failed=false
  let rig:ReturnType<typeof import('./campusLiveMentor.ts').campusLiveMentor>=null
- const scenery=new Map<string,HTMLImageElement>()
+ const plate=document.createElement('video')
+ plate.muted=true;plate.playsInline=true;plate.preload='auto';plate.src='/campus/films/city-walk-track-v1.mp4'
  try{
   const [allowed]=await Promise.all([exportAccess(signal),audio.resume(),logo.decode(),document.fonts.ready])
   if(!allowed)throw Error('Please sign in again before downloading.')
@@ -157,11 +153,14 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
    }).catch(e=>{candidate.dispose();throw e})
    candidate.setAudio(track.getChannelData(0),track.sampleRate)
    rig=candidate
-   for(const source of new Set(film.beats.map((_,i)=>campusScenery(film.id,i)))){
-    signal.throwIfAborted()
-    const img=new Image();img.src=source;await img.decode();scenery.set(source,img)
-   }
+   await new Promise<void>((resolve,reject)=>{
+    const timer=window.setTimeout(()=>reject(Error('City tour could not be loaded. Please retry.')),20000)
+    plate.onloadeddata=()=>{clearTimeout(timer);resolve()}
+    plate.onerror=()=>{clearTimeout(timer);reject(Error('City tour could not be loaded. Please retry.'))}
+    plate.load()
+   })
   }
+  const tourClock=lessonTourClock(film.beats,0)
   const expected=track.duration,legacyOutro=film.cinematicDraw?0:3.5,recordDuration=expected+legacyOutro+6
   const card=legacyOutro?nextCard(film.id):null
   const voice=audio.createBufferSource()
@@ -181,16 +180,14 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
     }
     const t=time-starts[i]!,beat=film.beats[i]!
     if(film.cinematicDraw&&rig){
-     g.fillStyle='#0a231b';g.fillRect(0,0,720,1280)
-     const img=scenery.get(campusScenery(film.id,i))
-     if(img)drawCover(g,img,img.naturalWidth,img.naturalHeight,0,0,720,1280)
-     const shot=campusLocation(film.id,i).shot
-     if(!rig.renderAt(time,t,1/24,shot==='seated'?'standing':shot))throw Error('The mentor renderer stopped. Please retry the recording.')
+     const tour=tourClock.at(time)
+     if(plate.readyState<2)throw Error('City tour stopped. Please retry.')
+     g.drawImage(plate,0,0,720,1280)
+     if(!rig.renderAt(time,tour,1/24,1))throw Error('The mentor renderer stopped. Please retry the recording.')
      g.drawImage(rig.canvas,0,0,720,1280)
-     const shade=g.createLinearGradient(0,670,0,1280);shade.addColorStop(0,'#081e1600');shade.addColorStop(.55,'#0a231b42');shade.addColorStop(1,'#0a231bd1');g.fillStyle=shade;g.fillRect(0,670,720,610)
-     og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,0,680,720,410)
-     // A modest topic label and standalone caption, rather than a panel.
-     g.textAlign='left';g.textBaseline='middle';g.fillStyle='#f7f2e4';g.font='750 22px Arial';g.shadowColor='#061310';g.shadowBlur=5;if(time<3)g.fillText(film.title,50,53,520);g.textAlign='right';g.font='700 23px Arial';g.fillText(String(Math.ceil(expected-time))+'s',670,53);g.shadowBlur=0
+     const shade=g.createLinearGradient(0,1000,0,1280);shade.addColorStop(0,'#081e1600');shade.addColorStop(1,'#0a231bd1');g.fillStyle=shade;g.fillRect(0,1000,720,280)
+     og.clearRect(0,0,720,540);film.cinematicDraw(og,t,i);g.drawImage(overlay,317,13,389,292)
+
      const duration=i===last?expected-starts[i]!:starts[i+1]!-starts[i]!
      spokenCaption(g,beat.text,t,duration)
      return
@@ -206,6 +203,16 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
     g.fillStyle='#42fca5';g.fillRect(50,1212,620*Math.min(1,time/expected),6)
     caption(g,'grinddistrict.app     /     '+(i+1)+' of '+film.beats.length,1236,39,22,'#bde4da')
    }
+  if(film.cinematicDraw){
+   plate.loop=true
+   const initial=tourClock.at(0)
+   if(Math.abs(plate.currentTime-initial)>.01)await new Promise<void>((resolve,reject)=>{
+    const timer=window.setTimeout(()=>reject(Error('City tour seek timed out.')),12000)
+    plate.onseeked=()=>{clearTimeout(timer);resolve()}
+    plate.currentTime=initial
+   })
+   await plate.play()
+  }
   draw(0)
   rec.start()
   const start=audio.currentTime+.12
@@ -228,6 +235,7 @@ export async function movie(film:ExportFilm,signal:AbortSignal,progress:(label:s
   return file
  }finally{
   if(recorder?.state==='recording')recorder.stop()
+  plate.pause();plate.removeAttribute('src');plate.load()
   rig?.dispose()
   stream.getTracks().forEach(t=>t.stop());void audio.close()
  }
