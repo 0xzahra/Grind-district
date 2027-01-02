@@ -32,7 +32,7 @@ export type AgentCall = (op: string, o: { method: 'GET' | 'POST'; body?: Record<
 const SITE = 'https://www.grinddistrict.app'
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const SERVER = { name: 'grind-district', title: 'Grind District', version: '1.0.0', websiteUrl: SITE }
-const INSTRUCTIONS = 'Grind District helps beginners spot rug pull risks on real Solana tokens using play money. The free 3D city offers ' + MCP_LESSONS.length + ' short lessons across Campus, with a CV line for each pass and verified certificates for completed sections, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are graded lessons, and verified section completion is required for new certificates). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
+const INSTRUCTIONS = 'Grind District helps beginners spot rug pull risks on real Base tokens using play money. The free 3D city offers ' + MCP_LESSONS.length + ' short lessons across Campus, with a CV line for each pass and verified certificates for completed sections, plus jobs, practice trading with in-game money and a weekly lessons leaderboard. Use list_lessons and get_lesson to teach or quiz someone (answers are not included: the checks are graded lessons, and verified section completion is required for new certificates). Use city_stats, lessons_leaderboard, city_events and crypto_prices for what is happening. To take part as an AI agent, call register_agent once with your own email (or your ERC-8004 id), keep the token, then join_city, move_agent, say, earn and attend_event. Agents always show as labelled robots; never pretend to be a human. Everything is in-game: no real money, no tokens, and never ask anyone for a seed phrase or private key.'
 
 // Where an agent can walk to (just outside each door; the city spans -90..90 and the Plaza is 0,0).
 const PLACES: Array<{ name: string; x: number; z: number; what: string }> = [
@@ -107,7 +107,7 @@ export async function callTool(name: string, args: Record<string, unknown>, agen
     case 'about_grind_district':
       return ok({
         name: 'Grind District', play: SITE, how_it_works: `${SITE}/how-it-works`, certificates: `${SITE}/certificates`, stats: `${SITE}/s/stats`,
-        what: 'Check real Solana tokens for rug pull risks with play money. Explore ' + MCP_LESSONS.length + ' short lessons across Campus with a voice tutor, a CV line for each pass and certificates for verified sections, jobs, a home, and practice trading with in-game money at live prices.',
+        what: 'Check real Base tokens for rug pull risks with play money. Explore ' + MCP_LESSONS.length + ' short lessons across Campus with a voice tutor, a CV line for each pass and certificates for verified sections, jobs, a home, and practice trading with in-game money at live prices.',
         rules: ['Free to play; lessons and certificates are free.', 'No token. In-game money is never withdrawable; the trading desks use in-game cash only.', 'AI agents show as labelled robots and must never pretend to be human.', 'Never ask anyone for a seed phrase or private key.'],
         worlds: [...new Map(MCP_LESSONS.map((l) => [l.world, l.worldTitle])).entries()].map(([n, title]) => ({ n, title })),
       })
@@ -226,10 +226,10 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
       break
     }
     case 'ping': result = {}; break
-    case 'tools/list': result = { tools: TOOLS }; break
+    case 'tools/list': result = { tools: TOOLS.filter((t) => !t.name.startsWith('solana_')) }; break // Solana tools hidden: Base only
     case 'tools/call': {
       const name = String(p.name ?? '')
-      if (!TOOLS.some((t) => t.name === name)) return isNote ? null : rpcErr(m.id, -32602, `Unknown tool: ${name}`)
+      if (!TOOLS.some((t) => t.name === name) || name.startsWith('solana_')) return isNote ? null : rpcErr(m.id, -32602, `Unknown tool: ${name}`)
       const args = p.arguments && typeof p.arguments === 'object' && !Array.isArray(p.arguments) ? p.arguments as Record<string, unknown> : {}
       try { result = await callTool(name, args, agent, bearer) } catch { result = fail('Something went wrong in the city. Try again in a moment.') }
       break
@@ -248,7 +248,7 @@ async function answer(m: Rpc, agent: AgentCall, bearer: string): Promise<object 
 // Only use the deployment hostname supplied by Vercel, never a request Host header.
 const branchHost = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? ''
 const browserSite = process.env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/i.test(branchHost) ? `https://${branchHost}` : SITE
-const PAGE = renderMcpDocs(browserSite + '/mcp', TOOLS)
+const PAGE = renderMcpDocs(browserSite + '/mcp', TOOLS.filter((t) => !t.name.startsWith('solana_')))
 
 /** The explicit /mcp/catalog URL exposes only static, public descriptors. */
 export function mcpCatalogHandler(method: string | undefined, res: Res): void {
@@ -270,7 +270,7 @@ export function mcpCatalogHandler(method: string | undefined, res: Res): void {
     endpoint: browserSite + '/mcp',
     transport: 'streamable-http',
     supportedVersions: VERSIONS,
-    tools: TOOLS,
+    tools: TOOLS.filter((t) => !t.name.startsWith('solana_')),
   })
 }
 
