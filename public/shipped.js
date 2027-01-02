@@ -16,7 +16,7 @@ const milestones = [
   ['2026-11-16', 'A journal for your day in the city', 'Lessons, jobs and visits came together on a single card you could share.'], // 5fe4ab99
   ['2026-11-18', 'Your character takes the leap', 'The cliff climb and skydive began using your own character and clothes.'], // dca99824
   ['2026-11-21', 'Return to the same city', 'Ground textures, shadows and reflections came back when you reopened a minimised browser.'], // be573ae9
-  ['2026-11-29', 'A clearer sign-in message', 'If Solana sign-in failed, the game began showing the reason the wallet gave.'], // 6a20eabf
+  ['2026-11-29', 'A clearer sign-in message', 'If a wallet sign-in failed, the game began showing the reason the wallet gave.'], // 6a20eabf
   ['2026-12-06', 'A new look for Life Skills', 'All ten lessons got their own illustrations. The Career button in the menu became Learn.'], // ac42dab2, 85dae134
 ]
 

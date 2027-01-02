@@ -2,6 +2,16 @@
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "redirects": [
     {
+      "source": "/solana-rug-pull-checker",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/solana-rug-pull-checker.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/privacy.html",
       "destination": "https://www.grinddistrict.app/privacy-safety.html",
       "permanent": true
@@ -107,10 +117,6 @@
     {
       "source": "/compare",
       "destination": "/vs-courses.html"
-    },
-    {
-      "source": "/solana-rug-pull-checker",
-      "destination": "/solana-rug-pull-checker.html"
     },
     {
       "source": "/wallet-simulator",

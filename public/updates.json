@@ -266,7 +266,7 @@
     {
       "id": "u1124-defi-bridge",
       "title": "DeFi desk: Bridge and cross-chain in one place",
-      "body": "On the DeFi desk, Bridge now holds both moves: Same token (USDC on Base to USDC on Arbitrum) or Swap across chains (USDC on Base to SOL on Solana), with the difference explained in one tap. Swap and Bridge are tidier on phones.",
+      "body": "On the DeFi desk, Bridge now holds both moves: Same token (USDC on Base to USDC on Arbitrum) or Swap across chains (USDC on Base to ETH on Arbitrum), with the difference explained in one tap. Swap and Bridge are tidier on phones.",
       "go": "panel:trade",
       "push": false
     },
@@ -660,8 +660,8 @@
     },
     {
       "id": "u1128-solana-signin",
-      "title": "New: sign in with a Solana wallet",
-      "body": "Sign in or sign up with Phantom, Solflare or another Solana wallet. The sign-in buttons are now raised keys too.",
+      "title": "Sign-in buttons became raised keys",
+      "body": "The sign-in buttons are now raised keys.",
       "push": false
     },
     {
@@ -688,7 +688,7 @@
     {
       "id": "u1128-chain-gallery",
       "title": "New: the Chain Gallery",
-      "body": "A glass hall beside Grind International with a slot for each chain the city runs on: NEAR, Base and Solana. Walk up to a slot to read about it. Find it on the Map.",
+      "body": "A glass hall beside Grind International with a slot for each chain the city runs on: NEAR and Base. Walk up to a slot to read about it. Find it on the Map.",
       "go": "place:Chain Gallery",
       "push": false
     },
@@ -757,7 +757,7 @@
     {
       "id": "u1202-any-coin",
       "title": "New: find and trade any coin",
-      "body": "Search any coin by name or symbol on the Trade screen (ETHFI, a brand-new Solana token, anything CoinGecko lists) and practise trading it at its live price with in-game cash.",
+      "body": "Search any coin by name or symbol on the Trade screen (ETHFI, a brand-new token, anything CoinGecko lists) and practise trading it at its live price with in-game cash.",
       "go": "panel:trade"
     },
     {
@@ -820,14 +820,14 @@
     },
     {
       "id": "u1202-solana-desk",
-      "title": "New: the Solana desk",
-      "body": "Trade > Solana shows brand-new and trending Solana tokens with a safety check read live from CoinGecko and the Solana chain: who can print more, who can freeze your tokens, hidden fees, pool size and age. Practise spotting a rug pull with earned in-game cash.",
+      "title": "New: the Base desk",
+      "body": "Trade > Base shows brand-new and trending Base tokens with a safety check read live from CoinGecko and the Base chain: who can print more, who can freeze your tokens, hidden fees, pool size and age. Practise spotting a rug pull with earned in-game cash.",
       "go": "panel:trade"
     },
     {
       "id": "u1202-sol-check-lesson",
-      "title": "New lesson: Check a Solana token",
-      "body": "A 6-minute lesson in World 2's wallet missions: who can print more, who can freeze your tokens, hidden transfer fees, pool size and lock, age and holders. Then try it live on Trade > Solana.",
+      "title": "New lesson: Check a token before you buy",
+      "body": "A 6-minute lesson in World 2's wallet missions: who can print more, who can freeze your tokens, hidden transfer fees, pool size and lock, age and holders. Then try it live on Trade > Base.",
       "go": "panel:learn",
       "push": false
     },
@@ -859,7 +859,7 @@
     {
       "id": "u1202-trade-chains",
       "title": "Trade: Markets and Chains",
-      "body": "Trade now has two groups: Markets (Spot, Perps, Convert, P2P, Stake, DeFi) and Chains, where Solana and Base each hold their own coins, tokens, memecoins and, on Base, tokenized stocks.",
+      "body": "Trade now has two groups: Markets (Spot, Perps, Convert, P2P, Stake, DeFi) and Chains, where Base holds its own coins, tokens, memecoins and tokenized stocks.",
       "go": "panel:trade",
       "push": false
     },
@@ -909,7 +909,7 @@
     {
       "id": "u1203-chain-atlas",
       "title": "New: the Chain Atlas",
-      "body": "Sixteen blockchains in one place, from Bitcoin and Ethereum to Solana, Base, Hyperliquid and Hedera: what each one is, how fast it runs, what people build and earn there, the risks, and its blocks arriving live. Where the church stood, or Chains in the menu.",
+      "body": "Sixteen blockchains in one place, from Bitcoin and Ethereum to Base, Hyperliquid and Hedera: what each one is, how fast it runs, what people build and earn there, the risks, and its blocks arriving live. Where the church stood, or Chains in the menu.",
       "go": "chains"
     },
     {
@@ -945,7 +945,7 @@
     {
       "id": "u1203-rug-radar",
       "title": "New every day: the Rug Radar",
-      "body": "Each day you get three brand-new Solana tokens to read. Call each one: rug coming, will drop or holds up. Come back tomorrow to see what really happened and whether you were right. It's under Radar in the menu.",
+      "body": "Each day you get three brand-new Base tokens to read. Call each one: rug coming, will drop or holds up. Come back tomorrow to see what really happened and whether you were right. It's under Radar in the menu.",
       "go": "radar"
     },
     {
@@ -1151,7 +1151,7 @@
     {
       "id": "u1213-safety",
       "title": "Learn to spot a rug pull",
-      "body": "Check Solana tokens with play money, try the 1-minute demo and read clearer Campus cards. Choose game emails and twice-daily reminders in Settings.",
+      "body": "Check new tokens with play money, try the 1-minute demo and read clearer Campus cards. Choose game emails and twice-daily reminders in Settings.",
       "go": "panel:settings"
     },
     {

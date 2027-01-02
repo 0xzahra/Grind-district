@@ -1,6 +1,6 @@
 # Grind District
 
-> Grind District teaches beginners to spot rug pull risks on real Solana tokens with play money. Campus lessons in the free 3D city lead to a shareable CV and a certificate. Optional minting on Base follows verified section completion; earlier NEAR certificates are legacy.
+> Grind District teaches beginners to spot rug pull risks on real Base tokens with play money. Campus lessons in the free 3D city lead to a shareable CV and a certificate. Optional minting on Base follows verified section completion; earlier NEAR certificates are legacy.
 
 Key facts:
 
@@ -11,9 +11,9 @@ Key facts:
 - On-chain proof is optional: after authenticated server-graded section completion, an eligible certificate can optionally be minted as a soulbound (non-transferable) NFT on Base. Legacy NEAR certificates remain visible; mainnet EAS is not activated.
 - Jobs and careers: paid kitchen shifts at McGrind (the city's burger restaurant) and 16 career tracks that open after World 5.
 - Practice only: spot trading, perpetuals and DeFi use in-game cash earned by playing, never real money.
-- Playground (Menu, then Playground), marked "Practice only · Play money": Chart Lab with candle patterns and bar replay; Wallets with a hot wallet, the GRIND KEY cold wallet and a Safe-style Multisig tab across six practice chains (Base, Ethereum, Solana, Arbitrum, Polygon, BNB Chain); an OpenSea-style NFT Marketplace; Trading with Spot, Perps and the DeFi Practice Lab (liquidity pools and impermanent loss, staking, lending Health Factor); Token Studio for token creation and tokenomics; and Smart Contracts with a Solidity and Rust explorer and a Transaction Builder for calldata and hex. Nothing is signed, sent or traded for real.
+- Playground (Menu, then Playground), marked "Practice only · Play money": Chart Lab with candle patterns and bar replay; Wallets with a hot wallet, the GRIND KEY cold wallet and a Safe-style Multisig tab across five practice chains (Base, Ethereum, Arbitrum, Polygon, BNB Chain); an OpenSea-style NFT Marketplace; Trading with Spot, Perps and the DeFi Practice Lab (liquidity pools and impermanent loss, staking, lending Health Factor); Token Studio for token creation and tokenomics; and Smart Contracts with a Solidity explorer and a Transaction Builder for calldata and hex. Nothing is signed, sent or traded for real.
 - Zahra Mentor: a round draggable bubble beside the joystick that gives short tips.
-- The Solana desk (Trade > Solana): trending and brand-new Solana tokens beyond the top 100, from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from Solana mainnet (mint and freeze authority, hidden Token-2022 fees, pool size and lock, age, top holders). Practise spotting a rug pull with earned in-game cash; the lesson "Check a Solana token" teaches the same checks. Any coin CoinGecko lists can also be searched and practised.
+- The Base desk (Trade > Base): trending and brand-new Base tokens, including tokenized stocks, from CoinGecko's on-chain data, each with a safety check read from CoinGecko and straight from Base mainnet (pool size and lock, age, top holders). Practise spotting a rug pull with earned in-game cash. Any coin CoinGecko lists can also be searched and practised.
 - Places include Campus, McGrind, Grind Café, the Trading floor, Grind Bank (how crypto institutions and spot crypto ETFs work, plus halal savings), a conference centre with Web3 events, a player-run market, homes, a gym, the Chain Atlas (every big blockchain, live) and the Builders Hub (Web3 roles and slang).
 - UI is available in 14 languages (lesson translation and narration coverage varies; not full course parity): English, Arabic, Hebrew, Chinese, Spanish, Hausa, Swahili, Japanese, Korean, Turkish, French, Portuguese, Hindi and Yoruba.
 - Built by Zahra Usman. Made by ZU LABS LTD, RC 10060779.
@@ -25,7 +25,6 @@ Key facts:
 - [Certificates](https://www.grinddistrict.app/certificates): what a certificate shows, how anyone can check it, and on-chain minting
 - [Grind District vs Web3 courses](https://www.grinddistrict.app/vs-courses): compared with CryptoZombies and LearnWeb3, and who each is for
 
-- [Solana rug-pull practice & token safety checker](https://www.grinddistrict.app/solana-rug-pull-checker): inspect live Solana mint/freeze authority, Token-2022 fees, liquidity lock, and top holders with play money
 - [Free crypto wallet simulator (no account)](https://www.grinddistrict.app/wallet-simulator): practice hot wallets, cold signers, 2-of-3 multisig safes, and scam-approval drills across 6 chains with $150,000 play money
 - [Free crypto trading & chart replay simulator](https://www.grinddistrict.app/crypto-trading-simulator): replay real candlestick charts bar by bar and practice spot and perpetual leverage with $150,000 play money
 
