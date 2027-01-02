@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // One authored lesson, with matching lines for the existing Hausa locale.
 type Pair = readonly [en: string, ha: string]
 

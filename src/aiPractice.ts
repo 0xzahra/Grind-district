@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Synthetic classroom material only. No account, server grade or reward.
 type ReviewCase = {
   skill: string

@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // VibeCamp source adapted for the existing Grind District learning path.
 export const VIBE_CHAPTERS = [
   {

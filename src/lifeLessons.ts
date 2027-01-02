@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Extra lessons: the life-skills track on Campus (Zahra's outline, 1 Dec): growth and career, discipline, consistency,
 // psychology, procrastination, listening, conversation, public speaking, introverts and extroverts (2 Dec), and high class
 // and ethics. Free, with

@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Life skills (Extra lessons) pictures: one original illustration per lesson, in the same black, cream and gold
 // family as the course pictures (courseArt.ts). They replace the plain emoji that stood in for art, and cost
 // nothing to download (inline SVG).

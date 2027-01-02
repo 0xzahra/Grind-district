@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Original word-to-conversation sequence inspired by https://www.giggleacademy.com/courses.
 // Children can repeat the lines aloud. No microphone, account or external service is used.
 import type { Beat } from './studio.ts'

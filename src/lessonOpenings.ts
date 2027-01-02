@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import type { SkillId } from './logic.ts'
 
 // English visual prompts for the existing Campus path at fa8f14a91d11.

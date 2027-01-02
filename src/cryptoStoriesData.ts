@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 export type StoryId='donald'|'melania'|'paris'|'snoop'|'serena'|'mtgox'|'satoshi'|'malmi'|'vitalik'|'cz'|'hyperliquid'|'ansem'|'brian'|'jesse'|'sbf'|'saylor'|'hal'|'adam'|'altman'|'durov'
 export type StoryBeat={when:string;title:string;text:string;ha:string;asset:'btc'|'paper'|'court'|'network'|'exchange'|'mail';source?:string}
 export type StoryDecision={question:string;ha:string;choices:readonly [string,string,string];haChoices:readonly [string,string,string];correct:number;feedback:string;haFeedback:string}

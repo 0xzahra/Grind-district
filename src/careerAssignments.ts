@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Synthetic work samples, not actual market data, job listings or certifications.
 export type Assignment = { id:string; title:string; brief:string; questions:{prompt:string; choices:string[]; correct:number; reason:string}[]; workPrompt:string; }
 export const ASSIGNMENTS:Record<string,Assignment[]> = {

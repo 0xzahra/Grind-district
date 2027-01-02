@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Zahra's words, kept apart from the card logic so the recorded voice clips (scripts/gen-zahra-voice.py) can be
 // made from exactly these strings. Change a line here and regenerate its clip; until then it falls back to the
 // device's own voice. No DOM or save access in this file.

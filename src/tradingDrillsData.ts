@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Hidden-future-candle pattern & process drills and searchable visual pattern cheat sheet
 // for Grind District Trading Playground. All scenarios are clearly labeled synthetic practice data.
 

@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import type { Entry, PriceBar } from './academyPatterns.ts'
 export const mirror = (o:number, n:number)=>Number((o-n).toFixed(2))
 const candlePath=(prices:number[]):PriceBar[]=>prices.map((c,i)=>{

@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 export type PriceBar = readonly [open: number, high: number, low: number, close: number]
 export type Mark = readonly [bar: number, price: number, label: string]
 export type Entry = {

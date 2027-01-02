@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import { SKILL_META, type SkillId, type RankId, type Save } from './logic.ts'
 
 // A private learning path alongside the existing city rank. Never reads rank XP,

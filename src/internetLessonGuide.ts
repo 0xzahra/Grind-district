@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // English teaching notes for the first Campus film. Captions and questions remain in the syllabus.
 // The prompts guide attention without revealing the correct answer before the learner earns it.
 export const internetLessonGuide = {

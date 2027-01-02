@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Role-play only. These conversations do not grade a person or infer an
 // emotion from a gesture. The speaker tells us what matters in this scene.
 import type { HumanModel } from './humans.ts'

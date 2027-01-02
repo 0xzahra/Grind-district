@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 /** Original text and fixed research sources for the game's meme library. */
 type HistorySource = { readonly label: string; readonly url: string }
 export type MemeHistory = {

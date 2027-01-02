@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import { BOARD_NAME } from './cafeFlag.ts'
 import type { SkillId } from './logic.ts'
 

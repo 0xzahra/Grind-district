@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Draft Nigerian Hausa translation of the actual course text and questions.
 // Translations keep the original question order/answer index; do not change grading.
 // Human native-language review remains required before describing these as reviewed.

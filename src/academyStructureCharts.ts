@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import type { Entry } from './academyPatterns.ts'
 
 export const structureCharts: Entry[] = [

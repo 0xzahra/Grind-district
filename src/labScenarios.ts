@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Extra practice runs are local, never evidence for a badge or a certificate.
 // The only scored brief remains simulate(id, { units, control }) in api/_practice.
 import type { Practical, Attempt } from '../api/_practice.ts'

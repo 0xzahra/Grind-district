@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import type { Course } from './courses.ts'
 
 const q = (prompt: string, choices: string[], answer: number, hint: string) => ({ prompt, choices, answer, hint })

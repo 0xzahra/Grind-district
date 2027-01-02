@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import type { Course, Question } from '../courses.ts'
 
 // The same copy and choices feed the player, the CV course and the server's grading bank.

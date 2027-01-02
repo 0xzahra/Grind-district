@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Derived from the same content players see in the Campus reader. No question or answer-key field is indexed.
 import { COURSES } from './courses.ts'
 import { SKILL_META } from './logic.ts'

@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import { LAYERS_PARAGRAPHS, LAYERS_QUESTIONS } from './layersLesson.ts'
 // World missions written from Zahra's six-world outline (with Alejandro's review corrections).
 // Short cards, then interactive checks: "sort" and "match" chips, and a "slider" for the blockchain trilemma.

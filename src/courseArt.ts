@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Course cards: one original illustration per course, drawn as inline SVG (nothing to download, sharp at any size).
 // Premium look: a rich two-tone backdrop with a fine pattern, a soft spotlight behind the subject, glossy objects
 // with rims, bevels and highlights, a floor shadow, and a few sparkles. Each picture says what the course is about:

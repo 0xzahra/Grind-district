@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Original synthetic training records. All values are in illustrative ₦ millions.
 // This is neither an actual company nor a recommendation to invest or lend.
 import type { Course } from './courses.ts'

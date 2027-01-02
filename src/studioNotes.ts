@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import { LAYERS_APPLIED, LAYERS_DEEPER } from './layersLesson.ts'
 import type { SkillId } from './logic.ts'
 

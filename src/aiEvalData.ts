@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Interactive AI Training Specialist and LLM Evaluation drill bank.
 // Covers response ranking, hallucination detection, factuality/math review,
 // summarization QA, classification/safety policy review, and multi-turn / tool-use

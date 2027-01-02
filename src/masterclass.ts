@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Society Masterclasses: the premium track at the Etiquette House. Eight in-depth classes for people who were not
 // raised around money or formal society and want the real, practical version: how wealth is actually built and
 // carried, quiet luxury, tact versus lies (and spotting people who larp wealth), fine dining and hosting, working a

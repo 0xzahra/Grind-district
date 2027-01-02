@@ -12,6 +12,10 @@ As already stated in the README, the Grind District name, shrimp logo, music and
 
 This is a clarification of the existing licence boundary, not a claim of trademark registration, a new restriction on MIT-licensed code, or a claim to exclusive ownership of third-party material. The [asset credits](CREDITS.md) and [model licences](public/models/LICENSES.md) identify third-party materials; those materials retain their own applicable terms and attribution requirements. Other original expressive materials should be assessed against their applicable rights and licences.
 
+## Lesson content
+
+The Grind District lesson content (lesson text, quizzes, course structure, scripts, narration text and lesson illustrations) is also outside the MIT licence. It is all rights reserved under the [lesson content licence](LESSONS-LICENSE.md). Viewing it in the live game for personal learning is allowed.
+
 ## Permissions or attribution enquiries
 
 For enquiries about the official brand, refer to the contact options on https://www.grinddistrict.app/. No affiliation, sponsorship or endorsement should be implied where none exists.

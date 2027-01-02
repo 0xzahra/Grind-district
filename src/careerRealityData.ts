@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 // Fictional educational cases; no live orders, account details, or investment recommendations.
 export type RealityDecision = { prompt: string; choices: readonly { label:string; correct:boolean; feedback:string }[] }
 export type RealityCase = { id:string; title:string; summary:string; records:readonly (readonly [string,string])[]; decisions:readonly RealityDecision[]; takeaway:string }

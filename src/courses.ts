@@ -1,3 +1,4 @@
+// Lesson content: all rights reserved, see LESSONS-LICENSE.md. Not covered by the MIT license.
 import { VIBE_CHAPTERS } from './vibeCodingData.ts'
 import { marketing } from './marketing/course.ts'
 import { MORE_COURSES } from './coursesMore.ts'
