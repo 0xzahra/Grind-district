@@ -1,8 +1,8 @@
 // "Next step" for the HUD and the Career sheet: one plain sentence telling a player what to do now.
 import { getSave, slotKey } from './state.ts'
-import { SKILL_ORDER, COURSE_CASH } from './logic.ts'
+import { COURSE_CASH } from './logic.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
-import { careersOpen, nextMission, worldOf } from './worlds.ts'
+import { careersOpen, nextMission, worldOf, PATH_LESSONS } from './worlds.ts'
 import { getCareer } from './career.ts'
 import { JOBS } from './careerData.ts'
 import { scamInboxReady } from './scamInboxPractice.ts'
@@ -11,7 +11,7 @@ export type Step = { text: string; sub: string; go: string }
 
 export function nextStep(): Step {
   const s = getSave()
-  const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
+  const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed)
   // The same first action leads to Campus from the HUD and the Career sheet.
   if (!passed.length) return { text: 'Start your first lesson', sub: 'Campus · How the internet works', go: 'mentor' }
   const seen = (k: string) => { try { return !!localStorage.getItem(slotKey() + '.' + k) } catch { return true } }

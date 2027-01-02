@@ -1938,6 +1938,14 @@
       "go": "place:Campus",
       "push": false,
       "email": false
+    },
+    {
+      "id": "u0102-content-path",
+      "title": "A clearer Campus learning path",
+      "body": "Campus now puts wallet and scam safety before advanced lessons. Find topic practice and related stories from the lessons they support.",
+      "go": "panel:learn",
+      "push": false,
+      "email": false
     }
   ]
 }

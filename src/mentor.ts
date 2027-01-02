@@ -4,7 +4,7 @@ import { speak, stopSpeaking } from './speech.ts'
 import { getSave, slotKey } from './state.ts'
 import { type SkillId } from './logic.ts'
 import { nextMission } from './worlds.ts'
-import { TOUR, LINES, biteCards } from './mentorLines.ts'
+import { TOUR, LINES, biteCards, CAPTION_ONLY_LINES } from './mentorLines.ts'
 export { biteCards }
 
 export type Level = 'normie' | 'homie'
@@ -55,7 +55,8 @@ export function createMentorCard(hooks: MentorHooks) {
     if (!line) { if (root.hidden && said) { said = ''; stopSpeaking(); window.dispatchEvent(new CustomEvent('gd:talk', { detail: { who: 'zahra', ms: 0 } })) } return }
     if (line !== said) {
       said = line
-      speak(line, { gender: 'f', seed: 3, voice: 'zahra' })
+      if (CAPTION_ONLY_LINES.has(line)) stopSpeaking()
+      else speak(line, { gender: 'f', seed: 3, voice: 'zahra' })
       // Her mouth and hands move for about the time the line takes to say (voice on or off).
       window.dispatchEvent(new CustomEvent('gd:talk', { detail: { who: 'zahra', ms: Math.min(12000, 600 + line.length * 62) } }))
     }

@@ -12,13 +12,13 @@ import { FAR } from './regionMap.ts'
 import { SHOW_AIRPORT } from './metroRoute.ts'
 import { CAFE_NAME, QUEST_CAFE } from './cafeFlag.ts'
 import { t as translate } from './i18n.ts'
-import { nextMission } from './worlds.ts'
+import { nextMission, PATH_LESSONS } from './worlds.ts'
 import { mountFeaturedLesson } from './featuredLesson.ts'
 import { step as journeyStep } from './journey.ts'
 import { createDriveUi, nearestRoad, planRoute } from './drive.ts'
 import { talkGestures, sayLine } from './gestures.ts'
 import { createGarden } from './cityGrowth.ts'
-import { RANKS, RANK_START, SKILL_ORDER, todayTasks } from './logic.ts'
+import { RANKS, RANK_START, todayTasks } from './logic.ts'
 import { lessonDisplayTitle } from './lessonDisplayTitle.ts'
 import { gameWalletChip } from './privyWallet.ts'
 import { studioRealWalletCard, renderStudioBuyBalance } from './studioWalletPacks.ts'
@@ -1627,9 +1627,10 @@ const apiAgents = createRemoteAgents(scene)
     if (go === 'tool:post-meme') { setCC(true); openMemes(true); return true }
     if (go.startsWith('place:')) { travelHook(go.slice(6), true); return true }
     if (go.startsWith('desk:')) {
-      const desk = go.slice(5)
+      const requested = go.slice(5)
+      const desk = requested === 'sol' ? 'base' : requested
       if (['spot','perps','convert','stake','defi','p2p','sol','base'].includes(desk)) {
-        ui.open('trade', { desk: desk as import('./lessonLinks.ts').Desk })
+        ui.open('trade', { desk: (desk === 'sol' ? 'base' : desk) as import('./lessonLinks.ts').Desk })
         return true
       }
     }
@@ -1949,8 +1950,16 @@ const apiAgents = createRemoteAgents(scene)
     setCC(false)
     window.setTimeout(() => ui.open('learn', { course: 'marketing', startClip }), 0)
   })
+  window.addEventListener('gd:content-story', e => {
+    setCC(false); const storyId=(e as CustomEvent).detail
+    window.setTimeout(()=>ui.open('learn',{storyId}),0)
+  })
+  window.addEventListener('gd:content-memes',()=>{
+    setCC(false);window.setTimeout(()=>ui.open('learn',{memeHistory:true}),0)
+  })
   window.addEventListener('gd:course', (e) => {
-    const course = (e as CustomEvent).detail as SkillId
+    const requested = (e as CustomEvent).detail as SkillId
+    const course = requested === 'solCheck' ? 'memes' : requested
     setCC(false)
     window.setTimeout(() => ui.open('learn', { course }), 0)
   })
@@ -2022,7 +2031,7 @@ const apiAgents = createRemoteAgents(scene)
   const learnKey = document.getElementById('cc-learn')
   let learnGo = 'mentor'
   const paintLearn = () => {
-    const s = getSave(), passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed)
+    const s = getSave(), passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed)
     const t = document.getElementById('cc-learn-title'), sub = document.getElementById('cc-learn-sub')
     const nextId = nextMission()
     if (!passed.length) { learnGo = 'mentor'; if (t) t.textContent = 'Learn at Campus'; if (sub) sub.textContent = translate('How the internet works') }

@@ -1,25 +1,28 @@
+import { hasTopicPractice, openTopicPractice } from './topicPractice.ts'
+import { storiesForLesson, coreLessonFor } from './contentConnections.ts'
+import { SKILL_META } from './logic.ts'
 import type { PanelId, SkillId } from './logic.ts'
 
-export const desks = {spot:'Spot', perps:'Perps', convert:'Convert', stake:'Stake', defi:'DeFi', p2p:'P2P', sol:'Solana', base:'Base'}
+export const desks = {spot:'Spot', perps:'Perps', convert:'Convert', stake:'Stake', defi:'DeFi', p2p:'P2P', sol:'Base', base:'Base'} // sol: the Solana desk is hidden, its links open Base
 export type Desk = keyof typeof desks
 type Destination = 'roles'|'chains'|'radar'|'career'|Extract<PanelId,'bounty'|'climate'|'robot'|'society'|'profile'|'conference'|'wellness'|'tax'|'gym'>
 type Route = [Desk,Destination]
 export const lessonRoutes:Record<Exclude<SkillId,'w1Boss'>,Route> & Record<string,Route> = {
- internet:['spot','chains'],money:['convert','tax'],webEras:['sol','chains'],redFlags:['sol','radar'],
- p2pSharks:['p2p','radar'],scams:['sol','radar'],w2Boss:['p2p','radar'],wallets:['convert','chains'],
- custody:['convert','chains'],explorer:['sol','chains'],solCheck:['sol','radar'],records:['spot','tax'],
- chainBlocks:['sol','chains'],chainTraits:['base','chains'],chainTypes:['sol','chains'],chainHistory:['spot','chains'],
- trilemma:['sol','chains'],layers:['base','chains'],apps:['defi','chains'],useCases:['base','climate'],w4Boss:['base','chains'],
+ internet:['spot','chains'],money:['convert','tax'],webEras:['base','chains'],redFlags:['base','radar'],
+ p2pSharks:['p2p','radar'],scams:['base','radar'],w2Boss:['p2p','radar'],wallets:['convert','chains'],
+ custody:['convert','chains'],explorer:['base','chains'],solCheck:['base','radar'],records:['spot','tax'],
+ chainBlocks:['base','chains'],chainTraits:['base','chains'],chainTypes:['base','chains'],chainHistory:['spot','chains'],
+ trilemma:['base','chains'],layers:['base','chains'],apps:['defi','chains'],useCases:['base','climate'],w4Boss:['base','chains'],
  defi:['defi','chains'],liquidity:['defi','chains'],swapFees:['convert','chains'],stockTokens:['base','chains'],
  stables:['convert','chains'],nfts:['base','chains'],daos:['defi','roles'],carbon:['base','climate'],
- earnWays:['spot','career'],web2Skill:['spot','profile'],timePaths:['sol','bounty'],moneyPaths:['stake','career'],
- builderPaths:['sol','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
- airdrops:['sol','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
+ earnWays:['spot','career'],web2Skill:['spot','profile'],timePaths:['base','bounty'],moneyPaths:['stake','career'],
+ builderPaths:['base','roles'],w5Boss:['spot','career'],community:['p2p','bounty'],content:['spot','bounty'],
+ airdrops:['base','radar'],staking:['stake','chains'],building:['base','roles'],agents:['spot','robot'],
  marketCaps:['spot','radar'],flowRead:['perps','radar'],topDown:['spot','chains'],cycleRisk:['perps','wellness'],
  tradeFoundations:['spot','chains'],tradeCandles:['spot','radar'], tradeAdvancedPatterns:['spot','radar'], tradeSmcStructure:['spot','radar'], tradeSmcZones:['spot','radar'],tradeLabRisk:['spot','wellness'],
  aiReview:['spot','career'],aiEvidence:['spot','career'],aiAgentReview:['spot','robot'], corporateRecords:['spot','career'],
- quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['sol','radar'],
- marketing:['spot','bounty'],challenge:['sol','radar'],growth:['spot','career'],discipline:['perps','gym'],
+ quantumKeys:['base','chains'],spot:['spot','chains'],risk:['perps','wellness'],memes:['base','radar'],
+ marketing:['spot','bounty'],challenge:['base','radar'],growth:['spot','career'],discipline:['perps','gym'],
  consistency:['spot','gym'],psychology:['perps','wellness'],procrastination:['spot','career'],listening:['p2p','society'],
  conversation:['p2p','society'],speaking:['spot','conference'],temperament:['p2p','wellness'],ethics:['p2p','society'],
 }
@@ -77,6 +80,7 @@ export function playgroundPracticeButton(id:string, onOpen?:()=>void) {
  play.setAttribute('aria-haspopup','dialog')
  play.onclick=()=>{
   onOpen?.()
+  if(hasTopicPractice(id)){openTopicPractice(id);return}
   void Promise.all([import('./playgroundHome.ts'),import('./practiceLab.ts')]).then(([home,lab])=>{
    const target=home.spaceForCourse(id)
    void lab.runLab('risk',true,{space:target.space,tab:target.tab,chartMode:target.chartMode,drillPillar:target.drillPillar,aiMode:target.aiMode,lesson:id as import('./logic.ts').SkillId})
@@ -86,7 +90,7 @@ export function playgroundPracticeButton(id:string, onOpen?:()=>void) {
 }
 
 export function practiceLinks(id:string, leave:()=>void) {
- const [desk,place]=lessonRoutes[id]!
+ const route=lessonRoutes[id]
  const row=document.createElement('details')
  row.className='st-more practice-links'
  const label=document.createElement('summary')
@@ -103,6 +107,19 @@ export function practiceLinks(id:string, leave:()=>void) {
   row.append(button)
  }
  row.append(playgroundPracticeButton(id))
+ const core=coreLessonFor(id)
+ if(core){const key=sideLessonKey(core,'Related explanation · '+SKILL_META[core].title);row.append(key)}
+ for(const story of storiesForLesson(id)){
+  const key=document.createElement('button');key.type='button';key.textContent='See story · '+story
+  key.onclick=()=>{leave();window.dispatchEvent(new CustomEvent('gd:content-story',{detail:story}))}
+  row.append(key)
+ }
+ if(id==='memes'){
+  const key=document.createElement('button');key.type='button';key.textContent='Explore meme histories'
+  key.onclick=()=>{leave();window.dispatchEvent(new Event('gd:content-memes'))};row.append(key)
+ }
+ if(!route)return row
+ const [desk,place]=route
  add('Trade · '+desks[desk],'desk:'+desk)
  add('Builders Hub','roles')
  if(place!=='roles')add(labels[place],['chains','radar','career'].includes(place)?place:'panel:'+place)

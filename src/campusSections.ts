@@ -8,7 +8,8 @@ export const WORLDS: World[] = [
   { n: 4, title: 'Blockchain Layers and Uses', badge: "Builder's Eye", reward: "Builder's Eye badge", unlocks: 'Applies to Careers in Web3', missions: ['layers', 'apps', 'useCases'], boss: 'w4Boss', extra: { title: 'Deep dives', missions: ['defi', 'liquidity', 'swapFees', 'stockTokens', 'stables', 'nfts', 'daos', 'carbon'] } },
   { n: 5, title: 'Careers in Web3', badge: 'Pathfinder', reward: 'Pathfinder badge', unlocks: 'Unlocks jobs and career paths', missions: ['earnWays', 'web2Skill', 'timePaths', 'moneyPaths', 'builderPaths'], boss: 'w5Boss', extra: { title: 'Deep dives', missions: ['community', 'content', 'airdrops', 'staking', 'building', 'agents', 'marketCaps', 'flowRead', 'topDown', 'cycleRisk', 'quantumKeys', 'aiReview', 'aiEvidence', 'aiAgentReview', 'corporateRecords'] } },
   { n: 6, title: 'Your Career', badge: '', reward: 'The open city', unlocks: 'Jobs, careers and the Trading floor', missions: ['spot', 'risk', 'memes'], extra: { title: 'Trading foundations and analysis', missions: ['tradeFoundations', 'tradeCandles', 'tradeLabRisk', 'tradeAdvancedPatterns', 'tradeSmcStructure', 'tradeSmcZones'] } },
-  { n: 7, title: 'Wallet Basics', badge: '', reward: '', unlocks: 'Wallet practice', missions: ['wallets', 'custody', 'explorer', 'solCheck', 'records'] },
+  { n: 7, title: 'Wallet Basics', badge: '', reward: '', unlocks: 'Wallet practice', missions: ['wallets', 'custody', 'explorer', 'records'] },
+  // 'solCheck' (the token-check lesson, narrated about Solana) is hidden from Wallet Basics: Base only. The lesson and its narration stay in the code.
 ]
 
 
@@ -23,7 +24,7 @@ const world = (n: number) => WORLDS[n - 1]!
 const group = (n: number, title?: string): CampusLessonGroup => ({ title, missions: world(n).missions, boss: world(n).boss })
 const marketLessons: SkillId[] = ['marketCaps', 'flowRead', 'topDown', 'cycleRisk']
 const applicationLessons: SkillId[] = ['defi', 'stables', 'nfts', 'daos', 'liquidity', 'swapFees', 'stockTokens', 'carbon']
-export const campusTopics: CampusTopic[] = [
+const topics: CampusTopic[] = [
   { n: 1, title: world(1).title, summary: world(1).reward + ' · ' + world(1).unlocks, groups: [group(1)] },
   { n: 3, title: 'Blockchain', summary: 'From the basics to layers and real-world uses', groups: [
     group(3, 'Blockchain fundamentals'), group(4, 'Layers and uses'),
@@ -44,6 +45,10 @@ export const campusTopics: CampusTopic[] = [
   { n: 7, title: world(7).title, summary: 'What wallets do, who holds the keys, and how to check your activity', groups: [group(7)] },
   { n: 2, title: world(2).title, summary: world(2).reward + ' · ' + world(2).unlocks, groups: [group(2)] },
 ]
+// One display order is shared by Campus, the career view and the next-lesson chain.
+export const campusTopics: CampusTopic[] = [1, 7, 2, 3, 5, 6].map(n => topics.find(t => t.n === n)!)
+const trading = campusTopics.find(t => t.n === 6)!
+trading.groups = [trading.groups[0]!, trading.groups[3]!, trading.groups[1]!, trading.groups[2]!]
 export const campusGroupLessons = (g: CampusLessonGroup): SkillId[] => [...g.missions, ...(g.boss ? [g.boss] : [])]
 export const campusTopicLessons = (topic: CampusTopic, requiredOnly = false): SkillId[] =>
   topic.groups.filter(g => !requiredOnly || g.note === undefined || g.note === 'trading').flatMap(campusGroupLessons)

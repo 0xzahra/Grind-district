@@ -8,7 +8,7 @@ import { getSave } from './state.ts'
 import { SHOW_NPC_LEVELS } from './npcs.ts'
 import { speakNpc, stopNpcSpeech, stopPassingSpeech, voiceFor } from './speech.ts'
 import { t as translated } from './i18n.ts'
-import { nextMission, lockReason } from './worlds.ts'
+import { nextMission, campusLockReason, WORLD_ORDER } from './worlds.ts'
 import { residentChat, followGo } from './residentChat.ts'
 
 export type ResidentInfo = { seed?: number; gender?: 'f' | 'm'; name: string; trait: string; routine: string; doing: string; lines?: string[] }
@@ -50,8 +50,9 @@ export function mentoringFor(trait: string, passed: (id: SkillId) => boolean = (
   if (!t) return null
   const tip = (t.lesson.match(/^[^.!?]+[.!?]/)?.[0] ?? t.lesson).trim()
   // Their own courses first (open ones only), then the next mission on your Campus path.
-  const pool = [...bioFor(trait).courses, ...t.courses]
-  const open = pool.find((id) => !passed(id) && !lockReason(id))
+  const pool = [...new Set([...bioFor(trait).courses, ...t.courses])].sort((a,b) => WORLD_ORDER.indexOf(a)-WORLD_ORDER.indexOf(b))
+  const next = nextMission()
+  const open = pool.find((id) => !passed(id) && !campusLockReason(id) && (next === null || next === undefined || WORLD_ORDER.indexOf(id) <= WORLD_ORDER.indexOf(next)))
   if (open) return { track: t.title, tip, next: open, nextNote: 'Their pick for you' }
   const mission = nextMission() ?? null
   return { track: t.title, tip, next: mission, nextNote: mission ? 'Next on your Campus path' : 'You have passed every course they would set' }

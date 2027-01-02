@@ -14,8 +14,8 @@ for(let n=1;n<=10;n++){
 }
 assert.equal(sectionCredential('section-career-web3')!.required.length,9)
 assert.match(topicCredentialNote(5,{}),/0\/9/)
-assert.equal(sectionCredential('section-7')!.required.length,5)
-assert.match(topicCredentialNote(7,{}),/0\/5/)
+assert.equal(sectionCredential('section-7')!.required.length,4)
+assert.match(topicCredentialNote(7,{}),/0\/4/)
 const storage=new Map<string,string>()
 Object.assign(globalThis,{localStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)}})
 const sample={id:'drill-1',title:'A',at:'2026-12-23T12:00:00Z',rubric:'Practice score 8/10',work:'Actual typed reasoning',source:'local-practice-v1' as const}

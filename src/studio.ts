@@ -167,13 +167,11 @@ const links = [
  ['CoinAnk', 'https://coinank.com/', 'flowRead'],
  ['DYOR', 'https://dyor.io/', 'memes'],
  ['FTC · Crypto scams', 'https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams', 'scams redFlags w2Boss custody p2pSharks challenge airdrops'],
- ['Solana · Token authorities', 'https://solana.com/docs/tokens/basics/set-authority', 'solCheck memes'],
  ...VIBE_READING.map(([label,url]): [string,string,string] => [label,url,'building']),
  ['OpenAI · Token pricing', 'https://developers.openai.com/api/docs/pricing', 'building'],
  ['Anthropic · Claude pricing', 'https://platform.claude.com/docs/en/about-claude/pricing', 'building'],
  ['Google · Gemini API pricing', 'https://ai.google.dev/gemini-api/docs/pricing', 'building'],
  ['Vercel · Development, preview and production', 'https://vercel.com/docs/deployments/environments', 'building'],
- ['Solana · Practice networks', 'https://solana.com/developers/docs/references/clusters', 'building'],
 
  ['BabyPips · Position sizing', 'https://www.babypips.com/learn/forex/position-sizing', 'risk cycleRisk'],
  ['Investor.gov · Bonds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds', 'moneyPaths'],

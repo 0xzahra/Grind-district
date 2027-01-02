@@ -11,7 +11,7 @@ const lessons = [
   {id:'challenge', title:'Campus Challenge'},
 ]
 export function nextLesson(id:string) {
-  const index = lessons.findIndex(item=>item.id===id)
+  const index = lessons.findIndex(item=>item.id===(id==='solCheck'?'wallets':id))
   if(index<0)throw Error('Missing lesson in viewing order')
   const next = lessons[(index+1)%lessons.length]!
   const href = next.id==='marketing'?'/marketing.html':'/watch.html?lesson='+encodeURIComponent(next.id)

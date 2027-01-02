@@ -1,3 +1,5 @@
+import { openTopicIndex } from './topicPractice.ts'
+import { storyLessons } from './contentConnections.ts'
 import { mountCryptoStoryPractice } from './cryptoStories.ts'
 import type { StoryId } from './cryptoStoriesData.ts'
 import { beginStandalonePractice, finishStandalonePractice } from './track.ts'
@@ -68,7 +70,7 @@ const lessons: Record<string, SkillId> = {
   chart: 'spot', trading: 'spot', spot: 'spot', perps: 'risk', defi: 'defi',
   scamInbox: 'w2Boss', wallets: 'wallets', nft: 'nfts', launchpad: 'scams', agents: 'agents', vibe: 'building',
   dao: 'daos', brand: 'content', bounty: 'scams', airdrop: 'airdrops', p2p: 'p2pSharks',
-  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', corporateRecords: 'corporateRecords', careerReality: 'corporateRecords', webBasics: 'webEras', tokenEvidence: 'solCheck',
+  arbitrage: 'stables', contracts: 'chainBlocks', networkBasics: 'internet', budgetBasics: 'money', corporateRecords: 'corporateRecords', careerReality: 'corporateRecords', webBasics: 'webEras', tokenEvidence: 'memes',
 }
 const lessonTitle = (id: SkillId) => SKILL_META[id]?.title ?? id
 
@@ -255,7 +257,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     if (dlg.open) dlg.close()
   }
   const lessonButton = (space: string) => {
-    const id = lessons[space] ?? 'spot'
+    const id = space === 'peopleStories' && start.storyId ? storyLessons[start.storyId][0]! : lessons[space] ?? 'spot'
     const b = button('', 'gd-pg-lesson')
     b.dataset.lesson = id
     b.append(node('span', 'Read the lesson'), node('b', lessonTitle(id)), node('i', '›'))
@@ -295,6 +297,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
     feat('chart', 'Chart Lab', 'Read live red and green candles, patterns and bar replay.', openChart)
     feat('wallet', 'Wallets', 'Practice sending, receiving and checking app approvals.', b => openWallets(b))
     feat('trading', 'Trading', 'Spot, Perps and DeFi in quick play-money cards.', () => showSpace('trading'))
+    feat('brand', 'Topic practice', 'Life skills, careers and other lesson exercises.', () => openTopicIndex())
 
     const grid = node('div', '', 'gd-pg-grid')
     grid.setAttribute('aria-label', 'All practice spaces')
@@ -468,7 +471,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
             {label:'Web 2: read and write',ok:true,reply:'Yes. The platform hosts accounts and posts. Ownership and portability depend on its rules.'},
             {label:'Web 1: read only',ok:false,reply:'Here you can publish a post.'},
             {label:'Web 3 automatically guarantees ownership',ok:false,reply:'Ownership depends on actual keys, contracts, and access; the label alone guarantees nothing.'}]],
-          tokenEvidence: ['A fictional Solana token has a locked pool but an active freeze authority and unknown holder concentration. Is a safe purchase established?', [
+          tokenEvidence: ['A fictional new token has a locked pool but an active freeze authority and unknown holder concentration. Is a safe purchase established?', [
             {label:'No: investigate the authorities and holders',ok:true,reply:'Correct. A liquidity lock alone does not establish safety. Unknown evidence is not a clean bill of health.'},
             {label:'Yes: locked liquidity proves safety',ok:false,reply:'Freeze and concentration risk remain.'},
             {label:'Use the ticker alone',ok:false,reply:'Identify the mint address and source. Tickers can be copied.'}]],
@@ -684,7 +687,7 @@ export function runPlaygroundHome(start: PlaygroundStart = {}): Promise<Attempt 
         for (const t of ['An app builds a transaction for you.', 'Your wallet shows what it will do.', 'You approve or reject it.']) steps.append(node('li', t))
         const links = node('p', '', 'gd-pg-links')
         links.append('Want to learn the code? ')
-        for (const [n, u] of [['Remix IDE', 'https://remix-ide.readthedocs.io/en/latest/run.html'], ['OpenZeppelin Wizard', 'https://docs.openzeppelin.com/wizard'], ['Solana Developers', 'https://solana.com/developers/docs/programs/build-first-program']]) {
+        for (const [n, u] of [['Remix IDE', 'https://remix-ide.readthedocs.io/en/latest/run.html'], ['OpenZeppelin Wizard', 'https://docs.openzeppelin.com/wizard']]) {
           const a = node('a', n)
           a.href = u
           a.target = '_blank'

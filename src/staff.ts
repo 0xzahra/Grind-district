@@ -9,8 +9,8 @@ import { posedHuman, MEN, WOMEN } from './humans.ts'
 import { sayLine, selfTalker } from './gestures.ts'
 import { speakNpc } from './speech.ts'
 import { getSave, slotKey, spendInGame } from './state.ts'
-import { SKILL_META, SKILL_ORDER, money } from './logic.ts'
-import { nextMission } from './worlds.ts'
+import { SKILL_META, money } from './logic.ts'
+import { nextMission, PATH_LESSONS } from './worlds.ts'
 import { adjust, needs, NEEDS } from './needs.ts'
 import { getBirthday, upcoming } from './calendar.ts'
 import { note as personaNote } from './persona.ts'
@@ -283,9 +283,9 @@ function openBrief(h: Hire): void {
   const hr = new Date().getHours()
   const lines: string[] = []
   lines.push(`Good ${hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening'}, ${s.name || 'boss'}.`)
-  const next = nextMission() ?? SKILL_ORDER.find((id) => !s.skills[id]?.passed)
-  const passed = SKILL_ORDER.filter((id) => s.skills[id]?.passed).length
-  lines.push(next ? `Campus: ${passed} course${passed === 1 ? '' : 's'} passed. Next up is “${SKILL_META[next].title}”, about a minute.` : 'Campus: every course passed. Your CV is complete.')
+  const next = nextMission() ?? PATH_LESSONS.find((id) => !s.skills[id]?.passed)
+  const passed = PATH_LESSONS.filter((id) => s.skills[id]?.passed).length
+  lines.push(next ? `Campus: ${passed} course${passed === 1 ? '' : 's'} passed. Next up is “${SKILL_META[next].title}”. Check the lesson card for its length.` : 'Campus: every course passed. Your CV is complete.')
   lines.push(s.streak > 0 ? `Streak: ${s.streak} day${s.streak === 1 ? '' : 's'}. One thing today keeps it going.` : 'No streak yet: one lesson or duty today starts it.')
   const n = needs()
   const low = NEEDS.reduce((a, b) => (n[b.id] < n[a.id] ? b : a))

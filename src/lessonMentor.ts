@@ -3,28 +3,12 @@ import { draggableGuide } from './draggableGuide.ts'
 import { coachCues } from './coachCues.ts'
 // The mentor receives only a stage and an authored course ID. Never pass quiz
 // choices, answer keys, typed questions or account information here.
-import { practical, type Practical } from '../api/_practice.ts'
-import { projects } from './labScenarios.ts'
+import { lessonGuidance } from './lessonGuidance.ts'
 import { node, safetyCheck } from './fieldExercise.ts'
 import './practiceLab.css'
 import './zahraGuide.css'
 
 type Stage = 'watch' | 'retry' | 'check' | 'end'
-// Keep guidance relevant to the topic even when the course follows the
-// direct quiz route. This mapping selects examples, not completion rules.
-const examples: Record<string, Practical> = {
-  webEras: 'agents', building: 'agents', apps: 'agents',
-  money: 'p2pSharks', stables: 'p2pSharks', records: 'p2pSharks', swapFees: 'p2pSharks',
-  redFlags: 'scams', wallets: 'scams', custody: 'scams', w2Boss: 'scams', explorer: 'scams',
-  solCheck: 'scams', quantumKeys: 'scams', challenge: 'scams',
-  chainBlocks: 'airdrops', chainTypes: 'airdrops', staking: 'airdrops', layers: 'airdrops',
-  chainTraits: 'daos', trilemma: 'daos', chainHistory: 'daos', w4Boss: 'daos',
-  carbon: 'community', content: 'community', marketing: 'community', speaking: 'community',
-  listening: 'community', conversation: 'community', ethics: 'community', timePaths: 'community',
-  defi: 'risk', liquidity: 'risk', stockTokens: 'risk', spot: 'risk', marketCaps: 'risk',
-  topDown: 'risk', moneyPaths: 'risk', memes: 'risk', flowRead: 'risk', cycleRisk: 'risk',
-}
-
 export function lessonMentor(id: string, stage: Stage, pause: () => void) {
   const button = node('button', '', 'gd-lesson-guide')
   button.setAttribute('aria-label', 'Zahra · lesson guide')
@@ -93,13 +77,7 @@ export function lessonMentor(id: string, stage: Stage, pause: () => void) {
     if (e.key === 'Escape') { e.preventDefault(); done.click() }
   })
   if (stage === 'watch' || stage === 'end') {
-    // The first clip is about a phone and a server, before bots or wallets.
-    const example: Pick<typeof projects[Practical], 'plain' | 'technical' | 'surprise'> = id === 'internet' ? {
-      plain: 'Draw what happens when you tap a timetable link on your phone.',
-      technical: 'Trace the request and reply. What would you show if the server timed out?',
-      surprise: ['A timetable link asks for your password on an unfamiliar site. What now?',
-        'Close it. Open the school portal yourself and check the address before signing in.'],
-    } : projects[practical(id) ? id : examples[id] ?? 'builderPaths']
+    const example = lessonGuidance(id)
     const role = node('section', '', 'gd-field')
     role.hidden = true
     const learn = node('button', 'Try a skill', 'gd-coach-key')

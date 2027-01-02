@@ -168,7 +168,7 @@ import {
 
 type Tab = 'today' | 'cv' | 'resume' | 'portfolio' | 'books'
 type PeerView = { shot: string | null; partial: boolean; onMessage: () => void }
-type OpenExtra = { studyRhythm?: boolean; studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; fromClimate?: 'climate' | 'settings'; restoreClimateSettings?: (card: HTMLElement) => void; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
+type OpenExtra = { studyRhythm?: boolean; studioCertificates?: boolean;  shared?: SharedProfile; tab?: Tab; house?: HouseId; peer?: PeerView; course?: SkillId; storyId?: import('./cryptoStoriesData.ts').StoryId; memeHistory?: boolean; fromClimate?: 'climate' | 'settings'; restoreClimateSettings?: (card: HTMLElement) => void; autoplayFirstLesson?: boolean; startClip?: number; desk?: import('./lessonLinks.ts').Desk }
 
 type Hooks = {
   /** Grind Ring kiosk: free stools, take one, and show the drink that was just served. */
@@ -535,6 +535,8 @@ export function mountUi(
   }
   let houseId: HouseId = 'yours'
   let courseHold: SkillId | null = null
+  let storyHold: import('./cryptoStoriesData.ts').StoryId | null = null
+  let memeHold = false
   let initialDesk: import('./lessonLinks.ts').Desk = 'spot'
   let startClip = 0
   let autoplayFirstLesson = false
@@ -1195,7 +1197,14 @@ export function mountUi(
       } else if(translated || lowData || prefersTextStudy())showText();else showFilm()
 
     }
-    if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
+    if(storyHold){
+      const id=storyHold;storyHold=null
+      body.replaceChildren(cryptoStoriesCampus(showList,storyId=>{close();void runLab('risk',true,{space:'peopleStories',storyId})},id))
+    } else if(memeHold){
+      memeHold=false
+      const loading=para('Opening meme histories…');body.replaceChildren(loading)
+      void import('./memeHistory.ts').then(m=>{if(loading.isConnected)body.replaceChildren(button('← Campus','ghost',showList),m.memeHistoryLibrary())})
+    } else if (courseHold) { const c = courseHold; courseHold = null; showCourse(c, autoplayFirstLesson) } else showList()
     const card = frame('Campus', body)
     if (__STUDIO_TITLE__) mountStudyDesk(card, card.firstElementChild as HTMLElement, 'campus', studyNavigate, () => {
       const linked = body.querySelector<HTMLButtonElement>('.st-playground-link')
@@ -2674,6 +2683,8 @@ export function mountUi(
     if (extra?.shared) peerHold = extra.peer ?? null
     if (extra?.house) houseId = extra.house
     courseHold = extra?.course ?? null
+    storyHold = extra?.storyId ?? null
+    memeHold = !!extra?.memeHistory
     initialDesk = extra?.desk ?? 'spot'
     startClip = extra?.startClip ?? 0
     fromClimate = extra?.fromClimate ?? 'climate'
