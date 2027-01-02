@@ -55,7 +55,12 @@ export function lockReason(id: SkillId): string {
 }
 /** Play order: every World's missions, then its final check, then its extra missions. */
 export const WORLD_ORDER: SkillId[] = [...new Set(campusTopics.flatMap(t => campusTopicLessons(t)))].filter(id => id !== 'solCheck')
-const guidedMain = campusTopics.flatMap(t => campusTopicLessons(t, true))
+// Foundations lead the guided trading path without changing the certificate's
+// required lesson IDs. Advanced deep dives remain optional.
+export const GUIDED_ORDER = campusTopics.flatMap(t => t.n === 6
+  ? t.groups.filter(g => g.note === 'trading' || g.title === 'Start with the market, candles and risk').flatMap(g => [...g.missions, ...(g.boss ? [g.boss] : [])])
+  : campusTopicLessons(t, true))
+const guidedMain = GUIDED_ORDER
 export function campusLockReason(id: SkillId): string {
   const path = studioLearningPath()
   if (path === 'browse' || passed(id)) return ''

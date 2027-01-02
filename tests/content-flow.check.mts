@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { WORLD_ORDER, PATH_LESSONS } from '../src/worlds.ts'
+import { WORLD_ORDER, PATH_LESSONS, GUIDED_ORDER } from '../src/worlds.ts'
 import { campusTopics, campusTopicLessons, sectionCredential } from '../src/campusSections.ts'
 import { nextLesson } from '../src/lessonSequence.ts'
 import { storyLessons, storiesForLesson } from '../src/contentConnections.ts'
@@ -9,6 +9,8 @@ import { LIFE } from '../src/lifeLessons.ts'
 assert.deepEqual(campusTopics.map(t=>t.n),[1,7,2,3,5,6])
 assert.deepEqual(new Set(WORLD_ORDER),new Set(PATH_LESSONS))
 assert.equal(WORLD_ORDER.length,new Set(WORLD_ORDER).size)
+assert(GUIDED_ORDER.indexOf('tradeFoundations') < GUIDED_ORDER.indexOf('spot'))
+assert(GUIDED_ORDER.indexOf('wallets') < GUIDED_ORDER.indexOf('earnWays'))
 assert(!WORLD_ORDER.includes('solCheck'))
 assert.deepEqual(sectionCredential('section-7')!.required,['wallets','custody','explorer','records'])
 for(const [a,b] of [['internet','wallets'],['wallets','earnWays'],['scams','spot'],['tradeFoundations','spot']] as const)
