@@ -8,7 +8,6 @@ export const LESSON_ROUTES=[
  {x:-11.2,z:-48,dx:0,dz:9,camX:1,camZ:4.25},
  {x:-35.2,z:5.65,dx:13,dz:0,camX:4.25,camZ:1},
  {x:-35,z:-5.65,dx:12,dz:0,camX:4.25,camZ:-1},
- {x:23,z:5.65,dx:13,dz:0,camX:4.25,camZ:1},
  {x:23,z:-4.25,dx:13,dz:0,camX:4.25,camZ:-1},
  {x:5.65,z:23,dx:0,dz:13,camX:1,camZ:4.25},
  {x:-5.65,z:23,dx:0,dz:13,camX:-1,camZ:4.25},
