@@ -346,7 +346,7 @@ const { WORLDS, campusDisplaySections, campusTopics, campusTopicLessons, section
 const careerSection = sectionCredential('section-career-web3')!
 ok(campusDisplaySections.map(w => w.title).join('|') === 'The Internet|Blockchain|Blockchain Layers and Uses|Careers in Web3|The Scam That Taught Me|Wallet Basics', 'existing certificate sections retain order; Wallet Basics is appended')
 ok(sectionCredentials.filter(s => s.world === 5 || s.world === 6).length === 1 && sectionCredential('section-5')?.retired && sectionCredential('section-6')?.retired, 'Careers in Web3 replaces two older section awards without removing their definitions')
-ok(sectionCredential('section-7')?.required.join('|') === 'wallets|custody|explorer|solCheck|records', 'Wallet Basics certificate requires all five lessons')
+ok(sectionCredential('section-7')?.required.join('|') === 'wallets|custody|explorer|records', 'Wallet Basics certificate requires its four shown lessons (the Solana token-check lesson is hidden)')
 const careerSkills = Object.fromEntries(careerSection.required.map(id => [id, { passed: true }]))
 ok(canonicalCert({ name: 'Amina', skills: careerSkills }, 'amina', careerSection.id).ok, 'combined certificate accepts the completed section')
 ok(missingSectionLessons(careerSection.id, { ...careerSkills, memes: undefined })?.includes('memes') && !canonicalCert({name:'Amina', skills:{...careerSkills,memes:undefined}}, 'amina',careerSection.id).ok, 'combined certificate requires the former Career lessons too')
@@ -354,7 +354,7 @@ ok(missingSectionLessons(careerSection.id, { ...careerSkills, memes: undefined }
 const topics = new Map(campusTopics.map(topic => [topic.title, campusTopicLessons(topic)]))
 const originalLessons = WORLDS.flatMap(w => [...w.missions, ...(w.boss ? [w.boss] : []), ...(w.extra?.missions ?? [])])
 const shownLessons = [...topics.values()].flat()
-ok(topics.get('Wallet Basics')?.join('|') === 'wallets|custody|explorer|solCheck|records' && !topics.get('The Scam That Taught Me')?.includes('wallets'), 'wallets have an independent Campus topic')
+ok(topics.get('Wallet Basics')?.join('|') === 'wallets|custody|explorer|records' && !topics.get('The Scam That Taught Me')?.includes('wallets'), 'wallets have an independent Campus topic')
 ok([...topics.keys()].join('|') === 'The Internet|Blockchain|Careers in Web3|Trading|Wallet Basics|The Scam That Taught Me', 'Campus topic layout merges Blockchain and gives Trading its own topic')
 ok(new Set(shownLessons).size === shownLessons.length && [...shownLessons].sort().join() === [...originalLessons].sort().join(), 'topic reorganization preserves every course exactly once')
 ok(['layers','apps','stables','nfts','daos','carbon'].every(id => topics.get('Blockchain')?.some(x => x === id)) && ['spot','risk','memes','marketCaps','flowRead','topDown','cycleRisk'].every(id => topics.get('Trading')?.some(x => x === id)), 'applications and the marked trading lessons stay with their subjects')

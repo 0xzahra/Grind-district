@@ -6,7 +6,7 @@ import { COINS, TOKEN_IDS } from '../src/logic.ts'
 import { memeHistories, memeHistoryCaption, memeHistoryFor, memeCategories, memeCategoryFor } from '../src/memeHistoryData.ts'
 
 const listed = ['doge', 'shib', 'pepe', 'wif', 'bonk']
-const networks = ['Dogecoin network', 'Ethereum · ERC-20 token', 'Ethereum · ERC-20 token', 'Solana · SPL token', 'Solana · SPL token']
+const networks = ['Dogecoin network', 'Ethereum · ERC-20 token', 'Ethereum · ERC-20 token', 'SPL token', 'SPL token']
 for (const [i, id] of listed.entries()) {
   const story = memeHistoryFor(id)
   assert(story && COINS.some((coin) => coin.id === id && coin.cat === 'meme'))

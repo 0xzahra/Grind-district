@@ -33,7 +33,7 @@ const isErr = (r: Out) => (r.body as { result?: { isError?: boolean } }).result?
 
 // The lesson digest matches the lessons and carries no answers.
 ok(JSON.stringify(MCP_LESSONS) === JSON.stringify(mcpLessons()), `api/_mcpLessons.ts matches the lessons (${MCP_LESSONS.length}); rerun scripts/gen-mcp-lessons.ts if not`)
-ok(MCP_LESSONS.length === 59 && MCP_LESSONS.every((l) => l.paragraphs.length >= 4 && l.checks.length >= 3), '59 lessons on the path, each with text and checks')
+ok(MCP_LESSONS.length === 58 && MCP_LESSONS.every((l) => l.paragraphs.length >= 4 && l.checks.length >= 3), '58 lessons on the path (the Solana token-check lesson is hidden), each with text and checks')
 ok(!/"answer"|"hint"/.test(JSON.stringify(MCP_LESSONS)), 'no answers or hints in what the server can send')
 
 // Handshake and listing.
@@ -45,7 +45,7 @@ ok((odd.body as { result?: { protocolVersion?: string } }).result?.protocolVersi
 ok((await hit('POST', { jsonrpc: '2.0', method: 'notifications/initialized' })).status === 202, 'a notification gets 202 and no body')
 const list = await hit('POST', rpc(3, 'tools/list'))
 const tools = (list.body as { result?: { tools?: Array<{ name: string; inputSchema?: { type?: string } }> } }).result?.tools ?? []
-ok(tools.length === TOOLS.length && tools.length >= 14 && tools.every((t) => t.inputSchema?.type === 'object'), `tools/list gives ${tools.length} tools, each with an object input schema`)
+ok(tools.length === TOOLS.filter((t) => !t.name.startsWith('solana_')).length && tools.length >= 14 && tools.every((t) => t.inputSchema?.type === 'object'), `tools/list gives ${tools.length} tools, each with an object input schema`)
 ok(((await hit('POST', rpc(4, 'nope/nothing'))).body as { error?: { code?: number } }).error?.code === -32601, 'an unknown method is -32601')
 ok(((await hit('POST', rpc(5, 'tools/call', { name: 'rm_rf', arguments: {} }))).body as { error?: { code?: number } }).error?.code === -32602, 'an unknown tool is -32602')
 ok((await hit('POST', 'not json')).status === 400, 'a body that is not JSON is a parse error')
@@ -61,7 +61,7 @@ const docs = String(page.body)
 const publicDocs = docs.split('<ul id="public-tools">')[1]?.split('</ul>')[0] ?? ''
 const robotDocs = docs.split('<ul id="robot-tools">')[1]?.split('</ul>')[0] ?? ''
 const tags = (html: string) => Array.from(html.matchAll(/<code>([a-z_]+)<\/code>/g), match => match[1])
-ok(JSON.stringify(tags(publicDocs)) === JSON.stringify(TOOLS.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)), 'browser docs list the 14 current public tools from the protocol catalog')
+ok(JSON.stringify(tags(publicDocs)) === JSON.stringify(TOOLS.filter((t) => t.annotations.readOnlyHint && !t.name.startsWith('solana_')).map((t) => t.name)), 'browser docs list the current public tools from the protocol catalog (Solana tools hidden)')
 ok(JSON.stringify(tags(robotDocs)) === JSON.stringify(TOOLS.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)) && tags(robotDocs).length === 6, 'browser docs keep registration and the five robot action tools separate')
 ok(TOOLS.every(t => !/(wallet|payment|topup|top_up|mint|sign|transfer|withdraw|export)/i.test(t.name)), 'no MCP tool can expose or spend a real wallet')
 ok(docs.includes('no wallet export, transaction-signing, payment or token-minting tool'), 'connection guide clearly states wallet trust boundary')
@@ -88,7 +88,7 @@ const json = await catalog('GET')
 const metadata = json.body as { tools: unknown[]; endpoint: string; supportedVersions: string[]; serverInfo: { name: string }; catalogVersion: number; transport: string }
 ok(json.status === 200 && json.headers['content-type'] === 'application/json; charset=utf-8' && json.headers['x-content-type-options'] === 'nosniff', 'explicit catalog GET returns JSON')
 ok(metadata.catalogVersion === 1 && metadata.transport === 'streamable-http' && metadata.serverInfo.name === 'grind-district' && metadata.endpoint.endsWith('/mcp'), 'catalog identifies the existing MCP connection without inventing a new transport')
-ok(metadata.tools.length === 20 && JSON.stringify(metadata.tools) === JSON.stringify(tools), 'catalog lists the exact 20 production tools and input schemas reported by JSON-RPC')
+ok(metadata.tools.length === 18 && JSON.stringify(metadata.tools) === JSON.stringify(tools), 'catalog lists the exact 20 production tools and input schemas reported by JSON-RPC')
 ok(metadata.supportedVersions.join(',') === '2025-11-25,2025-06-18,2025-03-26,2024-11-05', 'catalog only advertises actual supported legacy protocol versions')
 ok(Object.keys(metadata).sort().join(',') === 'catalogVersion,endpoint,serverInfo,supportedVersions,tools,transport' && !JSON.stringify(metadata).includes('unused-fixture-value') && calls.length === 0, 'catalog returns no caller data, credentials, stored records or tool results')
 const head = await catalog('HEAD')
@@ -126,10 +126,10 @@ ok(/gn-plaza/.test(text(await hit('POST', rpc(18, 'tools/call', { name: 'city_ev
 
 // The Solana long-tail tools are listed with their inputs (they read live data, so only their shape is checked here).
 const names = tools.map((t) => t.name)
-ok(names.includes('solana_long_tail') && names.includes('solana_token_check'), 'the Solana long-tail tools are listed')
+ok(!names.includes('solana_long_tail') && !names.includes('solana_token_check'), 'the Solana long-tail tools are hidden (Base only)')
 ok(names.includes('base_stocks') && names.includes('base_long_tail') && names.includes('base_token_check'), 'the Base stock and long-tail tools are listed')
 ok(isErr(await hit('POST', rpc(20, 'tools/call', { name: 'base_token_check', arguments: { address: 'nope' } }))), 'a bad Base address is a tool error')
-ok(isErr(await hit('POST', rpc(19, 'tools/call', { name: 'solana_token_check', arguments: { mint: 'not-a-mint' } }))), 'a bad mint address is a tool error, not a crash')
+ok(Boolean((await hit('POST', rpc(19, 'tools/call', { name: 'solana_token_check', arguments: { mint: 'not-a-mint' } })) as { body?: { error?: unknown } }).body?.error), 'a hidden Solana tool call is refused, not a crash')
 
 console.log(`mcp: ${pass} passed, ${failed} failed`)
 if (failed) (globalThis as unknown as { process: { exit(n: number): void } }).process.exit(1)
