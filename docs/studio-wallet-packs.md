@@ -4,14 +4,14 @@
 
 ## What the current game actually does
 
-- Email, Google and X login use Privy and provision an embedded EVM wallet when needed. The player controls the wallet; the app stores a public address. Solana wallet sign-in is a separate external-wallet route, not proof that every email account has an embedded Solana wallet.
+- Email, Google and X login use Privy and provision an embedded EVM wallet when needed. The player controls the wallet; the app stores a public address. Base wallet sign-in is a separate external-wallet route, not proof that every email account has an embedded Base wallet.
 - The current Base top-up path accepts USDC or ETH, can pay using the embedded wallet's available Base USDC, and currently credits 1 in-game dollar per net USDC dollar. A $5 payment less the 2% fee therefore credits $4.90 under the existing calculation.
 - Importing or exporting a private key is unnecessary to fund an embedded wallet. The user sends supported assets on the correct network to their verified public address. Wallet ownership and access are never inferred solely from a locally cached address.
 - The existing Base credit processor also calls the existing on-chain GRIND ERC-20 ledger to mint the credited amount. Scaling that amount to 10,000 would inflate a transferable token rather than create game-only credit. Do not multiply the existing mint or claim the new game packs are redeemable tokens.
 
 ## Player experience in Studio Preview
 
-The **In-game balance** is earned or purchased play money and cannot be withdrawn. **Real wallet** shows a session-verified, player-owned Base address and public USDC/ETH balances only when the user requests them. The receive card copies the public address, not any private key. Use Base USDC for payment; ETH on Base may be needed for gas if sponsorship is not enabled or unavailable. Do not send Solana assets to a Base address.
+The **In-game balance** is earned or purchased play money and cannot be withdrawn. **Real wallet** shows a session-verified, player-owned Base address and public USDC/ETH balances only when the user requests them. The receive card copies the public address, not any private key. Use Base USDC for payment; ETH on Base may be needed for gas if sponsorship is not enabled or unavailable. Do not send Base assets to a Base address.
 
 **Buy game balance** is a separate interactive preview with the following inclusive-price packages:
 

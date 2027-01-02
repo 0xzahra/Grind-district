@@ -18,7 +18,7 @@ Certificates are minted on **Base mainnet only**. There is no chain picker.
 - The certificate contracts on OP Mainnet, Arbitrum One, Robinhood Chain, Polygon PoS and BNB Chain are retired. Their
   owner was a deployer wallet that is no longer safe. The game never offers them, signs for them or trusts their
   records again (`RETIRED_CERT_CONTRACTS`), whatever the env says.
-- NEAR minting (testnet and mainnet) and the Solana devnet certificate record are no longer offered. The NEAR
+- NEAR minting (testnet and mainnet) and the Base devnet certificate record are no longer offered. The NEAR
   contract is read only for legacy display.
 - The Base Sepolia switch (`VITE_CERT_NFT_BASE_CHAIN=84532`) is gone: the server signs for chain 8453 only.
 
